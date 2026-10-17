@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="ReHero"
-run/main_scene="uid://d1x66p5ohfp4c"
+run/main_scene="res://Escenas/Menus/MenuPrincipal.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]

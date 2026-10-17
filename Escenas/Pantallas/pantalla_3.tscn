@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://gxdiudbnv4he" path="res://Escenas/Plataformero/Trampas/placa.tscn" id="4_bvuip"]
 [ext_resource type="PackedScene" uid="uid://dvg23ts2vd54q" path="res://Escenas/Plataformero/Trampas/trampa.tscn" id="5_3m1sc"]
 [ext_resource type="PackedScene" uid="uid://ca2xcwbc3pjbe" path="res://Escenas/Plataformero/salida.tscn" id="6_3m1sc"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Enemigos/enemigo.tscn" id="99_enemigo"]
 
 [node name="Pantalla3" type="Node2D" unique_id=458890401]
 
@@ -98,3 +99,8 @@ nombre_pantalla_destino = "Pantalla4"
 [node name="Salida3" parent="Salidas" unique_id=686041663 instance=ExtResource("6_3m1sc")]
 position = Vector2(252, 8)
 nombre_pantalla_destino = "Pantalla4"
+
+[node name="Enemigos" type="Node2D" parent="." unique_id=795425564]
+
+[node name="Enemigo" parent="Enemigos" unique_id=423946139 instance=ExtResource("99_enemigo")]
+position = Vector2(-135, -72)

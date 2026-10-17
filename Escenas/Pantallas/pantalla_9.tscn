@@ -57,7 +57,6 @@ rotation = 1.5707964
 nombre_pantalla_destino = "Pantalla8"
 
 [node name="Enemigo" parent="." unique_id=247240884 instance=ExtResource("7_y2jti")]
-position = Vector2(212, 64)
-scale = Vector2(1.1, 1.1)
+position = Vector2(21, 133)
 
 [node name="Camara" type="Marker2D" parent="." unique_id=2128524141]

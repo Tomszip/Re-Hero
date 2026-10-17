@@ -33,6 +33,12 @@ const DANIO_BASICO_ENEMIGO := 10
 
 const DURACION_EMBESTIDA := 0.15
 
+# --- Ataque a distancia (arquero) ---
+const FRAME_SUELTA_FLECHA := 4                    # frame del disparo en que suelta la cuerda
+const ORIGEN_FLECHA := Vector2(-21, -45)         # centro de la flecha respecto de los pies del arquero
+const VELOCIDAD_FLECHA := 520.0
+const FRAMES_FLECHA := preload("res://Escenas/Combate/flecha_combate_frames.tres")
+
 const DESPLAZAMIENTO_JUGADOR_X := -156.0
 const DESPLAZAMIENTO_ENEMIGO_X := 153.0
 
@@ -71,6 +77,11 @@ func _ready() -> void:
 	bonus_armadura = EstadoJuego.bonus_armadura_guardado if "bonus_armadura_guardado" in EstadoJuego else 0
 	resistencia_jugador = EstadoJuego.resistencia_guardada if "resistencia_guardada" in EstadoJuego else 1
 
+	# Sprites del enemigo que nos tocó (duende, arquero...), con el origen en los pies.
+	if EstadoJuego.frames_combate_enemigo:
+		anim_enemigo.sprite_frames = EstadoJuego.frames_combate_enemigo
+	anim_enemigo.offset.y = Enemigo.offset_pies(anim_enemigo.sprite_frames)
+
 	_centrar_segun_pantalla_real()
 
 	for i in botones_habilidad.size():
@@ -80,6 +91,7 @@ func _ready() -> void:
 	anim_enemigo.play("Idle")
 	anim_jugador.frame_changed.connect(_al_cambiar_frame_jugador)
 	anim_enemigo.frame_changed.connect(_al_cambiar_frame_enemigo)
+	anim_enemigo.animation_finished.connect(_al_terminar_animacion_enemigo)
 	label_banner.hide()
 	panel_posesion.hide()
 	boton_poseer_si.pressed.connect(_on_poseer_si)
@@ -105,8 +117,17 @@ func reproducir_sfx(pista: AudioStream) -> void:
 	sfx_player.finished.connect(sfx_player.queue_free)
 
 func _al_cambiar_frame_jugador() -> void:
-	if anim_jugador.animation == "Ataque" and anim_jugador.frame == 4 and _animando_golpe_basico:
-		reproducir_sfx(sfx_ataque)
+	if anim_jugador.animation == "Ataque" and anim_jugador.frame == 4:
+		if _animando_golpe_basico:
+			reproducir_sfx(sfx_ataque)
+		# El golpe conecta: el enemigo reacciona (el guerrero bloquea con el
+		# escudo, el arquero acusa el golpe). Si lo matamos, pasa a "Muerte".
+		if enemigo_hp > 0 and anim_enemigo.sprite_frames.has_animation("Bloqueo"):
+			anim_enemigo.play("Bloqueo")
+
+func _al_terminar_animacion_enemigo() -> void:
+	if anim_enemigo.animation == "Bloqueo":
+		anim_enemigo.play("Idle")
 
 func _al_cambiar_frame_enemigo() -> void:
 	if anim_enemigo.animation == "Ataque" and anim_enemigo.frame == 4:
@@ -165,17 +186,39 @@ func _turno_enemigo() -> void:
 	_actualizar_hud()
 
 	anim_enemigo.play("Ataque")
-	var tween_ida = create_tween()
-	tween_ida.tween_property(anim_enemigo, "position:x", posicion_inicial_enemigo.x - habilidades[0]["embestida"], DURACION_EMBESTIDA)
-	await anim_enemigo.animation_finished
-	var tween_vuelta = create_tween()
-	tween_vuelta.tween_property(anim_enemigo, "position:x", posicion_inicial_enemigo.x, DURACION_EMBESTIDA)
-	await tween_vuelta.finished
+	if EstadoJuego.enemigo_ataca_a_distancia:
+		# Dispara desde su lugar: al soltar la cuerda sale la flecha y el daño
+		# llega cuando la flecha alcanza al héroe.
+		while anim_enemigo.frame < FRAME_SUELTA_FLECHA and anim_enemigo.is_playing():
+			await anim_enemigo.frame_changed
+		await _disparar_flecha()
+		if anim_enemigo.is_playing():
+			await anim_enemigo.animation_finished
+	else:
+		var tween_ida = create_tween()
+		tween_ida.tween_property(anim_enemigo, "position:x", posicion_inicial_enemigo.x - habilidades[0]["embestida"], DURACION_EMBESTIDA)
+		await anim_enemigo.animation_finished
+		var tween_vuelta = create_tween()
+		tween_vuelta.tween_property(anim_enemigo, "position:x", posicion_inicial_enemigo.x, DURACION_EMBESTIDA)
+		await tween_vuelta.finished
 	anim_enemigo.play("Idle")
 
 	_jugador_recibe_danio(DANIO_BASICO_ENEMIGO)
 
 	await get_tree().create_timer(DURACION_VENTANA_ENEMIGO).timeout
+
+func _disparar_flecha() -> void:
+	var flecha := AnimatedSprite2D.new()
+	flecha.sprite_frames = FRAMES_FLECHA
+	flecha.play("Volar")
+	anim_enemigo.get_parent().add_child(flecha)
+	flecha.position = anim_enemigo.position + ORIGEN_FLECHA * anim_enemigo.scale
+	var destino_x := anim_jugador.position.x + 10.0
+	var duracion := absf(flecha.position.x - destino_x) / VELOCIDAD_FLECHA
+	var tween := create_tween()
+	tween.tween_property(flecha, "position:x", destino_x, duracion)
+	await tween.finished
+	flecha.queue_free()
 
 func _usar_habilidad(indice: int) -> void:
 	if not puede_actuar or combate_terminado or ocupado:
@@ -249,10 +292,11 @@ func _revisar_fin_combate() -> void:
 func _on_poseer_si() -> void:
 	panel_posesion.hide()
 	EstadoJuego.poseido = true
+	EstadoJuego.frames_poseido = EstadoJuego.frames_mundo_enemigo
 	anim_jugador.play("Muerte")
 	await anim_jugador.animation_finished
-	get_tree().change_scene_to_file("res://Escenas/Main.tscn")
+	EstadoJuego.cambiar_escena_con_fundido("res://Escenas/Main.tscn")
 
 func _on_poseer_no() -> void:
 	panel_posesion.hide()
-	get_tree().change_scene_to_file("res://Escenas/Main.tscn")
+	EstadoJuego.cambiar_escena_con_fundido("res://Escenas/Main.tscn")

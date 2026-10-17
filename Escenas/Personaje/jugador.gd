@@ -109,7 +109,11 @@ func _ready() -> void:
 	rotador.scale.x = 1
 
 	if EstadoJuego.poseido:
-		anim.sprite_frames = preload("res://Escenas/Combate/enemigo_sprite_frames.tres")
+		anim.sprite_frames = EstadoJuego.frames_poseido if EstadoJuego.frames_poseido else preload("res://Escenas/Combate/enemigo_sprite_frames.tres")
+		# Las hojas de enemigos ya están al tamaño del mundo, con el origen en los pies.
+		anim.scale = Vector2.ONE
+		anim.offset = Vector2(0, Enemigo.offset_pies(anim.sprite_frames))
+		anim.position.y = 12
 
 	if EstadoJuego.stats_guardados:
 		hp_actual = EstadoJuego.hp_guardado

@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://daryia7c4gm01" path="res://Escenas/Combate/combate.gd" id="1_combate"]
 [ext_resource type="SpriteFrames" uid="uid://x4wftholtq3n" path="res://Escenas/Personaje/new_sprite_frames.tres" id="2_frames"]
 [ext_resource type="Texture2D" uid="uid://bl1htya6ihpqn" path="res://Sprites/FondoCombate.png" id="3_fondo"]
-[ext_resource type="SpriteFrames" uid="uid://bodclpoot12vw" path="res://Escenas/Combate/enemigo_sprite_frames.tres" id="4_enemigo_frames"]
+[ext_resource type="SpriteFrames" path="res://Escenas/Combate/duende_combate_frames.tres" id="4_enemigo_frames"]
 [ext_resource type="Texture2D" uid="uid://dudhk66auia10" path="res://Sprites/Habilidades/HabilidadBasico.png" id="5_basico"]
 [ext_resource type="Texture2D" uid="uid://buemejcpcd2ba" path="res://Sprites/Habilidades/HabilidadFuerte.png" id="6_fuerte"]
 [ext_resource type="Texture2D" uid="uid://c0u8yjfu2l1g1" path="res://Sprites/Habilidades/HabilidadCuracion.png" id="7_curacion"]
@@ -32,8 +32,7 @@ sprite_frames = ExtResource("2_frames")
 animation = &"Idle"
 
 [node name="Enemigo" type="AnimatedSprite2D" parent="Escenario" unique_id=772742397]
-position = Vector2(459.00003, 272)
-scale = Vector2(1.625, 1.676)
+position = Vector2(459, 326)
 sprite_frames = ExtResource("4_enemigo_frames")
 animation = &"Idle"
 
