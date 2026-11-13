@@ -7,11 +7,13 @@ Final de la materia Desarrollo de Videojuegos.
 
 | Parte | Archivos |
 |---|---|
-| Estado global (autoload) | `estado_juego.gd` — música, punto de regreso, enemigos derrotados, stats guardados, fundido y entrada a combate |
+| Estado global (autoload) | `estado_juego.gd` — música, opciones, fundido, posesión y combate (pausa el mundo y monta el combate encima) |
 | Mundo | `Escenas/Main.tscn` + `main.gd` — pantallas dentro de `Region`, cámara por pantalla |
 | Jugador | `Escenas/Personaje/jugador.gd` — movimiento, salto con coyote time, escaleras, escudo, curación, interacción |
 | Enemigos (plataformero) | `Escenas/Plataformero/Enemigos/enemigo.tscn` (duende guerrero) + `enemigo.gd`; `arquero.tscn` hereda de `enemigo.tscn` |
-| Combate | `Escenas/Combate/Combate.tscn` + `combate.gd` — turnos, 3 habilidades con cooldown, posesión |
+| Proyectiles | `Escenas/Plataformero/Proyectiles/flecha.tscn` + `flecha.gd` (flechas de enemigos y del jugador poseyendo un arquero) |
+| Combate | `Escenas/Combate/Combate.tscn` + `combate.gd` (turnos con ventana, bot enemigo) + `kits_combate.gd` (habilidades de cada cuerpo) + `hud_combate.gd` (interfaz) |
+| Derrota | `Escenas/Menus/PantallaDerrota.tscn` + `pantalla_derrota.gd` ("HAS CAÍDO": revivir en la última lámpara o volver al menú) |
 | Menú principal | `Escenas/Menus/MenuPrincipal.tscn` + `menu_principal.gd` (escena inicial del juego) |
 | Menús | Herrero (mejoras), Lámpara (subir stats con esquirlas), HUD |
 | Sprites | `Heroe.png` (grilla 91x64). Enemigos: `Duende_mundo/combate.png`, `Arquero_mundo/combate.png` |
@@ -35,10 +37,15 @@ dentro del script (qué tira es cada animación y cuáles son provisorias).
 |---|---|---|---|
 | Duende guerrero | Idle, Correr, Ataque, Muerte, Bloqueo | Escudo, Descanso, Salto… (reusan frames) | `Duende_mundo.png`, `Duende_combate.png` |
 | Duende arquero | Idle, Correr, Ataque (= disparo), Muerte, Bloqueo (= herido) | Escudo, Descanso, Salto… (reusan frames) | `Arquero_mundo.png`, `Arquero_combate.png` |
+| Zombi | Idle, Correr (= caminar), Ataque, Muerte, Bloqueo (= herido) | Escudo, Descanso, Salto… (reusan frames) | `Zombi_mundo.png`, `Zombi_combate.png` |
 | Flecha (proyectil) | Volar (3 frames) | — | `Flecha_mundo.png`, `Flecha_combate.png` |
 
 - Hoja *mundo*: plataformero y posesión, escala 1 real, 23 px de alto (igual que el héroe).
-- Hoja *combate*: escena de combate, escala 1, 66 px de alto.
+- Hoja *combate*: escena de combate, **44 px de alto mostrada x1,5** (`ALTO_COMBATE` en el script,
+  `ESCALA_SPRITES` en `combate.gd`): así el píxel del enemigo mide lo mismo que el del caballero
+  (42 px x1,5). Antes eran 66 px a x1 y se veían "con más definición" que el héroe.
+- Opción `"anclaje": "cuerpo"` en una tira: alinea los frames por el centro del cuerpo en vez de por los pies
+  (para Idle donde las piernas cambian de pose y el personaje parecía deslizarse).
 - Los pies quedan en el centro-abajo de cada celda; el juego calcula el offset solo
   (`Enemigo.offset_pies`), no hay que tocar offsets a mano al regenerar.
 - Todos los frames miran **a la izquierda**; en el juego se espeja con `flip_h` / `scale.x = -1`.
@@ -51,6 +58,114 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 (3) escena heredada de `enemigo.tscn` cambiando `Sprite2D.sprite_frames` y `frames_combate` (ver `arquero.tscn`).
 
 ## Registro de cambios
+
+### 2026-10-30 (2) — Zombi quieto en el lugar + misma densidad de píxeles que el héroe
+- **Idle del zombi que "caminaba solo"**: los frames se anclaban por los pies y, como las piernas cambian de pose,
+  el cuerpo saltaba hasta 5 px de un frame a otro (centros 14/18/19/14/19). Ahora el Idle usa `"anclaje": "cuerpo"`:
+  centros 17/16/17/17/17 → respira en el lugar.
+- **Zombi demasiado detallado**: todas las hojas de combate (duende, arquero, zombi, flecha) se arman a **44 px**
+  y se muestran **x1,5** en `combate.gd` (`ESCALA_SPRITES`, también para el cuerpo poseído y las flechas;
+  `ORIGEN_FLECHA` pasó a (-14, -30) en px de la hoja). Mismo tamaño en pantalla, píxel igual al del caballero.
+- El zombi además usa una limpieza `"simple"` con menos colores (16 en el mundo, 24 en combate) y suavizado,
+  para que la paleta se parezca al resto del juego.
+- Verificado: zombi quieto en el mundo (±1 px), combate con zombi y con arquero (flecha sale del arco a x1,5),
+  vuelta al mundo.
+
+### 2026-10-30 — Zombi de la cripta + íconos definitivos
+- **Fuentes reorganizadas por región** (hecho por el usuario): `Herramientas/fuentes/pantano/<enemigo>/`,
+  `fuentes/catacumbas/<enemigo>/` y `fuentes/iconos/`. `armar_enemigos.py` apunta a las rutas nuevas.
+- **Zombi** (`Escenas/Plataformero/Enemigos/zombi.tscn`, hereda de `enemigo.tscn`), en **Pantalla1** en lugar del
+  duende guerrero (misma posición). Sprites de `fuentes/catacumbas/zombie/` (JPG): Idle, Caminar, Ataque, Herido, Muerte.
+  - Las tiras salieron mirando a la DERECHA → se espejan en el script; Muerte venía en 2 filas (9 frames, se usan 8);
+    en Ataque y Herido los frames se tocaban → se separan por figuras conectadas.
+  - Plataformero: lógica del guerrero pero lento (38 px/s), tarda más en reaccionar, territorio más grande (130x40) y
+    espera 3 s antes de volver. Misma estatura que el héroe.
+  - Combate (kit "zombi", 110 de vida): Zarpazo, Embestida (x1,8) y **Mordisco** (x1,2 y se cura la mitad del daño:
+    nuevo campo `robo_vida` en los kits). El bot prefiere morder cuando tiene poca vida. Poseíble.
+- `armar_enemigos.py`: tiras en **varias filas**, opción `espejar`, `frames` (elegir/ordenar) y `cantidad` (separar
+  frames que se tocan, por manchas conectadas). Limpieza "sin_rosa" para tiras en JPG.
+- **Íconos definitivos** recortados con `Herramientas/recortar_iconos.py` desde `fuentes/iconos/`: guerrero, arquero
+  (reemplazan a los provisorios), zombi y chamán (listos para cuando se arme su kit).
+- Verificado: zombi apoyado, persigue lento, combate con su kit, el Mordisco cura, posesión; 14 enemigos en el piso;
+  el juego arranca sin errores.
+
+
+### 2026-10-22 — Revisión de estructura
+- **Enemigos anidados corregidos**: en Pantalla9 los dos arqueros estaban dentro del guerrero (se movían con él y se
+  borraban si lo poseías) y en Pantalla7 había un arquero dentro de otro. Ahora todos son hermanos dentro de `Enemigos`,
+  en la misma posición en pantalla. Regla: **los enemigos van siempre como hijos directos del nodo `Enemigos`**.
+- Verificado: 14 enemigos en total, todos apoyados en el piso; sin referencias rotas; el editor abre el proyecto sin errores.
+- Se borró `Sprites/Menu/papel.png` (textura del menú que no se usaba).
+
+
+### 2026-10-19 (3) — Derrota, ventana de combate nueva y arquero más nítido
+- **Derrota**: si la vida llega a 0 (en combate o en el plataformero) aparece **"HAS CAÍDO"** con
+  *Revivir en la última lámpara* / *Volver al menú*. Al revivir: vida llena, se pierde la mitad de las esquirlas
+  (`EstadoJuego.PERDIDA_ESQUIRLAS`) y el mundo queda como estaba. Usar una lámpara la vuelve el punto de reaparición
+  (si no se usó ninguna, se revive donde se empezó). El enemigo que ganó vuelve a su puesto con la vida llena; los
+  enemigos ignoran al jugador caído.
+- **Ventana de combate rehecha** (`hud_combate.gd`, mismo estilo que el menú):
+  - placas de personaje con retrato (recortado solo de la cabeza del sprite), barra de vida e ícono de estado
+    (la habilidad de guardia/esquiva activa);
+  - cartel de turno con **barra de tiempo** de la ventana; al final muestra Victoria / Derrota;
+  - caja de mensajes de pergamino;
+  - barra de habilidades con tecla (1/2/3), nombre y enfriamiento con velo que se retira; se quitó el casillero del candado;
+  - panel de posesión con estilo de libro y, al poseer, **presentación de las habilidades nuevas** del cuerpo.
+  Se quitó la interfaz vieja de `Combate.tscn` (y el tablero `TableroFinal.png` ya no se usa).
+- **Arquero del plataformero más nítido**: a 23 px se veía como una mancha. `armar_enemigos.py` tiene una limpieza
+  para sprites chicos ("chico": suavizado leve, sin restos rosados del magenta, más contraste y contorno de 1 px) que se
+  aplica sólo al arquero del mundo. Al guerrero no le hace falta (y le quedaba peor).
+- Verificado: derrota en combate y en el plataformero, revivir (vida, esquirlas, posición), volver al menú, combates con
+  el HUD nuevo, posesión con presentación, y todas las pruebas anteriores (memoria, flechas, bot).
+
+
+### 2026-10-19 (2) — Habilidades por cuerpo y enemigos con "bot"
+- **Kits de habilidades** (`Escenas/Combate/kits_combate.gd`): cada cuerpo tiene 3 habilidades, vida y daño base.
+
+  | Cuerpo | [1] Básico | [2] Fuerte | [3] Especial | Vida |
+  |---|---|---|---|---|
+  | Caballero | Golpe Rápido (x1) | Golpe Fuerte (x2) | Curación (+15) | 100 |
+  | Duende guerrero | Tajo (x1) | Tajo Salvaje (x1.8) | Muro de Escudo (guardia: recibe 40% del daño) | 100 |
+  | Duende arquero | Flecha (x0.9) | Flecha Cargada (x2) | Paso Atrás (esquiva el próximo golpe) | 80 |
+
+  Las defensas duran hasta el final del turno siguiente del rival. Los ataques fuertes se "cargan" con un destello
+  rojo antes de pegar, para que se vean venir. Enfriamientos: básico 1 s, fuerte 6 s, especial 8-10 s.
+- **Turnos**: los dos turnos abren con el **básico automático**; después, ventana de 4 s para el jugador y de 3 s para
+  el enemigo.
+- **Bot enemigo**: en su ventana elige al azar con pesos: el ataque fuerte apenas está disponible es lo más probable,
+  se cubre más seguido con poca vida y nunca repite una defensa activa. Piensa 0,9-1,6 s entre acciones.
+- **Al poseer**, el jugador pelea con el kit de ese cuerpo (íconos, nombres, descripciones en el tooltip de cada botón).
+  Cada enemigo indica su kit con `kit_combate` en el Inspector (`arquero.tscn` usa "arquero").
+- Mejor lectura del combate: números de daño flotantes, destello rojo al recibir golpes, paso atrás al esquivar,
+  bloqueo con escudo, estado "EN GUARDIA" / "ESQUIVA LISTA" junto a la vida, mensajes en segunda persona.
+- Íconos **provisorios** para las 6 habilidades nuevas (`Sprites/Habilidades/Habilidad*.png`): marco del ícono
+  original + recorte del sprite. Reemplazarlos por íconos dibujados (ver propuesta de la ventana de combate).
+- Verificado con combates simulados: el bot combina básicos, fuertes y defensas; jugador pasivo pierde por poco,
+  jugador activo gana.
+
+
+### 2026-10-19 — Memoria del mundo, posesión y lógica del arquero
+- **El mundo tiene memoria al volver del combate.** Antes `Main.tscn` se destruía al entrar al combate y se recargaba
+  al salir (volvían las cajas rotas, los cofres, las llaves, las palancas...). Ahora `EstadoJuego.iniciar_combate`
+  **pausa y oculta** el mundo y monta el combate encima; `terminar_combate` lo vuelve a mostrar tal cual estaba
+  (mismo jugador, misma cámara, mismos objetos). Se quitó el "punto de regreso" y los "stats guardados", que ya no hacen falta.
+- **Posesión**: al poseer, en el piso queda el **cuerpo del caballero** (o del último cuerpo que tenías), con su
+  último frame de "Muerte", y el enemigo poseído desaparece (ahora ese cuerpo sos vos). `jugador.aplicar_cuerpo()`
+  cambia el cuerpo en el momento.
+- **Habilidades del cuerpo poseído**:
+  - Plataformero: con cuerpo de arquero el ataque **dispara flechas** (rompen cajas y urnas; si le pegan a un enemigo
+    arranca el combate). No hay espadazo.
+  - Combate: peleás **con el cuerpo poseído** (sus sprites, mirando a la derecha). Con el arquero, Golpe Rápido y Golpe
+    Fuerte pasan a ser "Flecha" y "Flecha Cargada": disparan desde su lugar y el enemigo reacciona al impacto.
+- **Arquero enemigo = centinela**: no se mueve de su puesto y **dispara apenas te ve** (hasta 160 px hacia cada lado,
+  ±30 px de altura y sin paredes en el medio: lo chequea con un rayo). Espera `tiempo_entre_disparos` (1,8 s) entre
+  flechas. La flecha hace daño como el dardo de las trampas, el escudo la bloquea y se frena en las paredes. Si lo
+  tocás, combate. Ajustable en el Inspector: `alcance_vision`, `tolerancia_altura`, `tiempo_entre_disparos`.
+- El guerrero mantiene su lógica (territorio, persecución, espera y vuelta).
+- Verificado en el juego: caja rota sigue rota al volver; jugador y cámara en su lugar; enemigo vencido tirado; el
+  arquero dispara, daña y no se mueve; fuera de alcance no dispara; al poseerlo queda el caballero tirado y el jugador
+  dispara flechas; en combate pelea como arquero.
+
 
 ### 2026-10-17 (2) — Menú principal (etapa 1)
 - Basado en el diseño del amigo `Menu Inicio Medieval.dc.html` (maqueta HTML), reconstruido con nodos de Godot.
@@ -189,16 +304,18 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 ## Problemas conocidos / pendientes
 
 Prioridad alta (afectan cómo se juega):
-- [ ] **Vida en combate**: `combate.gd` arranca con 100 de vida fija e ignora `EstadoJuego.hp_guardado` y el máximo real
-      (`90 + constitucion*10`). La vida perdida en combate tampoco vuelve al plataformero.
+- [ ] **Resumen para el equipo**: sumar la sección "Detalle técnico" (memoria, derrota, posesión, enemigos, combate,
+      paneles, menú, sprites) al PDF y a la página compartida (https://claude.ai/artifact/L139ER3NbDWewCmSwfCVTv).
+- [ ] **Vida en combate**: `combate.gd` arranca con 100 de vida fija e ignora la vida real del jugador
+      (`90 + constitucion*10`). La vida perdida en combate tampoco vuelve al plataformero. Ahora que el mundo no se
+      destruye, el combate puede leer y devolver la vida directamente del nodo del jugador.
 - [ ] **Mejoras del herrero no llegan al combate**: `combate.gd` lee `bonus_arma_guardado`, `fuerza_guardada`,
       `bonus_armadura_guardado` y `resistencia_guardada`, que no existen en `EstadoJuego` → siempre valores por defecto.
-- [ ] **No hay derrota en combate**: si la vida llega a 0 el combate sigue.
-- [ ] **No hay game over / reaparición** en el plataformero: al morir el héroe queda tirado.
 
 Arquero:
-- [ ] Disparos en el **plataformero**. **Decidir** si la flecha hace daño (recomendado: el arquero mantiene distancia y
-      dispara) o si inicia el combate. Ya están los sprites (`flecha_mundo_frames.tres`); base: `Trampas/dardo.tscn`.
+- [ ] Ubicar los arqueros junto a cofres (hoy: Pantalla2 sobre las tablas, Pantalla5 bajo el cofre colgante).
+- [ ] El combate se cierra y se vuelve al plataformero; si justo al volver hay otro enemigo tocándote, arranca otro
+      combate al instante (sumar un par de segundos de invulnerabilidad al volver).
 
 Prioridad media (completan el juego):
 - [ ] Menú principal / pantalla de título y menú de pausa.
@@ -210,7 +327,10 @@ Prioridad media (completan el juego):
 Prioridad baja / prolijidad:
 - [ ] Tira de **Correr** con poco movimiento de piernas (parece deslizarse); regenerar con pasos marcados.
 - [ ] Tiras opcionales para Escudo, Salto y Descanso (hoy reusan Idle/Correr; solo se ven con el héroe poseído).
-- [ ] Archivos `*.tmp` del editor commiteados → agregar `*.tmp` al `.gitignore` y borrarlos del repo.
+- [ ] Archivos `*.tmp` del editor commiteados (siguen en el repo) → agregar `*.tmp` al `.gitignore` y `git rm --cached`.
+- [ ] Archivos que ya no se usan (del juego original; decidir con el equipo): `Sprites/EnemigosSprites.png`,
+      `Sprites/Habilidades/TableroFinal.png`, `Sprites/Habilidades/HabilidadBloqueada.png`, `Audio/Caminar.wav`
+      (nunca se usó), `Sprites/Plataformero/LlaveFaltante.png`, `Sprites/Tileset1.png`.
 - [ ] `Sprites/EnemigosSprites.png` (placeholder viejo) y `Herramientas/fuentes/duende_hoja.jpg` ya no se usan.
 - [ ] README casi vacío (agregar controles, cómo correrlo, créditos de assets).
 
@@ -226,6 +346,38 @@ Guardar en PNG (no jpg) en `Herramientas/fuentes/`.
 - [ ] **Menú de pausa** con el mismo estilo de libro (Esc en el juego): continuar, opciones, volver al menú.
 - [ ] Pestañas Mapa y Reliquias: solo si el juego llega a tener esos sistemas.
 - [ ] Pedir al amigo el `key-art.png` original sin las flechas de carrusel.
+
+## Ventana de combate: lo que falta
+- [ ] Retratos dibujados para las placas (hoy recortes del sprite). Los íconos ya son definitivos.
+- [ ] Ajustar el equilibrio jugando (vida, daño, enfriamientos en `kits_combate.gd`; ritmo del bot en `combate.gd`).
+
+## Próximo enemigo: duende chamán (en diseño)
+- Referencia: `Herramientas/fuentes/chaman_referencia.webp` (mira a la DERECHA: pedir que lo espejen).
+- Hechas: `chaman_idle.png` (5) y `chaman_hechizo.png` (6, el orbe se forma en la mano y se lanza).
+- [ ] **Rehacer Correr**: `chaman_correr_FONDO_NEGRO_rehacer.png` salió con fondo NEGRO (el script sólo saca el magenta;
+      con fondo negro se borraría también el contorno) y casi sin movimiento de piernas. Pedir 8 frames, fondo #FF00FF.
+- [ ] `chaman_herido.png` (4) · [ ] `chaman_muerte.png` (8) · [ ] `chaman_orbe.png` (4, proyectil aparte)
+- [ ] Opcionales: `chaman_impacto.png` (4, explosión) y `chaman_especial.png` (6, habilidad propia en combate).
+- [ ] Implementarlo (kit de combate, comportamiento en el plataformero) cuando estén al menos Idle, Hechizo, Orbe y Muerte.
+
+## Zombi: opcionales pendientes
+- [ ] `zombi_levantarse` (6): que esté tirado en una cripta y se levante al acercarte.
+- [ ] `zombi_mordisco` (6): animación propia para el Mordisco (hoy usa la de Ataque).
+
+## Próximo enemigo: esqueleto de la cripta (en diseño)
+- Referencia: `Herramientas/fuentes/esqueleto_referencia.webp` (de frente/derecha: pedir que mire a la IZQUIERDA).
+  Esqueleto con dos espadas oxidadas y taparrabos. Cuerpo a cuerpo, sin proyectil.
+- Misma estatura que el duende guerrero (adjuntar `tira_idle.png` como referencia de altura).
+- Tiras: `esqueleto_idle` (5), `esqueleto_correr` (8), `esqueleto_ataque` (5), `esqueleto_herido` (4),
+  `esqueleto_muerte` (8); opcionales `esqueleto_bloqueo` (4) y `esqueleto_rearmarse` (6). Íconos: `iconos_esqueleto.png`.
+
+## Próximo enemigo: araña de la cripta (en diseño)
+- Referencia: `Herramientas/fuentes/arana_referencia.webp` (vista de frente: pedir de PERFIL mirando a la IZQUIERDA).
+  Araña gigante negro-violácea, ojos brillantes, colmillos. Más baja y ancha que un duende.
+- Tiras: `arana_idle` (5), `arana_caminar` (8), `arana_ataque` (5, mordida), `arana_herido` (4), `arana_muerte` (8);
+  opcionales `arana_escupir` (6) + proyectil `arana_telarana` (4), y `arana_bajar` (6, baja del techo colgada de un hilo).
+- Al armar sus hojas: alto propio más bajo que el de los duendes (definir en `armar_enemigos.py`).
+- Íconos: `iconos_arana.png`.
 
 ## Ideas próximas
 - Más tipos de enemigo reutilizando la misma grilla y el script de conversión.

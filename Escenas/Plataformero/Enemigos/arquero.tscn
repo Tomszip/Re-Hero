@@ -7,6 +7,7 @@
 [node name="Arquero" instance=ExtResource("1_base")]
 frames_combate = ExtResource("3_frames_combate")
 ataque_a_distancia = true
+kit_combate = "arquero"
 
 [node name="Sprite2D" parent="." index="1"]
 sprite_frames = ExtResource("2_frames")

@@ -125,10 +125,10 @@ nombre_pantalla_destino = "Pantalla7"
 [node name="Enemigos" type="Node2D" parent="." unique_id=1526207117]
 
 [node name="Enemigo" parent="Enemigos" unique_id=247240884 instance=ExtResource("7_mkfe7")]
-position = Vector2(-90, 134)
+position = Vector2(-101, 131)
 
 [node name="Enemigo2" parent="Enemigos" unique_id=93956370 instance=ExtResource("7_mkfe7")]
-position = Vector2(172, 133)
+position = Vector2(178, 131)
 
 [node name="Camara" type="Marker2D" parent="." unique_id=1607301096]
 

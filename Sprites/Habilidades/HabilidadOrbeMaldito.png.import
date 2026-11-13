@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwp28xjiumfrx"
-path="res://.godot/imported/papel.png-af998c7f0e0f01d9c7ad98b6eabea3da.ctex"
+uid="uid://b27e081rsj4pm"
+path="res://.godot/imported/HabilidadOrbeMaldito.png-9abf5ef304d9bcc2ed3ee2a1ec0e6d0a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Sprites/Menu/papel.png"
-dest_files=["res://.godot/imported/papel.png-af998c7f0e0f01d9c7ad98b6eabea3da.ctex"]
+source_file="res://Sprites/Habilidades/HabilidadOrbeMaldito.png"
+dest_files=["res://.godot/imported/HabilidadOrbeMaldito.png-9abf5ef304d9bcc2ed3ee2a1ec0e6d0a.ctex"]
 
 [params]
 

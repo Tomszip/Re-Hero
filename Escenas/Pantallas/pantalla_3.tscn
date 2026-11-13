@@ -103,4 +103,4 @@ nombre_pantalla_destino = "Pantalla4"
 [node name="Enemigos" type="Node2D" parent="." unique_id=795425564]
 
 [node name="Enemigo" parent="Enemigos" unique_id=423946139 instance=ExtResource("99_enemigo")]
-position = Vector2(-135, -72)
+position = Vector2(-88, 3)

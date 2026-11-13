@@ -56,4 +56,4 @@ position = Vector2(-248, 136)
 [node name="Enemigos" type="Node2D" parent="." unique_id=947876999]
 
 [node name="Enemigo" parent="Enemigos" unique_id=1497871144 instance=ExtResource("99_enemigo")]
-position = Vector2(40, 128)
+position = Vector2(60, 131)

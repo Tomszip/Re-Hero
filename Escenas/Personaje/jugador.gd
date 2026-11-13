@@ -83,6 +83,11 @@ var tiempo_curacion := 0.0
 var _tween_curacion: Tween = null
 
 var estado_transicionando := false
+# Con el cuerpo de un arquero, el ataque dispara flechas en vez de dar un espadazo.
+var ataca_a_distancia := false
+const FLECHA := preload("res://Escenas/Plataformero/Proyectiles/flecha.tscn")
+const FRAME_SUELTA_FLECHA := 4
+const ORIGEN_FLECHA := Vector2(10, -2)      # desde el centro del jugador (pies en +12), mirando a la derecha
 var _anim_ataque_bloqueada := ""
 var _tiempo_restante_ataque := 0.0
 var _contador_aire := 0
@@ -108,18 +113,9 @@ func _ready() -> void:
 	hp_actual = hp_maximo
 	rotador.scale.x = 1
 
+	add_to_group("jugador")
 	if EstadoJuego.poseido:
-		anim.sprite_frames = EstadoJuego.frames_poseido if EstadoJuego.frames_poseido else preload("res://Escenas/Combate/enemigo_sprite_frames.tres")
-		# Las hojas de enemigos ya están al tamaño del mundo, con el origen en los pies.
-		anim.scale = Vector2.ONE
-		anim.offset = Vector2(0, Enemigo.offset_pies(anim.sprite_frames))
-		anim.position.y = 12
-
-	if EstadoJuego.stats_guardados:
-		hp_actual = EstadoJuego.hp_guardado
-		usos_escudo = EstadoJuego.usos_escudo_guardado
-		llaves = EstadoJuego.llaves_guardadas
-		esquirlas_alma = EstadoJuego.esquirlas_guardadas
+		aplicar_cuerpo()
 
 	if hitbox_espada: hitbox_espada.add_to_group("arma_espada")
 	if hitbox_escudo: hitbox_escudo.add_to_group("arma_escudo")
@@ -137,6 +133,18 @@ func _ready() -> void:
 		banner.visible = false
 	
 	call_deferred("_notificar_estado_inicial")
+
+# Toma el cuerpo poseído guardado en EstadoJuego (sprites y forma de atacar).
+# Se usa al cargar el mundo y en el momento de poseer, al volver del combate.
+func aplicar_cuerpo() -> void:
+	anim.sprite_frames = EstadoJuego.frames_poseido if EstadoJuego.frames_poseido else preload("res://Escenas/Combate/enemigo_sprite_frames.tres")
+	# Las hojas de enemigos ya están al tamaño del mundo, con el origen en los pies.
+	anim.scale = Vector2.ONE
+	anim.offset = Vector2(0, Enemigo.offset_pies(anim.sprite_frames))
+	anim.position.y = 12
+	ataca_a_distancia = EstadoJuego.poseido_a_distancia
+	_terminar_ataque()
+	anim.play("Idle")
 
 func _notificar_estado_inicial() -> void:
 	vida_cambiada.emit(hp_actual, hp_maximo)
@@ -492,8 +500,19 @@ func _al_terminar_animacion() -> void:
 	elif anim.animation == "Salto": estado_aterrizando = false 
 
 func _al_cambiar_frame() -> void:
-	if anim.animation in ["Ataque", "Ataque Correr"] and anim.frame == 4:
+	if anim.animation in ["Ataque", "Ataque Correr"] and anim.frame == FRAME_SUELTA_FLECHA:
 		reproducir_sfx(sfx_ataque)
+		if ataca_a_distancia:
+			_disparar_flecha()
+
+func _disparar_flecha() -> void:
+	var lado := -1.0 if rotador.scale.x > 0 else 1.0     # rotador en 1 = mirando a la izquierda
+	var flecha := FLECHA.instantiate()
+	flecha.direccion = lado
+	flecha.de_jugador = true
+	flecha.tirador = self
+	get_parent().add_child(flecha)
+	flecha.global_position = global_position + Vector2(ORIGEN_FLECHA.x * lado, ORIGEN_FLECHA.y)
 
 func _recibir_danio(_body: Node2D, lado_impacto: String) -> void:
 	if estado_herido or estado_muerto: return
@@ -515,7 +534,10 @@ func _recibir_danio(_body: Node2D, lado_impacto: String) -> void:
 	vida_cambiada.emit(hp_actual, hp_maximo)
 	reproducir_sfx(sfx_danio)
 	
-	if hp_actual <= 0: estado_muerto = true
+	if hp_actual <= 0:
+		estado_muerto = true
+		# Un momento para ver la caída y después la pantalla "HAS CAÍDO".
+		get_tree().create_timer(1.6).timeout.connect(EstadoJuego.mostrar_derrota)
 	
 	_iniciar_destello_invulnerabilidad()
 	
@@ -552,6 +574,30 @@ func _terminar_estado_herido() -> void:
 	elif area_izquierda.has_overlapping_bodies(): _recibir_danio(area_izquierda.get_overlapping_bodies()[0], "izquierda")
 	elif area_derecha.has_overlapping_bodies(): _recibir_danio(area_derecha.get_overlapping_bodies()[0], "derecha")
 	elif area_arriba.has_overlapping_bodies(): _recibir_danio(area_arriba.get_overlapping_bodies()[0], "arriba")
+
+# Perdió el combate: queda tirado en el plataformero hasta que elija revivir.
+func caer() -> void:
+	hp_actual = 0
+	estado_muerto = true
+	vida_cambiada.emit(hp_actual, hp_maximo)
+	anim.play("Muerte")
+
+# Reaparece en "posicion" (la última lámpara) con la vida llena.
+func revivir(posicion: Vector2) -> void:
+	global_position = posicion
+	velocity = Vector2.ZERO
+	fuerza_empuje = Vector2.ZERO
+	hp_actual = hp_maximo
+	estado_muerto = false
+	estado_herido = false
+	_terminar_ataque()
+	_detener_efecto_curacion()
+	anim.material = null
+	anim.modulate.a = 1.0
+	anim.play("Idle")
+	set_physics_process(true)
+	vida_cambiada.emit(hp_actual, hp_maximo)
+	notificar_inventario_hud()
 
 func recalcular_stats() -> void:
 	var hp_max_anterior = hp_maximo

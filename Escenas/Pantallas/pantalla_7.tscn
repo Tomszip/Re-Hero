@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://gxdiudbnv4he" path="res://Escenas/Plataformero/Trampas/placa.tscn" id="4_cg1mo"]
 [ext_resource type="PackedScene" uid="uid://ca2xcwbc3pjbe" path="res://Escenas/Plataformero/salida.tscn" id="5_y3xdf"]
 [ext_resource type="PackedScene" uid="uid://cr6cugkv1c6r" path="res://Escenas/Plataformero/Interactivos/ParedRompible/paredRompible.tscn" id="7_5g4sa"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Enemigos/arquero.tscn" id="8_d7ogb"]
 [ext_resource type="PackedScene" path="res://Escenas/Plataformero/Enemigos/enemigo.tscn" id="99_enemigo"]
 
 [node name="Pantalla7" type="Node2D" unique_id=458890401]
@@ -99,3 +100,9 @@ position = Vector2(-248, 40)
 
 [node name="Enemigo" parent="Enemigos" unique_id=1250797845 instance=ExtResource("99_enemigo")]
 position = Vector2(0, 132)
+
+[node name="Arquero" parent="Enemigos" unique_id=1087160783 instance=ExtResource("8_d7ogb")]
+position = Vector2(167, 35)
+
+[node name="Arquero2" parent="Enemigos" unique_id=664372199 instance=ExtResource("8_d7ogb")]
+position = Vector2(27, -93)

@@ -28,22 +28,33 @@ FUENTES = RAIZ / "Herramientas" / "fuentes"
 
 # -------------------------------------------------------------- enemigos
 # Por cada enemigo:
-#   tiras:       nombre de animación -> (archivo, fps, loop, altura de referencia)
+#   tiras:       nombre de animación -> (archivo, fps, loop, altura de referencia[, opciones])
+#                opciones: {"espejar": True} si la tira mira a la DERECHA (se da vuelta cada
+#                frame), {"frames": [índices]} para elegir qué frames usar y en qué orden,
+#                {"cantidad": N} si los frames se tocan entre sí (se cortan en N),
+#                {"anclaje": "cuerpo"} para alinear por el torso en vez de por los pies.
+#                Las tiras pueden venir en varias filas: se leen en orden de lectura.
 #                "altura de referencia" = qué frames representan al personaje parado
 #                normal, para igualar la escala entre tiras ("mediana" o índices).
 #   provisorias: animaciones sin tira propia todavía:
 #                "copia:<animación>[:índices]" reusa frames,
 #                "caida:<animación>" lo tira de espaldas rotando su primer frame.
-#   salidas:     (png, tres, alto del personaje parado en px, uid, colores de paleta)
+#   salidas:     (png, tres, alto del personaje parado en px, uid, colores de paleta[, "chico"])
+#                "chico" aplica LIMPIEZA_CHICO (para sprites muy chicos).
 # Todas usan los mismos nombres de animación que el héroe (así funciona la posesión).
+# Las hojas de combate se dibujan a 44 px y el juego las muestra agrandadas x1,5
+# (combate.gd, ESCALA_SPRITES): así el píxel tiene el mismo tamaño que el del
+# caballero (42 px x1,5) y no se ven "más definidos" que él.
+ALTO_COMBATE = 44
+
 ENEMIGOS = {
     "duende": {
         "tiras": {
-            "Idle":    ("tira_idle.png",    6, True,  "mediana"),
-            "Correr":  ("tira_correr.png", 10, True,  "mediana"),
-            "Ataque":  ("tira_ataque.png",  8, False, [0, 4]),
-            "Muerte":  ("tira_muerte.png",  8, False, [0, 1, 2]),
-            "Bloqueo": ("tira_bloqueo.png", 10, False, "mediana"),
+            "Idle":    ("pantano/duende guerrero/tira_idle.png",    6, True,  "mediana"),
+            "Correr":  ("pantano/duende guerrero/tira_correr.png", 10, True,  "mediana"),
+            "Ataque":  ("pantano/duende guerrero/tira_ataque.png",  8, False, [0, 4]),
+            "Muerte":  ("pantano/duende guerrero/tira_muerte.png",  8, False, [0, 1, 2]),
+            "Bloqueo": ("pantano/duende guerrero/tira_bloqueo.png", 10, False, "mediana"),
         },
         "provisorias": {
             "Escudo":        ("copia:Idle",           6, True),
@@ -54,16 +65,16 @@ ENEMIGOS = {
         },
         "salidas": [
             ("Sprites/Duende_mundo.png",   "Escenas/Combate/enemigo_sprite_frames.tres", 23, "uid://bodclpoot12vw", 32),
-            ("Sprites/Duende_combate.png", "Escenas/Combate/duende_combate_frames.tres", 66, None, 48),
+            ("Sprites/Duende_combate.png", "Escenas/Combate/duende_combate_frames.tres", ALTO_COMBATE, None, 40),
         ],
     },
     "arquero": {
         "tiras": {
-            "Idle":    ("arquero_idle.png",     6, True,  "mediana"),
-            "Correr":  ("arquero_correr.png",  10, True,  "mediana"),
-            "Ataque":  ("arquero_disparo.png",  8, False, [0, 1, 5]),   # los del medio tienen el arco levantado
-            "Muerte":  ("arquero_muerte.png",   8, False, [0, 1]),
-            "Bloqueo": ("arquero_herido.png",   8, False, [0, 2, 3]),   # el arquero no tiene escudo: reacción al golpe
+            "Idle":    ("pantano/duende arquero/arquero_idle.png",     6, True,  "mediana"),
+            "Correr":  ("pantano/duende arquero/arquero_correr.png",  10, True,  "mediana"),
+            "Ataque":  ("pantano/duende arquero/arquero_disparo.png",  8, False, [0, 1, 5]),   # los del medio tienen el arco levantado
+            "Muerte":  ("pantano/duende arquero/arquero_muerte.png",   8, False, [0, 1]),
+            "Bloqueo": ("pantano/duende arquero/arquero_herido.png",   8, False, [0, 2, 3]),   # el arquero no tiene escudo: reacción al golpe
         },
         "provisorias": {
             "Escudo":        ("copia:Idle",           6, True),
@@ -74,19 +85,58 @@ ENEMIGOS = {
         },
         "salidas": [
             # Misma estatura que el héroe y el guerrero (23 px mundo / 66 px combate).
-            ("Sprites/Arquero_mundo.png",   "Escenas/Combate/arquero_sprite_frames.tres", 23, None, 32),
-            ("Sprites/Arquero_combate.png", "Escenas/Combate/arquero_combate_frames.tres", 66, None, 48),
+            # A 23 px el arquero (flaco, sin escudo) se volvía una mancha: se limpia
+            # (ver LIMPIEZA_CHICO). Al guerrero no le hace falta.
+            ("Sprites/Arquero_mundo.png",   "Escenas/Combate/arquero_sprite_frames.tres", 23, None, 20, "chico"),
+            ("Sprites/Arquero_combate.png", "Escenas/Combate/arquero_combate_frames.tres", ALTO_COMBATE, None, 40),
+        ],
+    },
+    "zombi": {
+        "tiras": {
+            # Las tiras del zombi salieron mirando a la DERECHA: se espejan.
+            # En el Idle cambia la pose de las piernas: se alinea por el cuerpo (si no, "camina").
+            "Idle":    ("catacumbas/zombie/zombie_idle.jpg",    6, True,  "mediana", {"espejar": True, "anclaje": "cuerpo"}),
+            "Correr":  ("catacumbas/zombie/zombie_caminar.jpg", 8, True,  "mediana", {"espejar": True}),
+            # Ataque y Herido: los frames se tocan (brazos estirados / dibujo grande): se cortan por cantidad.
+            "Ataque":  ("catacumbas/zombie/zombie_ataque.jpg",  8, False, [0, 4],    {"espejar": True, "cantidad": 5}),
+            # Muerte viene en 2 filas (9 frames): se saltea el 6.º, que repite la pose de Idle.
+            "Muerte":  ("catacumbas/zombie/zombie_death.jpg",   8, False, [0, 1],
+                        {"espejar": True, "frames": [0, 1, 2, 3, 4, 6, 7, 8]}),
+            # Herido está dibujado más grande: la referencia son los frames parados (1.º y último).
+            "Bloqueo": ("catacumbas/zombie/zombie_hit.jpg",     8, False, [0, 3],    {"espejar": True, "cantidad": 4}),
+        },
+        "provisorias": {
+            "Escudo":        ("copia:Idle",           6, True),
+            "Escudo Correr": ("copia:Correr",         8, True),
+            "Descanso":      ("copia:Idle",           4, True),
+            "Salto":         ("copia:Correr:0,2,4,6", 6, False),
+            "Ataque Correr": ("copia:Ataque",         10, False),
+        },
+        "salidas": [
+            # Humano: misma estatura que el héroe. JPG: se limpian los restos rosados del magenta.
+            # Su dibujo trae mucho sombreado fino: menos colores y suavizado ("simple").
+            ("Sprites/Zombi_mundo.png",   "Escenas/Combate/zombi_sprite_frames.tres", 23, None, 16, "chico"),
+            ("Sprites/Zombi_combate.png", "Escenas/Combate/zombi_combate_frames.tres", ALTO_COMBATE, None, 24, "simple"),
         ],
     },
 }
+
+# Limpieza para sprites muy chicos: suavizado leve del original (menos ruido),
+# se quitan los restos rosados del fondo magenta, algo más de contraste y un
+# contorno oscuro de 1 px para que la silueta se lea sobre el fondo oscuro.
+LIMPIEZA_CHICO = {"suavizado": 3, "sin_rosa": True, "contraste": 1.18, "contorno": (20, 15, 13)}
+# Sólo quitar los restos rosados del magenta (tiras en JPG, que ensucian los bordes).
+LIMPIEZA_SIN_ROSA = {"sin_rosa": True}
+# Simplificar dibujos con demasiado detalle para el estilo del juego.
+LIMPIEZA_SIMPLE = {"suavizado": 3, "sin_rosa": True}
 
 # ------------------------------------------------------------- proyectiles
 # Sin pies: cada frame se centra en su celda y se escala por el LARGO.
 # nombre: (tira, fps, [(png, tres, largo en px)])
 PROYECTILES = {
-    "flecha": ("arquero_flecha.png", 12, [
+    "flecha": ("pantano/duende arquero/arquero_flecha.png", 12, [
         ("Sprites/Flecha_mundo.png",   "Escenas/Combate/flecha_mundo_frames.tres", 14),
-        ("Sprites/Flecha_combate.png", "Escenas/Combate/flecha_combate_frames.tres", 38),
+        ("Sprites/Flecha_combate.png", "Escenas/Combate/flecha_combate_frames.tres", 25),
     ]),
 }
 
@@ -101,7 +151,64 @@ def quitar_magenta(P):
     rgb = (P - (1 - a)[..., None] * K) / np.maximum(a, 1e-3)[..., None]
     return np.dstack([np.clip(rgb, 0, 255), a])
 
-def separar_frames(R, min_ancho=3):
+def separar_frames(R, min_ancho=3, cantidad=None):
+    """Separa los frames de una tira. Si la tira viene en varias filas, las
+    lee en orden de lectura (izquierda a derecha, de arriba hacia abajo).
+    Si se sabe "cantidad" y los frames se tocan entre sí (no hay columnas
+    vacías), se corta por las columnas con menos píxeles."""
+    if cantidad:
+        return _separar_por_cantidad(R, cantidad)
+    fila = (R[..., 3] > 0.5).any(1)
+    bandas, s = [], None
+    for i, v in enumerate(list(fila) + [False]):
+        if v and s is None: s = i
+        if not v and s is not None:
+            bandas.append([s, i]); s = None
+    # Una banda muy baja (una chispa o un pedacito suelto) se une a la más cercana.
+    alta = max(b - a for a, b in bandas)
+    i = 0
+    while i < len(bandas) and len(bandas) > 1:
+        a, b = bandas[i]
+        if b - a < alta * 0.25:
+            j = i - 1 if i > 0 else i + 1
+            bandas[j] = [min(bandas[j][0], a), max(bandas[j][1], b)]
+            bandas.pop(i)
+        else:
+            i += 1
+    out = []
+    for a, b in bandas:
+        out += _separar_fila(R[a:b], min_ancho)
+    return out
+
+def _separar_por_cantidad(R, n):
+    """Para frames que se tocan o se superponen en columnas: cada personaje es una
+    mancha conectada de píxeles. Las n manchas más grandes son los frames; los
+    pedacitos sueltos (chispas, gotas) se pegan a la mancha más cercana."""
+    from scipy import ndimage
+    op = R[..., 3] > 0.5
+    etiquetas, total = ndimage.label(op, structure=np.ones((3, 3)))
+    areas = ndimage.sum(op, etiquetas, range(1, total + 1))
+    orden = np.argsort(areas)[::-1]
+    grandes = [int(i) + 1 for i in orden[:n]]
+    cajas = ndimage.find_objects(etiquetas)
+    centro = {e: ((cajas[e - 1][1].start + cajas[e - 1][1].stop) / 2, (cajas[e - 1][0].start + cajas[e - 1][0].stop) / 2) for e in range(1, total + 1)}
+    dueno = {e: e for e in grandes}
+    for e in range(1, total + 1):
+        if e not in dueno:
+            dueno[e] = min(grandes, key=lambda g: (centro[g][0] - centro[e][0]) ** 2 + (centro[g][1] - centro[e][1]) ** 2)
+    out = []
+    for g in sorted(grandes, key=lambda g: centro[g][0]):          # de izquierda a derecha
+        mascara = np.isin(etiquetas, [e for e, d in dueno.items() if d == g])
+        ys, xs = np.nonzero(mascara)
+        m = 4
+        sub = np.zeros((ys.max() - ys.min() + 1 + 2 * m, xs.max() - xs.min() + 1 + 2 * m, 4))
+        trozo = R[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+        trozo[..., 3] *= mascara[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        sub[m:-m, m:-m] = trozo
+        out.append(sub)
+    return out
+
+def _separar_fila(R, min_ancho=3):
     col = (R[..., 3] > 0.5).any(0)
     frames, s = [], None
     for i, v in enumerate(list(col) + [False]):
@@ -168,6 +275,32 @@ def caida(base, ancla):
         frames.append((R[ys.min():ys.max() + 1, xs.min():xs.max() + 1], pivote[0] - xs.min()))
     return frames
 
+def _suavizar(R, tam):
+    if tam <= 1:
+        return R
+    from PIL import ImageFilter
+    rgb = Image.fromarray(np.clip(R[..., :3], 0, 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(tam))
+    R = R.copy()
+    R[..., :3] = np.array(rgb).astype(float)
+    return R
+
+def _limpiar(rgb, op, lim):
+    f = rgb.astype(float)
+    if lim.get("sin_rosa"):
+        op = op & ~((f[..., 0] > f[..., 1] * 1.35) & (f[..., 2] > f[..., 1] * 1.2))
+    if lim.get("contraste"):
+        f = np.clip(((f / 255.0 - 0.45) * lim["contraste"] + 0.47) * 255.0, 0, 255)
+    return f.astype(np.uint8), op
+
+def _con_contorno(rgba, color):
+    rgba = np.pad(rgba, ((1, 1), (1, 1), (0, 0)))
+    op = rgba[..., 3] > 0
+    p = np.pad(op, 1)
+    borde = (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]) & ~op
+    rgba[borde, :3] = color
+    rgba[borde, 3] = 255
+    return rgba
+
 # ------------------------------------------------------------- reducción
 def reducir(R, escala):
     h, w = R.shape[:2]
@@ -185,12 +318,24 @@ def armar(enemigo):
     print(f"== {enemigo}")
     # 1. frames limpios a resolución original, con su escala normalizada
     anims = {}       # nombre -> (lista de (R, ancla_x), fps, loop, factor de escala)
-    for nombre, (archivo, fps, loop, ref) in cfg["tiras"].items():
+    for nombre, tira in cfg["tiras"].items():
+        archivo, fps, loop, ref = tira[:4]
+        opciones = tira[4] if len(tira) > 4 else {}
         P = np.array(Image.open(FUENTES / archivo).convert('RGB')).astype(float)
-        frames = separar_frames(quitar_magenta(P))
+        frames = separar_frames(quitar_magenta(P), cantidad=opciones.get("cantidad"))
+        if "frames" in opciones:
+            frames = [frames[i] for i in opciones["frames"]]
+        if opciones.get("espejar"):
+            frames = [R[:, ::-1].copy() for R in frames]
         altos = [alto(R) for R in frames]
         h_ref = float(np.median(altos)) if ref == "mediana" else float(np.mean([altos[i] for i in ref]))
-        anims[nombre] = ([(R, ancla_pies(R)) for R in frames], fps, loop, 1.0 / h_ref)
+        anclas = [ancla_pies(R) for R in frames]
+        if opciones.get("anclaje") == "cuerpo":
+            # Alinear por el torso: el cuerpo queda quieto y las piernas se mueven en el lugar.
+            cuerpos = [float(np.median(np.nonzero(R[..., 3] > 0.5)[1])) for R in frames]
+            dif = float(np.mean([c - a for c, a in zip(cuerpos, anclas)]))
+            anclas = [c - dif for c in cuerpos]
+        anims[nombre] = (list(zip(frames, anclas)), fps, loop, 1.0 / h_ref)
         print(f"{nombre}: {len(frames)} frames, alto de referencia {h_ref:.0f}px")
 
     for nombre, (gen, fps, loop) in cfg["provisorias"].items():
@@ -203,12 +348,21 @@ def armar(enemigo):
         anims[nombre] = (sel, fps, loop, f)
 
     orden = list(cfg["tiras"]) + list(cfg["provisorias"])
-    for png, tres, alto_final, uid, n_colores in cfg["salidas"]:
+    for salida in cfg["salidas"]:
+        png, tres, alto_final, uid, n_colores = salida[:5]
+        modo = salida[5] if len(salida) > 5 else ""
+        lim = {"chico": LIMPIEZA_CHICO, "sin_rosa": LIMPIEZA_SIN_ROSA, "simple": LIMPIEZA_SIMPLE}.get(modo, {})
         reducidos = {}
         for nombre in orden:
             frames, _, _, f = anims[nombre]
             escala = alto_final * f
-            reducidos[nombre] = [(reducir(R, escala), ancla * escala) for R, ancla in frames]
+            lista = []
+            for R, ancla in frames:
+                rgb, op = reducir(_suavizar(R, lim.get("suavizado", 1)), escala)
+                if lim:
+                    rgb, op = _limpiar(rgb, op, lim)
+                lista.append(((rgb, op), ancla * escala))
+            reducidos[nombre] = lista
 
         muestras = np.concatenate([rgb[op] for fr in reducidos.values() for (rgb, op), _ in fr])
         pal_img = Image.fromarray(muestras.reshape(1, -1, 3)).quantize(n_colores, method=Image.Quantize.MEDIANCUT)
@@ -224,7 +378,10 @@ def armar(enemigo):
                 rgb = np.where(claro[..., None], rgb, paleta[d.argmin(-1)]).astype(np.uint8)
                 rgba = np.zeros(rgb.shape[:2] + (4,), np.uint8)
                 rgba[op, :3] = rgb[op]; rgba[op, 3] = 255
-                ys, xs = np.nonzero(op)
+                if lim.get("contorno"):
+                    rgba = _con_contorno(rgba, lim["contorno"])
+                    ancla += 1.0                     # el contorno corre todo 1 px
+                ys, xs = np.nonzero(rgba[..., 3])
                 lista.append((rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1], ancla - xs.min()))
             sprites[nombre] = lista
 

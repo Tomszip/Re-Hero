@@ -31,27 +31,35 @@ func _ready() -> void:
 			pantalla.visible = false
 			pantalla.process_mode = Node.PROCESS_MODE_DISABLED
 
-	# Si venimos de un combate, volvemos a la pantalla donde nos cruzamos
-	# con el enemigo en vez de arrancar siempre desde la pantalla inicial.
-	var pantalla_a_usar = pantalla_inicial
-	if EstadoJuego.hay_punto_de_regreso:
-		pantalla_a_usar = EstadoJuego.pantalla_regreso
-
-	if region.has_node(pantalla_a_usar):
-		_pantalla_actual_nodo = region.get_node(pantalla_a_usar)
+	# El combate ya no recarga esta escena (EstadoJuego la pausa y la vuelve a
+	# mostrar), así que siempre arrancamos desde la pantalla inicial.
+	if region.has_node(pantalla_inicial):
+		_pantalla_actual_nodo = region.get_node(pantalla_inicial)
 		_pantalla_actual_nodo.visible = true
 		_pantalla_actual_nodo.process_mode = Node.PROCESS_MODE_INHERIT
 
 		var centro = _pantalla_actual_nodo.find_child("Camara", true, false)
 		if centro:
 			camara.global_position = centro.global_position
-
-		if EstadoJuego.hay_punto_de_regreso:
-			jugador.global_position = EstadoJuego.posicion_regreso
-			camara.global_position = jugador.global_position
-			EstadoJuego.hay_punto_de_regreso = false
+		EstadoJuego.registrar_inicio(pantalla_inicial, jugador.global_position)
 	else:
-		print("[MAIN] Error: La pantalla '", pantalla_a_usar, "' no está dentro del nodo Region.")
+		print("[MAIN] Error: La pantalla '", pantalla_inicial, "' no está dentro del nodo Region.")
+
+# Cambia de pantalla al instante (sin el viaje de cámara). La usa EstadoJuego
+# al revivir en la última lámpara.
+func mostrar_pantalla(nombre: String) -> void:
+	if not region.has_node(nombre):
+		return
+	for pantalla in region.get_children():
+		if pantalla is Node2D:
+			var activa: bool = pantalla.name == nombre
+			pantalla.visible = activa
+			pantalla.process_mode = Node.PROCESS_MODE_INHERIT if activa else Node.PROCESS_MODE_DISABLED
+	_pantalla_actual_nodo = region.get_node(nombre)
+	var centro = _pantalla_actual_nodo.find_child("Camara", true, false)
+	if centro:
+		camara.global_position = centro.global_position
+	jugador.estado_transicionando = false
 
 # Función llamada por las Salidas (Area2D)
 func cambiar_camara_a_pantalla(nombre_destino: String) -> void:
