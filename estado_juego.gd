@@ -10,7 +10,7 @@ var id_enemigo_en_combate: String = ""
 var frames_combate_enemigo: SpriteFrames = null   # sprites grandes para la escena de combate
 var frames_mundo_enemigo: SpriteFrames = null     # sprites del plataformero (para la posesión)
 var enemigo_ataca_a_distancia := false            # el arquero no embiste: dispara desde su lugar
-var kit_enemigo := "duende"                       # habilidades del enemigo en combate (kits_combate.gd)
+var kit_enemigo := "zombi"                       # habilidades del enemigo en combate (kits_combate.gd)
 
 # --- Posesión: en qué cuerpo está el jugador ---
 var poseido := false
@@ -242,7 +242,7 @@ func nueva_partida() -> void:
 	frames_combate_poseido = null
 	poseido_a_distancia = false
 	kit_poseido = "caballero"
-	kit_enemigo = "duende"
+	kit_enemigo = "zombi"
 	enemigos_derrotados.clear()
 	id_enemigo_en_combate = ""
 	frames_combate_enemigo = null

@@ -37,11 +37,17 @@ dentro del script (qué tira es cada animación y cuáles son provisorias).
 |---|---|---|---|
 | Duende guerrero | Idle, Correr, Ataque, Muerte, Bloqueo | Escudo, Descanso, Salto… (reusan frames) | `Duende_mundo.png`, `Duende_combate.png` |
 | Duende arquero | Idle, Correr, Ataque (= disparo), Muerte, Bloqueo (= herido) | Escudo, Descanso, Salto… (reusan frames) | `Arquero_mundo.png`, `Arquero_combate.png` |
-| Zombi | Idle, Correr (= caminar), Ataque, Muerte, Bloqueo (= herido) | Escudo, Descanso, Salto… (reusan frames) | `Zombi_mundo.png`, `Zombi_combate.png` |
+| Zombi | Idle, Correr, Ataque, Ataque Fuerte (mordisco), Herido, Muerte, Levantarse | Bloqueo (= Herido), Escudo, Salto… | `Zombi_mundo.png`, `Zombi_combate.png` |
+| Esqueleto | Idle, Correr, Ataque, Bloqueo (espadas cruzadas), Herido, Muerte, Levantarse | Escudo (= Bloqueo), Salto… | `Esqueleto_mundo.png`, `Esqueleto_combate.png` |
+| Guerrero esqueleto | Idle, Correr, Ataque (estocada), Ataque Fuerte (escudazo), Bloqueo, Herido, Muerte | Escudo (= Bloqueo), Salto… | `Guerrero_mundo.png`, `Guerrero_combate.png` |
+| Araña | Idle, Correr, Ataque, Herido, Muerte | Bloqueo (= Herido), Escudo, Salto… | `Arana_mundo.png`, `Arana_combate.png` |
+| Telaraña (proyectil) | Volar (4 frames) | — | `Telarana_mundo.png`, `Telarana_combate.png` |
 | Flecha (proyectil) | Volar (3 frames) | — | `Flecha_mundo.png`, `Flecha_combate.png` |
 
 - Hoja *mundo*: plataformero y posesión, escala 1 real, 23 px de alto (igual que el héroe).
-- Hoja *combate*: escena de combate, **44 px de alto mostrada x1,5** (`ALTO_COMBATE` en el script,
+- Hoja *combate*: escena de combate, **63 px de alto a escala 1** (`ALTO_COMBATE` en el script,
+  `ESCALA_SPRITES` = 1 en `combate.gd`): mismo tamaño en pantalla que el caballero pero más definida.
+  Historial: antes 42 px x1,5 (mismo píxel que el héroe), se veía demasiado pixelado en combate (`ALTO_COMBATE` en el script,
   `ESCALA_SPRITES` en `combate.gd`): así el píxel del enemigo mide lo mismo que el del caballero
   (42 px x1,5). Antes eran 66 px a x1 y se veían "con más definición" que el héroe.
 - Opción `"anclaje": "cuerpo"` en una tira: alinea los frames por el centro del cuerpo en vez de por los pies
@@ -58,6 +64,32 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 (3) escena heredada de `enemigo.tscn` cambiando `Sprite2D.sprite_frames` y `frames_combate` (ver `arquero.tscn`).
 
 ## Registro de cambios
+
+### 2026-11-20 (2) — Combate menos pixelado
+- Las hojas de combate se arman a 63 px (araña 42) con 32 colores y se muestran a escala 1
+  (`ESCALA_SPRITES = 1.0`). Mismo tamaño en pantalla, la mitad de pixelado. El plataformero no cambia.
+  Orígenes de proyectiles ajustados (`ORIGEN_FLECHA`, `ORIGEN_BAJO`). Verificado con los 4 combates.
+
+### 2026-11-20 — Enemigos de las catacumbas (zombi, esqueleto, guerrero, araña)
+- Tiras nuevas en `Herramientas/fuentes/catacumbas/{zombie,esqueleto,guerrero,araña}/` (JPEG, miran a la izquierda).
+  `armar_enemigos.py` arma las cuatro hojas + el proyectil de telaraña. Misma estatura que el héroe
+  (23 px mundo / 42 px combate x1,5, mismo tamaño de píxel); la araña mide 2/3 del héroe pero es más ancha.
+  Menos colores que el dibujo original (16 mundo / 24 combate) para parecerse al estilo del caballero.
+  `Araña_down` (bajar del techo) quedó afuera: el hilo agrandaba toda la hoja.
+- El filtro de "restos rosados" ahora sólo borra rosa fuerte (antes se comía el violeta de la araña).
+- **Kits de combate** (`kits_combate.gd`): Esqueleto (Doble Tajo / Danza de Huesos / Espadas Cruzadas),
+  Guerrero Esqueleto (Estocada / Escudazo / Muro de Hierro, 130 de vida), Araña de la Cripta, a distancia
+  (Telaraña / Red Venenosa con robo de vida / Trepar = esquiva). El Mordisco del zombi y el Escudazo usan su propia
+  animación (`"anim": "Ataque Fuerte"`); `"impacto"` define en qué frame pega cada kit.
+- **Combate**: si la hoja tiene "Herido", se reproduce al recibir un golpe. El proyectil sale del kit
+  (`"proyectil": "telarana"` / `"flecha"`, `KitsCombate.proyectil()`), igual en el plataformero (enemigo y jugador poseído).
+- **Mapa**: se sacaron todos los duendes y arqueros. Enemigos nuevos sólo cerca del inicio (para probar):
+  Pantalla1 zombi · Pantalla2 araña · Pantalla4 guerrero · Pantalla5 esqueleto + araña · Pantalla9 esqueleto + araña
+  (en los lugares donde estaban los anteriores). Pantallas 3, 7 y 8 quedaron sin enemigos.
+  Las escenas y hojas de duende/arquero siguen en el proyecto (para la zona del pantano), sin usar.
+- Verificado con capturas: los 6 enemigos apoyados, la araña dispara telaraña, combate con los 4 (ataque fuerte,
+  herido, proyectil), victoria y vuelta al mundo, poseer la araña y disparar telaraña.
+- Pendiente: íconos propios para esqueleto, guerrero y araña (hoy reusan los del duende/caballero/arquero).
 
 ### 2026-10-30 (2) — Zombi quieto en el lugar + misma densidad de píxeles que el héroe
 - **Idle del zombi que "caminaba solo"**: los frames se anclaban por los pies y, como las piernas cambian de pose,

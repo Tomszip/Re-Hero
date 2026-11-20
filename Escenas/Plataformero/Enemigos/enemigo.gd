@@ -4,13 +4,14 @@ extends CharacterBody2D
 
 # Enemigo del plataformero. Dos comportamientos según "ataque_a_distancia":
 #
-# Cuerpo a cuerpo (guerrero): cuida un territorio. La ZonaDeteccion (área
+# Cuerpo a cuerpo (zombi, esqueleto, guerrero): cuida un territorio. La ZonaDeteccion (área
 # invisible) queda FIJA alrededor de su posición inicial.
 #  - Si el jugador entra al territorio, el enemigo lo persigue.
 #  - Si el jugador sale, se queda quieto unos segundos y vuelve a su lugar.
 #
-# A distancia (arquero): no se mueve de su puesto (pensado para custodiar cofres).
-#  - Apenas ve al jugador (dentro del rango y sin paredes en el medio) le dispara.
+# A distancia (araña, arquero): no se mueve de su puesto (pensado para custodiar cofres).
+#  - Apenas ve al jugador (dentro del rango y sin paredes en el medio) le dispara
+#    el proyectil de su kit (telaraña, flecha: ver KitsCombate.PROYECTILES).
 #  - Entre disparo y disparo espera "tiempo_entre_disparos".
 #
 # En los dos casos, si el jugador lo toca (ZonaContacto) arranca el combate.
@@ -21,9 +22,6 @@ extends CharacterBody2D
 
 enum Estado { QUIETO, ALERTA, PERSIGUIENDO, ESPERANDO, VOLVIENDO, EN_COMBATE, DERROTADO }
 
-const FLECHA := preload("res://Escenas/Plataformero/Proyectiles/flecha.tscn")
-const FRAME_SUELTA_FLECHA := 4                # frame de "Ataque" en el que suelta la cuerda
-const ORIGEN_FLECHA := Vector2(10, -3)        # desde el centro del cuerpo, mirando a la derecha
 
 # Si se deja vacío se usa la ruta del nodo, así cada instancia se recuerda
 # por separado sin tener que tocar el Inspector.
@@ -33,7 +31,7 @@ const ORIGEN_FLECHA := Vector2(10, -3)        # desde el centro del cuerpo, mira
 @export var frames_combate: SpriteFrames          # sprites grandes que se ven en la escena de combate
 @export var ataque_a_distancia: bool = false      # en combate dispara desde su lugar en vez de embestir
 # Habilidades que usa en combate (y que gana el jugador si lo posee): ver kits_combate.gd.
-@export_enum("duende", "arquero", "zombi") var kit_combate: String = "duende"
+@export_enum("zombi", "esqueleto", "guerrero", "arana", "duende", "arquero") var kit_combate: String = "zombi"
 # Hacia dónde mira mientras espera (y al volver a su lugar). Conviene que mire
 # hacia donde va a aparecer el héroe.
 @export var mira_a_la_derecha: bool = false:
@@ -54,6 +52,8 @@ const ORIGEN_FLECHA := Vector2(10, -3)        # desde el centro del cuerpo, mira
 @export var alcance_vision: float = 160.0
 @export var tolerancia_altura: float = 30.0
 @export var tiempo_entre_disparos: float = 1.8
+# De dónde sale el proyectil: desde el centro del cuerpo, mirando a la derecha.
+@export var origen_disparo: Vector2 = Vector2(10, -3)
 
 @export_group("Territorio")
 # Tamaño del área invisible (ancho x alto) centrada en la posición inicial.
@@ -254,15 +254,16 @@ func _disparar() -> void:
 	anim.play("Ataque")
 
 func _al_cambiar_frame_disparo() -> void:
-	if not _disparando or _flecha_lanzada or anim.animation != "Ataque" or anim.frame < FRAME_SUELTA_FLECHA:
+	var frame_suelta: int = KitsCombate.kit(kit_combate).get("impacto", 4)
+	if not _disparando or _flecha_lanzada or anim.animation != "Ataque" or anim.frame < frame_suelta:
 		return
 	_flecha_lanzada = true
 	var lado := 1.0 if anim.flip_h else -1.0
-	var flecha := FLECHA.instantiate()
+	var flecha: Node2D = KitsCombate.proyectil(kit_combate)[0].instantiate()
 	flecha.direccion = lado
 	flecha.de_jugador = false
 	get_parent().add_child(flecha)          # en la misma pantalla: se oculta con ella
-	flecha.global_position = global_position + Vector2(ORIGEN_FLECHA.x * lado, ORIGEN_FLECHA.y)
+	flecha.global_position = global_position + Vector2(origen_disparo.x * lado, origen_disparo.y)
 
 func _al_terminar_disparo() -> void:
 	if anim.animation == "Ataque" and _disparando:

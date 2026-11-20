@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dmr2jn8q2apd5" path="res://Escenas/Plataformero/Solidos, Bordes y Fondos/bordes.tscn" id="2_hmuaf"]
 [ext_resource type="PackedScene" uid="uid://cr6cugkv1c6r" path="res://Escenas/Plataformero/Interactivos/ParedRompible/paredRompible.tscn" id="4_hmuaf"]
 [ext_resource type="PackedScene" uid="uid://ca2xcwbc3pjbe" path="res://Escenas/Plataformero/salida.tscn" id="4_lgvm4"]
-[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Enemigos/enemigo.tscn" id="99_enemigo"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Enemigos/guerrero.tscn" id="90_guerrero"]
 
 [node name="Pantalla4" type="Node2D" unique_id=458890401]
 
@@ -55,5 +55,6 @@ position = Vector2(-248, 136)
 
 [node name="Enemigos" type="Node2D" parent="." unique_id=947876999]
 
-[node name="Enemigo" parent="Enemigos" unique_id=1497871144 instance=ExtResource("99_enemigo")]
+[node name="Guerrero" parent="Enemigos" unique_id=589374015 instance=ExtResource("90_guerrero")]
 position = Vector2(60, 131)
+

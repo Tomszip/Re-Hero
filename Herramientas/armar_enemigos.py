@@ -42,10 +42,11 @@ FUENTES = RAIZ / "Herramientas" / "fuentes"
 #   salidas:     (png, tres, alto del personaje parado en px, uid, colores de paleta[, "chico"])
 #                "chico" aplica LIMPIEZA_CHICO (para sprites muy chicos).
 # Todas usan los mismos nombres de animación que el héroe (así funciona la posesión).
-# Las hojas de combate se dibujan a 44 px y el juego las muestra agrandadas x1,5
-# (combate.gd, ESCALA_SPRITES): así el píxel tiene el mismo tamaño que el del
-# caballero (42 px x1,5) y no se ven "más definidos" que él.
-ALTO_COMBATE = 44
+# Las hojas de combate se dibujan al tamaño final (63 px, 1,5 veces el héroe del
+# mundo) y el juego las muestra a escala 1 (combate.gd, ESCALA_SPRITES): menos
+# pixeladas que el caballero. Si se cambia, ajustar ESCALA_SPRITES para que
+# ALTO_COMBATE * ESCALA_SPRITES siga dando 63.
+ALTO_COMBATE = 63
 
 ENEMIGOS = {
     "duende": {
@@ -91,21 +92,24 @@ ENEMIGOS = {
             ("Sprites/Arquero_combate.png", "Escenas/Combate/arquero_combate_frames.tres", ALTO_COMBATE, None, 40),
         ],
     },
+    # ---------------------------------------------------------- catacumbas
+    # Todas las tiras miran a la izquierda. Misma estatura que el héroe (23 px en el
+    # mundo, 42 px en combate mostrados x1,5) y menos colores que el dibujo original,
+    # así el píxel y el nivel de detalle se parecen a los del caballero.
+    # "Ataque Fuerte", "Herido" y "Levantarse" son animaciones extra: el combate usa
+    # las dos primeras si existen (ver kits_combate.gd), "Levantarse" queda para después.
     "zombi": {
         "tiras": {
-            # Las tiras del zombi salieron mirando a la DERECHA: se espejan.
-            # En el Idle cambia la pose de las piernas: se alinea por el cuerpo (si no, "camina").
-            "Idle":    ("catacumbas/zombie/zombie_idle.jpg",    6, True,  "mediana", {"espejar": True, "anclaje": "cuerpo"}),
-            "Correr":  ("catacumbas/zombie/zombie_caminar.jpg", 8, True,  "mediana", {"espejar": True}),
-            # Ataque y Herido: los frames se tocan (brazos estirados / dibujo grande): se cortan por cantidad.
-            "Ataque":  ("catacumbas/zombie/zombie_ataque.jpg",  8, False, [0, 4],    {"espejar": True, "cantidad": 5}),
-            # Muerte viene en 2 filas (9 frames): se saltea el 6.º, que repite la pose de Idle.
-            "Muerte":  ("catacumbas/zombie/zombie_death.jpg",   8, False, [0, 1],
-                        {"espejar": True, "frames": [0, 1, 2, 3, 4, 6, 7, 8]}),
-            # Herido está dibujado más grande: la referencia son los frames parados (1.º y último).
-            "Bloqueo": ("catacumbas/zombie/zombie_hit.jpg",     8, False, [0, 3],    {"espejar": True, "cantidad": 4}),
+            "Idle":          ("catacumbas/zombie/Zombie_idle.jpeg",          6, True,  "mediana", {"anclaje": "cuerpo"}),
+            "Correr":        ("catacumbas/zombie/Zombie_run.jpeg",           8, True,  "mediana"),
+            "Ataque":        ("catacumbas/zombie/Zombie_atack.jpeg",         9, False, [0, 5]),
+            "Ataque Fuerte": ("catacumbas/zombie/Zombie_second_attack.jpeg", 9, False, [0, 5]),   # mordisco
+            "Herido":        ("catacumbas/zombie/Zombie_hit.jpeg",           9, False, [0, 3]),
+            "Muerte":        ("catacumbas/zombie/Zombie_death.jpeg",         8, False, [0]),
+            "Levantarse":    ("catacumbas/zombie/Zombie_floor.jpeg",         7, False, [5]),
         },
         "provisorias": {
+            "Bloqueo":       ("copia:Herido",         9, False),      # no tiene escudo: reacción al golpe
             "Escudo":        ("copia:Idle",           6, True),
             "Escudo Correr": ("copia:Correr",         8, True),
             "Descanso":      ("copia:Idle",           4, True),
@@ -113,10 +117,77 @@ ENEMIGOS = {
             "Ataque Correr": ("copia:Ataque",         10, False),
         },
         "salidas": [
-            # Humano: misma estatura que el héroe. JPG: se limpian los restos rosados del magenta.
-            # Su dibujo trae mucho sombreado fino: menos colores y suavizado ("simple").
             ("Sprites/Zombi_mundo.png",   "Escenas/Combate/zombi_sprite_frames.tres", 23, None, 16, "chico"),
-            ("Sprites/Zombi_combate.png", "Escenas/Combate/zombi_combate_frames.tres", ALTO_COMBATE, None, 24, "simple"),
+            ("Sprites/Zombi_combate.png", "Escenas/Combate/zombi_combate_frames.tres", ALTO_COMBATE, None, 32, "simple"),
+        ],
+    },
+    "esqueleto": {
+        "tiras": {
+            "Idle":       ("catacumbas/esqueleto/Esqueleto_idle.jpeg",    6, True,  "mediana", {"anclaje": "cuerpo"}),
+            "Correr":     ("catacumbas/esqueleto/Esqueleto_run.jpeg",    10, True,  "mediana"),
+            "Ataque":     ("catacumbas/esqueleto/Esqueleto_attack.jpeg", 10, False, [0, 5]),
+            "Bloqueo":    ("catacumbas/esqueleto/Esqueleto_hit_two.jpeg", 9, False, [0]),       # cruza las espadas
+            "Herido":     ("catacumbas/esqueleto/Esqueleto_hit.jpeg",     9, False, [0, 3]),
+            # En la muerte las espadas de dos frames se tocan: se separa por manchas.
+            "Muerte":     ("catacumbas/esqueleto/Esqueleto_death.jpeg",   8, False, [0, 1], {"cantidad": 8}),
+            "Levantarse": ("catacumbas/esqueleto/Esqueleto_floor.jpeg",   7, False, [5]),
+        },
+        "provisorias": {
+            "Escudo":        ("copia:Bloqueo:3",      6, True),       # guardia = espadas cruzadas
+            "Escudo Correr": ("copia:Correr",         10, True),
+            "Descanso":      ("copia:Idle",           4, True),
+            "Salto":         ("copia:Correr:0,2,4,6", 6, False),
+            "Ataque Correr": ("copia:Ataque",         12, False),
+        },
+        "salidas": [
+            ("Sprites/Esqueleto_mundo.png",   "Escenas/Combate/esqueleto_sprite_frames.tres", 23, None, 16, "chico"),
+            ("Sprites/Esqueleto_combate.png", "Escenas/Combate/esqueleto_combate_frames.tres", ALTO_COMBATE, None, 32, "simple"),
+        ],
+    },
+    "guerrero": {
+        "tiras": {
+            "Idle":          ("catacumbas/guerrero/Guerrero_idle.jpeg",     6, True,  "mediana", {"anclaje": "cuerpo"}),
+            "Correr":        ("catacumbas/guerrero/Guerrero_run.jpeg",      9, True,  "mediana"),
+            # La espada estirada toca el frame de al lado: se separa por manchas.
+            "Ataque":        ("catacumbas/guerrero/Guerrero_attack.jpeg",   9, False, [0, 5], {"cantidad": 6}),   # estocada
+            "Ataque Fuerte": ("catacumbas/guerrero/Guerrero_hit_two.jpeg",  9, False, [0, 5]),                    # escudazo
+            "Bloqueo":       ("catacumbas/guerrero/Guerrero_hit.jpeg",      9, False, [0]),                       # se cubre
+            "Herido":        ("catacumbas/guerrero/Guerrero_hit_tree.jpeg", 9, False, [0, 3]),
+            "Muerte":        ("catacumbas/guerrero/Guerrero_death.jpeg",    8, False, [0]),
+        },
+        "provisorias": {
+            "Escudo":        ("copia:Bloqueo:3",      6, True),
+            "Escudo Correr": ("copia:Correr",         9, True),
+            "Descanso":      ("copia:Idle",           4, True),
+            "Salto":         ("copia:Correr:0,2,4,6", 6, False),
+            "Ataque Correr": ("copia:Ataque",         10, False),
+        },
+        "salidas": [
+            ("Sprites/Guerrero_mundo.png",   "Escenas/Combate/guerrero_sprite_frames.tres", 23, None, 16, "chico"),
+            ("Sprites/Guerrero_combate.png", "Escenas/Combate/guerrero_combate_frames.tres", ALTO_COMBATE, None, 32, "simple"),
+        ],
+    },
+    "arana": {
+        "tiras": {
+            "Idle":    ("catacumbas/araña/Araña_idle.jpeg",   6, True,  "mediana", {"anclaje": "cuerpo"}),
+            "Correr":  ("catacumbas/araña/Araña_run.jpeg",   12, True,  "mediana"),
+            "Ataque":  ("catacumbas/araña/Araña_attack.jpeg", 9, False, [0, 5]),     # se lanza: escupe la telaraña
+            "Herido":  ("catacumbas/araña/Araña_hit.jpeg",    9, False, [0, 3]),
+            "Muerte":  ("catacumbas/araña/Araña_death.jpeg",  8, False, [0]),
+            # Araña_down (bajar del techo) queda afuera: el hilo es muy alto y agrandaría toda la hoja.
+        },
+        "provisorias": {
+            "Bloqueo":       ("copia:Herido",         9, False),
+            "Escudo":        ("copia:Idle",           6, True),
+            "Escudo Correr": ("copia:Correr",         12, True),
+            "Descanso":      ("copia:Idle",           4, True),
+            "Salto":         ("copia:Correr:0,2,4,6", 6, False),
+            "Ataque Correr": ("copia:Ataque",         10, False),
+        },
+        "salidas": [
+            # Más baja que el héroe (2/3) pero más ancha: una araña gigante.
+            ("Sprites/Arana_mundo.png",   "Escenas/Combate/arana_sprite_frames.tres", 15, None, 16, "chico"),
+            ("Sprites/Arana_combate.png", "Escenas/Combate/arana_combate_frames.tres", 42, None, 32, "simple"),
         ],
     },
 }
@@ -136,7 +207,11 @@ LIMPIEZA_SIMPLE = {"suavizado": 3, "sin_rosa": True}
 PROYECTILES = {
     "flecha": ("pantano/duende arquero/arquero_flecha.png", 12, [
         ("Sprites/Flecha_mundo.png",   "Escenas/Combate/flecha_mundo_frames.tres", 14),
-        ("Sprites/Flecha_combate.png", "Escenas/Combate/flecha_combate_frames.tres", 25),
+        ("Sprites/Flecha_combate.png", "Escenas/Combate/flecha_combate_frames.tres", 37),
+    ]),
+    "telarana": ("catacumbas/araña/Telaraña.jpeg", 10, [
+        ("Sprites/Telarana_mundo.png",   "Escenas/Combate/telarana_mundo_frames.tres", 9),
+        ("Sprites/Telarana_combate.png", "Escenas/Combate/telarana_combate_frames.tres", 24),
     ]),
 }
 
@@ -287,7 +362,9 @@ def _suavizar(R, tam):
 def _limpiar(rgb, op, lim):
     f = rgb.astype(float)
     if lim.get("sin_rosa"):
-        op = op & ~((f[..., 0] > f[..., 1] * 1.35) & (f[..., 2] > f[..., 1] * 1.2))
+        # Sólo el rosa fuerte del fondo: un color violeta oscuro (la araña) no se toca.
+        rosa = np.minimum(f[..., 0], f[..., 2]) - f[..., 1]
+        op = op & ~((f[..., 0] > f[..., 1] * 1.35) & (f[..., 2] > f[..., 1] * 1.2) & (rosa > 45))
     if lim.get("contraste"):
         f = np.clip(((f / 255.0 - 0.45) * lim["contraste"] + 0.47) * 255.0, 0, 255)
     return f.astype(np.uint8), op

@@ -83,9 +83,9 @@ var tiempo_curacion := 0.0
 var _tween_curacion: Tween = null
 
 var estado_transicionando := false
-# Con el cuerpo de un arquero, el ataque dispara flechas en vez de dar un espadazo.
+# Con un cuerpo a distancia (araña, arquero), el ataque dispara el proyectil de
+# ese cuerpo (telaraña, flecha) en vez de dar un espadazo.
 var ataca_a_distancia := false
-const FLECHA := preload("res://Escenas/Plataformero/Proyectiles/flecha.tscn")
 const FRAME_SUELTA_FLECHA := 4
 const ORIGEN_FLECHA := Vector2(10, -2)      # desde el centro del jugador (pies en +12), mirando a la derecha
 var _anim_ataque_bloqueada := ""
@@ -507,7 +507,7 @@ func _al_cambiar_frame() -> void:
 
 func _disparar_flecha() -> void:
 	var lado := -1.0 if rotador.scale.x > 0 else 1.0     # rotador en 1 = mirando a la izquierda
-	var flecha := FLECHA.instantiate()
+	var flecha: Node2D = KitsCombate.proyectil(EstadoJuego.kit_poseido)[0].instantiate()
 	flecha.direccion = lado
 	flecha.de_jugador = true
 	flecha.tirador = self

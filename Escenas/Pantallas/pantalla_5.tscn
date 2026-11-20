@@ -5,8 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://ca2xcwbc3pjbe" path="res://Escenas/Plataformero/salida.tscn" id="3_7awwa"]
 [ext_resource type="PackedScene" uid="uid://dvg23ts2vd54q" path="res://Escenas/Plataformero/Trampas/trampa.tscn" id="3_yglre"]
 [ext_resource type="PackedScene" uid="uid://gxdiudbnv4he" path="res://Escenas/Plataformero/Trampas/placa.tscn" id="4_4pfpm"]
-[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Enemigos/arquero.tscn" id="98_arquero"]
-[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Enemigos/enemigo.tscn" id="99_enemigo"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Enemigos/arana.tscn" id="90_arana"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Enemigos/esqueleto.tscn" id="90_esqueleto"]
 
 [node name="Pantalla5" type="Node2D" unique_id=458890401]
 
@@ -60,9 +60,10 @@ nombre_pantalla_destino = "Pantalla6"
 
 [node name="Enemigos" type="Node2D" parent="." unique_id=203694312]
 
-[node name="Enemigo" parent="Enemigos" unique_id=255555737 instance=ExtResource("99_enemigo")]
+[node name="Esqueleto" parent="Enemigos" unique_id=940761907 instance=ExtResource("90_esqueleto")]
 position = Vector2(-7, 3)
 
-[node name="Arquero" parent="Enemigos" unique_id=1488201377 instance=ExtResource("98_arquero")]
+[node name="Arana" parent="Enemigos" unique_id=1866689739 instance=ExtResource("90_arana")]
 position = Vector2(-200, -77)
 mira_a_la_derecha = true
+

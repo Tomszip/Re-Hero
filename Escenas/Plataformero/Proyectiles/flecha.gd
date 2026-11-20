@@ -1,10 +1,10 @@
 extends Area2D
 
-# Flecha del plataformero. Sirve para dos casos:
-#  - de_jugador = false (la dispara un arquero enemigo): daña al jugador,
+# Proyectil del plataformero (flecha.tscn, telarana.tscn). Sirve para dos casos:
+#  - de_jugador = false (lo dispara un enemigo: araña, arquero): daña al jugador,
 #    el escudo levantado la bloquea y se frena contra las paredes. Misma lógica
 #    que el dardo de las trampas.
-#  - de_jugador = true (el jugador poseyendo un arquero): rompe cajas y urnas
+#  - de_jugador = true (el jugador poseyendo una araña o un arquero): rompe cajas y urnas
 #    como la espada, y si le pega a un enemigo arranca el combate con él.
 
 const VELOCIDAD := 210.0

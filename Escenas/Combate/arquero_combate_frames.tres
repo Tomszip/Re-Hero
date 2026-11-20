@@ -4,239 +4,239 @@
 
 [sub_resource type="AtlasTexture" id="Atlas_Idle_0"]
 atlas = ExtResource("1_hoja")
-region = Rect2(0, 0, 68, 49)
+region = Rect2(0, 0, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Idle_1"]
 atlas = ExtResource("1_hoja")
-region = Rect2(68, 0, 68, 49)
+region = Rect2(98, 0, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Idle_2"]
 atlas = ExtResource("1_hoja")
-region = Rect2(136, 0, 68, 49)
+region = Rect2(196, 0, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Idle_3"]
 atlas = ExtResource("1_hoja")
-region = Rect2(204, 0, 68, 49)
+region = Rect2(294, 0, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Idle_4"]
 atlas = ExtResource("1_hoja")
-region = Rect2(272, 0, 68, 49)
+region = Rect2(392, 0, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Correr_0"]
 atlas = ExtResource("1_hoja")
-region = Rect2(0, 49, 68, 49)
+region = Rect2(0, 69, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Correr_1"]
 atlas = ExtResource("1_hoja")
-region = Rect2(68, 49, 68, 49)
+region = Rect2(98, 69, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Correr_2"]
 atlas = ExtResource("1_hoja")
-region = Rect2(136, 49, 68, 49)
+region = Rect2(196, 69, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Correr_3"]
 atlas = ExtResource("1_hoja")
-region = Rect2(204, 49, 68, 49)
+region = Rect2(294, 69, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Correr_4"]
 atlas = ExtResource("1_hoja")
-region = Rect2(272, 49, 68, 49)
+region = Rect2(392, 69, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Correr_5"]
 atlas = ExtResource("1_hoja")
-region = Rect2(340, 49, 68, 49)
+region = Rect2(490, 69, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Correr_6"]
 atlas = ExtResource("1_hoja")
-region = Rect2(408, 49, 68, 49)
+region = Rect2(588, 69, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Correr_7"]
 atlas = ExtResource("1_hoja")
-region = Rect2(476, 49, 68, 49)
+region = Rect2(686, 69, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_0"]
 atlas = ExtResource("1_hoja")
-region = Rect2(0, 98, 68, 49)
+region = Rect2(0, 138, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_1"]
 atlas = ExtResource("1_hoja")
-region = Rect2(68, 98, 68, 49)
+region = Rect2(98, 138, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_2"]
 atlas = ExtResource("1_hoja")
-region = Rect2(136, 98, 68, 49)
+region = Rect2(196, 138, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_3"]
 atlas = ExtResource("1_hoja")
-region = Rect2(204, 98, 68, 49)
+region = Rect2(294, 138, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_4"]
 atlas = ExtResource("1_hoja")
-region = Rect2(272, 98, 68, 49)
+region = Rect2(392, 138, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_5"]
 atlas = ExtResource("1_hoja")
-region = Rect2(340, 98, 68, 49)
+region = Rect2(490, 138, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Muerte_0"]
 atlas = ExtResource("1_hoja")
-region = Rect2(0, 147, 68, 49)
+region = Rect2(0, 207, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Muerte_1"]
 atlas = ExtResource("1_hoja")
-region = Rect2(68, 147, 68, 49)
+region = Rect2(98, 207, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Muerte_2"]
 atlas = ExtResource("1_hoja")
-region = Rect2(136, 147, 68, 49)
+region = Rect2(196, 207, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Muerte_3"]
 atlas = ExtResource("1_hoja")
-region = Rect2(204, 147, 68, 49)
+region = Rect2(294, 207, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Muerte_4"]
 atlas = ExtResource("1_hoja")
-region = Rect2(272, 147, 68, 49)
+region = Rect2(392, 207, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Muerte_5"]
 atlas = ExtResource("1_hoja")
-region = Rect2(340, 147, 68, 49)
+region = Rect2(490, 207, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Muerte_6"]
 atlas = ExtResource("1_hoja")
-region = Rect2(408, 147, 68, 49)
+region = Rect2(588, 207, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Muerte_7"]
 atlas = ExtResource("1_hoja")
-region = Rect2(476, 147, 68, 49)
+region = Rect2(686, 207, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Bloqueo_0"]
 atlas = ExtResource("1_hoja")
-region = Rect2(0, 196, 68, 49)
+region = Rect2(0, 276, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Bloqueo_1"]
 atlas = ExtResource("1_hoja")
-region = Rect2(68, 196, 68, 49)
+region = Rect2(98, 276, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Bloqueo_2"]
 atlas = ExtResource("1_hoja")
-region = Rect2(136, 196, 68, 49)
+region = Rect2(196, 276, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Bloqueo_3"]
 atlas = ExtResource("1_hoja")
-region = Rect2(204, 196, 68, 49)
+region = Rect2(294, 276, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_0"]
 atlas = ExtResource("1_hoja")
-region = Rect2(0, 245, 68, 49)
+region = Rect2(0, 345, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_1"]
 atlas = ExtResource("1_hoja")
-region = Rect2(68, 245, 68, 49)
+region = Rect2(98, 345, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_2"]
 atlas = ExtResource("1_hoja")
-region = Rect2(136, 245, 68, 49)
+region = Rect2(196, 345, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_3"]
 atlas = ExtResource("1_hoja")
-region = Rect2(204, 245, 68, 49)
+region = Rect2(294, 345, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_4"]
 atlas = ExtResource("1_hoja")
-region = Rect2(272, 245, 68, 49)
+region = Rect2(392, 345, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_Correr_0"]
 atlas = ExtResource("1_hoja")
-region = Rect2(0, 294, 68, 49)
+region = Rect2(0, 414, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_Correr_1"]
 atlas = ExtResource("1_hoja")
-region = Rect2(68, 294, 68, 49)
+region = Rect2(98, 414, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_Correr_2"]
 atlas = ExtResource("1_hoja")
-region = Rect2(136, 294, 68, 49)
+region = Rect2(196, 414, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_Correr_3"]
 atlas = ExtResource("1_hoja")
-region = Rect2(204, 294, 68, 49)
+region = Rect2(294, 414, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_Correr_4"]
 atlas = ExtResource("1_hoja")
-region = Rect2(272, 294, 68, 49)
+region = Rect2(392, 414, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_Correr_5"]
 atlas = ExtResource("1_hoja")
-region = Rect2(340, 294, 68, 49)
+region = Rect2(490, 414, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_Correr_6"]
 atlas = ExtResource("1_hoja")
-region = Rect2(408, 294, 68, 49)
+region = Rect2(588, 414, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Escudo_Correr_7"]
 atlas = ExtResource("1_hoja")
-region = Rect2(476, 294, 68, 49)
+region = Rect2(686, 414, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Descanso_0"]
 atlas = ExtResource("1_hoja")
-region = Rect2(0, 343, 68, 49)
+region = Rect2(0, 483, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Descanso_1"]
 atlas = ExtResource("1_hoja")
-region = Rect2(68, 343, 68, 49)
+region = Rect2(98, 483, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Descanso_2"]
 atlas = ExtResource("1_hoja")
-region = Rect2(136, 343, 68, 49)
+region = Rect2(196, 483, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Descanso_3"]
 atlas = ExtResource("1_hoja")
-region = Rect2(204, 343, 68, 49)
+region = Rect2(294, 483, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Descanso_4"]
 atlas = ExtResource("1_hoja")
-region = Rect2(272, 343, 68, 49)
+region = Rect2(392, 483, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Salto_0"]
 atlas = ExtResource("1_hoja")
-region = Rect2(0, 392, 68, 49)
+region = Rect2(0, 552, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Salto_1"]
 atlas = ExtResource("1_hoja")
-region = Rect2(68, 392, 68, 49)
+region = Rect2(98, 552, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Salto_2"]
 atlas = ExtResource("1_hoja")
-region = Rect2(136, 392, 68, 49)
+region = Rect2(196, 552, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Salto_3"]
 atlas = ExtResource("1_hoja")
-region = Rect2(204, 392, 68, 49)
+region = Rect2(294, 552, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_Correr_0"]
 atlas = ExtResource("1_hoja")
-region = Rect2(0, 441, 68, 49)
+region = Rect2(0, 621, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_Correr_1"]
 atlas = ExtResource("1_hoja")
-region = Rect2(68, 441, 68, 49)
+region = Rect2(98, 621, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_Correr_2"]
 atlas = ExtResource("1_hoja")
-region = Rect2(136, 441, 68, 49)
+region = Rect2(196, 621, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_Correr_3"]
 atlas = ExtResource("1_hoja")
-region = Rect2(204, 441, 68, 49)
+region = Rect2(294, 621, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_Correr_4"]
 atlas = ExtResource("1_hoja")
-region = Rect2(272, 441, 68, 49)
+region = Rect2(392, 621, 98, 69)
 
 [sub_resource type="AtlasTexture" id="Atlas_Ataque_Correr_5"]
 atlas = ExtResource("1_hoja")
-region = Rect2(340, 441, 68, 49)
+region = Rect2(490, 621, 98, 69)
 
 [resource]
 animations = [{

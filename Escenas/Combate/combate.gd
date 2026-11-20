@@ -5,7 +5,7 @@ extends Node2D
 #  - Después hay una ventana de tiempo para usar habilidades con enfriamiento.
 #  - Turno del jugador: elige él (teclas 1-2-3 o botones).
 #  - Turno del enemigo: un bot elige entre básico, ataque fuerte y defensa.
-# Cada cuerpo (caballero, duende, arquero) tiene su kit de habilidades
+# Cada cuerpo (caballero, zombi, esqueleto...) tiene su kit de habilidades
 # (kits_combate.gd). Si el jugador posee un cuerpo, pelea con el kit de ese cuerpo.
 
 @export_group("Configuración de Combate")
@@ -29,17 +29,17 @@ const PAUSA_BOT := Vector2(0.9, 1.6)             # el bot "piensa" entre accione
 const DURACION_CURACION := 1.2
 const DURACION_EMBESTIDA := 0.15
 const DURACION_CARGA := 0.45                     # aviso antes de un ataque fuerte
-const FRAME_IMPACTO := 4                         # frame de "Ataque" en que pega el golpe / sale la flecha
+const FRAME_IMPACTO := 4                         # frame del ataque en que pega el golpe / sale la flecha (si el kit no dice "impacto")
 const REDUCCION_GUARDIA := 0.4                   # con guardia, el golpe hace 40% del daño
 
-# Las hojas de enemigos se dibujan chicas y se muestran agrandadas: así su píxel
-# mide lo mismo que el del caballero (dibujado a 42 px y agrandado x1,5).
-const ESCALA_SPRITES := 1.5
+# Las hojas de enemigos ya vienen al tamaño de combate (63 px de alto, ver
+# armar_enemigos.py ALTO_COMBATE): escala 1, más definidas que el caballero.
+const ESCALA_SPRITES := 1.0
 
-# --- Flechas ---
-const ORIGEN_FLECHA := Vector2(-14, -30)         # centro de la flecha respecto de los pies del arquero (px de la hoja)
+# --- Proyectiles (flecha, telaraña) ---
+const ORIGEN_FLECHA := Vector2(-21, -45)         # centro del proyectil respecto de los pies del tirador (px de la hoja)
+const ORIGEN_BAJO := Vector2(-33, -18)           # para tiradores bajos (la araña escupe a ras del piso)
 const VELOCIDAD_FLECHA := 520.0
-const FRAMES_FLECHA := preload("res://Escenas/Combate/flecha_combate_frames.tres")
 
 const DESPLAZAMIENTO_JUGADOR_X := -156.0
 const DESPLAZAMIENTO_ENEMIGO_X := 153.0
@@ -100,6 +100,8 @@ func _ready() -> void:
 	anim_jugador.frame_changed.connect(_al_cambiar_frame.bind(true))
 	anim_enemigo.frame_changed.connect(_al_cambiar_frame.bind(false))
 	anim_enemigo.animation_finished.connect(_al_terminar_animacion.bind(anim_enemigo))
+	anim_jugador.set_meta("kit", kit_jugador)
+	anim_enemigo.set_meta("kit", kit_enemigo)
 	anim_jugador.animation_finished.connect(_al_terminar_animacion.bind(anim_jugador))
 	_actualizar_hud()
 	_iniciar_combate()
@@ -121,11 +123,14 @@ func reproducir_sfx(pista: AudioStream) -> void:
 
 func _al_cambiar_frame(es_jugador: bool) -> void:
 	var anim := _sprite(es_jugador)
-	if anim.animation == "Ataque" and anim.frame == FRAME_IMPACTO:
+	if anim.animation.begins_with("Ataque") and anim.frame == _frame_impacto(es_jugador):
 		reproducir_sfx(sfx_ataque if es_jugador else sfx_danio)
 
+func _frame_impacto(es_jugador: bool) -> int:
+	return (kit_jugador if es_jugador else kit_enemigo).get("impacto", FRAME_IMPACTO)
+
 func _al_terminar_animacion(anim: AnimatedSprite2D) -> void:
-	if anim.animation == "Bloqueo" and not combate_terminado:
+	if anim.animation in ["Bloqueo", "Herido"] and not combate_terminado:
 		anim.play("Idle")
 
 func _process(delta: float) -> void:
@@ -258,9 +263,10 @@ func _atacar(es_jugador: bool, h: Dictionary, a_distancia: bool) -> void:
 	if fuerte:
 		hud.mensaje(("Cargás %s..." % h["nombre"]) if es_jugador else ("%s carga %s..." % [kit_enemigo["nombre"], h["nombre"]]))
 		await _destello(actor, Color(1.8, 0.7, 0.5), DURACION_CARGA)
-	actor.play("Ataque")
+	var animacion: String = h.get("anim", "Ataque")
+	actor.play(animacion if actor.sprite_frames.has_animation(animacion) else "Ataque")
 	if a_distancia:
-		await _esperar_frame(actor, FRAME_IMPACTO)
+		await _esperar_frame(actor, _frame_impacto(es_jugador))
 		await _disparar_flecha(actor, rival.position.x - 10.0 * hacia, fuerte)
 		_impacto(es_jugador, h)
 		if actor.is_playing():
@@ -268,7 +274,7 @@ func _atacar(es_jugador: bool, h: Dictionary, a_distancia: bool) -> void:
 	else:
 		var ida := create_tween()
 		ida.tween_property(actor, "position:x", posicion_inicial[es_jugador].x + h.get("embestida", 45.0) * hacia, DURACION_EMBESTIDA)
-		await _esperar_frame(actor, FRAME_IMPACTO)
+		await _esperar_frame(actor, _frame_impacto(es_jugador))
 		_impacto(es_jugador, h)
 		if actor.is_playing():
 			await actor.animation_finished
@@ -298,6 +304,8 @@ func _impacto(atacante_es_jugador: bool, h: Dictionary) -> void:
 		_:
 			texto = ("Usaste %s: %d de daño" % [h["nombre"], danio]) if atacante_es_jugador else ("%s usó %s: %d de daño" % [kit_enemigo["nombre"], h["nombre"], danio])
 			_destello(sprite_recibe, Color(2.0, 0.45, 0.45), 0.22)
+			if danio > 0 and sprite_recibe.sprite_frames.has_animation("Herido") and not sprite_recibe.animation.begins_with("Ataque"):
+				sprite_recibe.play("Herido")
 	if recibe:
 		jugador_hp = maxi(jugador_hp - danio, 0)
 	else:
@@ -335,7 +343,7 @@ func _sprite(es_jugador: bool) -> AnimatedSprite2D:
 	return anim_jugador if es_jugador else anim_enemigo
 
 func _esperar_frame(anim: AnimatedSprite2D, frame: int) -> void:
-	while anim.animation == "Ataque" and anim.frame < frame and anim.is_playing():
+	while anim.animation.begins_with("Ataque") and anim.frame < frame and anim.is_playing():
 		await anim.frame_changed
 
 func _destello(nodo: CanvasItem, color: Color, duracion: float) -> void:
@@ -366,13 +374,16 @@ func _numero_flotante(sobre: Node2D, texto: String, color := Color(1.0, 0.85, 0.
 	t.tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.3)
 	t.chain().tween_callback(l.queue_free)
 
-# Flecha que sale del arco de "tirador" y vuela en línea recta hasta destino_x.
+# Proyectil (flecha o telaraña, según el kit del tirador) que sale de "tirador"
+# y vuela en línea recta hasta destino_x.
 func _disparar_flecha(tirador: AnimatedSprite2D, destino_x: float, cargada := false) -> void:
+	var kit: Dictionary = tirador.get_meta("kit", kit_enemigo)
 	var flecha := AnimatedSprite2D.new()
-	flecha.sprite_frames = FRAMES_FLECHA
+	flecha.sprite_frames = KitsCombate.proyectil(kit)[1]
 	flecha.play("Volar")
 	tirador.get_parent().add_child(flecha)
-	flecha.position = tirador.position + ORIGEN_FLECHA * tirador.scale
+	var origen := ORIGEN_BAJO if kit.get("proyectil") == "telarana" else ORIGEN_FLECHA
+	flecha.position = tirador.position + origen * tirador.scale
 	flecha.flip_h = destino_x > flecha.position.x     # el sprite apunta a la izquierda
 	flecha.scale = Vector2(ESCALA_SPRITES, ESCALA_SPRITES)
 	if cargada:
