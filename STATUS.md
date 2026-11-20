@@ -47,9 +47,7 @@ dentro del script (qué tira es cada animación y cuáles son provisorias).
 - Hoja *mundo*: plataformero y posesión, escala 1 real, 23 px de alto (igual que el héroe).
 - Hoja *combate*: escena de combate, **63 px de alto a escala 1** (`ALTO_COMBATE` en el script,
   `ESCALA_SPRITES` = 1 en `combate.gd`): mismo tamaño en pantalla que el caballero pero más definida.
-  Historial: antes 42 px x1,5 (mismo píxel que el héroe), se veía demasiado pixelado en combate (`ALTO_COMBATE` en el script,
-  `ESCALA_SPRITES` en `combate.gd`): así el píxel del enemigo mide lo mismo que el del caballero
-  (42 px x1,5). Antes eran 66 px a x1 y se veían "con más definición" que el héroe.
+  Historial: 66 px x1 (muy detallado) → 42 px x1,5 (mismo píxel que el héroe, demasiado pixelado) → 63 px x1.
 - Opción `"anclaje": "cuerpo"` en una tira: alinea los frames por el centro del cuerpo en vez de por los pies
   (para Idle donde las piernas cambian de pose y el personaje parecía deslizarse).
 - Los pies quedan en el centro-abajo de cada celda; el juego calcula el offset solo
