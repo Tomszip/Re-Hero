@@ -21,6 +21,9 @@ HOJAS = {
     "icons_arquero.jpg": ["HabilidadFlecha", "HabilidadFlechaCargada", "HabilidadPasoAtras"],
     "icons_zombie.jpg":  ["HabilidadZarpazo", "HabilidadEmbestida", "HabilidadMordisco"],
     "icon_chaman.jpg":   ["HabilidadFuegoVerde", "HabilidadOrbeMaldito", "HabilidadMaldicion"],
+    "icono_esqueleto.jpeg": ["HabilidadDobleTajo", "HabilidadDanzaHuesos", "HabilidadEspadasCruzadas"],
+    "icono_guerrero.jpeg":  ["HabilidadEstocada", "HabilidadEscudazo", "HabilidadMuroHierro"],
+    "icono_araña.jpeg":     ["HabilidadTelarana", "HabilidadRedVenenosa", "HabilidadTrepar"],
 }
 
 def recortar(hoja, nombres):

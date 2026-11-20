@@ -82,11 +82,11 @@ const KITS := {
 		"impacto": 3,
 		"habilidades": [
 			{"nombre": "Doble Tajo", "tipo": "ataque", "mult": 1.0, "cooldown": 1.0, "embestida": 50.0,
-			 "icono": "HabilidadTajo.png", "desc": "Dos cortes rápidos con sus espadas curvas."},
+			 "icono": "HabilidadDobleTajo.png", "desc": "Dos cortes rápidos con sus espadas curvas."},
 			{"nombre": "Danza de Huesos", "tipo": "ataque", "mult": 1.9, "cooldown": 6.0, "embestida": 100.0,
-			 "icono": "HabilidadTajoSalvaje.png", "desc": "Gira con las dos espadas: casi el doble de daño."},
+			 "icono": "HabilidadDanzaHuesos.png", "desc": "Gira con las dos espadas: casi el doble de daño."},
 			{"nombre": "Espadas Cruzadas", "tipo": "guardia", "cooldown": 8.0,
-			 "icono": "HabilidadMuroEscudo.png", "desc": "Cruza las espadas: el próximo turno rival hace 40% del daño."},
+			 "icono": "HabilidadEspadasCruzadas.png", "desc": "Cruza las espadas: el próximo turno rival hace 40% del daño."},
 		],
 	},
 	"guerrero": {
@@ -97,11 +97,11 @@ const KITS := {
 		"impacto": 3,
 		"habilidades": [
 			{"nombre": "Estocada", "tipo": "ataque", "mult": 1.0, "cooldown": 1.0, "embestida": 45.0,
-			 "icono": "HabilidadBasico.png", "desc": "Asoma la espada por detrás del escudo y pincha."},
+			 "icono": "HabilidadEstocada.png", "desc": "Asoma la espada por detrás del escudo y pincha."},
 			{"nombre": "Escudazo", "tipo": "ataque", "mult": 1.7, "cooldown": 6.0, "embestida": 90.0,
-			 "anim": "Ataque Fuerte", "icono": "HabilidadFuerte.png", "desc": "Embiste con el escudo: casi el doble de daño."},
+			 "anim": "Ataque Fuerte", "icono": "HabilidadEscudazo.png", "desc": "Embiste con el escudo: casi el doble de daño."},
 			{"nombre": "Muro de Hierro", "tipo": "guardia", "cooldown": 7.0,
-			 "icono": "HabilidadMuroEscudo.png", "desc": "Se cubre tras el escudo: el próximo turno rival hace 40% del daño."},
+			 "icono": "HabilidadMuroHierro.png", "desc": "Se cubre tras el escudo: el próximo turno rival hace 40% del daño."},
 		],
 	},
 	"arana": {
@@ -113,11 +113,11 @@ const KITS := {
 		"impacto": 3,
 		"habilidades": [
 			{"nombre": "Telaraña", "tipo": "ataque", "mult": 0.9, "cooldown": 1.0,
-			 "icono": "HabilidadBasico.png", "desc": "Escupe una bola de telaraña pegajosa."},
+			 "icono": "HabilidadTelarana.png", "desc": "Escupe una bola de telaraña pegajosa."},
 			{"nombre": "Red Venenosa", "tipo": "ataque", "mult": 1.8, "cooldown": 6.0, "robo_vida": 0.3,
-			 "icono": "HabilidadFuerte.png", "desc": "Una red cargada de veneno: casi el doble de daño y se cura un poco."},
+			 "icono": "HabilidadRedVenenosa.png", "desc": "Una red cargada de veneno: casi el doble de daño y se cura un poco."},
 			{"nombre": "Trepar", "tipo": "evasion", "cooldown": 9.0,
-			 "icono": "HabilidadPasoAtras.png", "desc": "Trepa por la pared: esquiva el próximo golpe."},
+			 "icono": "HabilidadTrepar.png", "desc": "Trepa por la pared: esquiva el próximo golpe."},
 		],
 	},
 	# ------------------------------------------------------------ pantano
