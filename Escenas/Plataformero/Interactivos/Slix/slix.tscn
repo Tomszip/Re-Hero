@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Escenas/Plataformero/Interactivos/Slix/slix.gd" id="1_slix"]
-[ext_resource type="SpriteFrames" path="res://Escenas/Combate/enemigo_sprite_frames.tres" id="2_frames"]
+[ext_resource type="SpriteFrames" path="res://Escenas/Plataformero/Interactivos/Slix/slix_frames.tres" id="2_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_slix"]
 size = Vector2(64, 40)

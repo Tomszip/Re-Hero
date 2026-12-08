@@ -190,6 +190,19 @@ ENEMIGOS = {
             ("Sprites/Arana_combate.png", "Escenas/Combate/arana_combate_frames.tres", 42, None, 32, "simple"),
         ],
     },
+    # ------------------------------------------------------------- NPC
+    # Slix, el vendedor (no pelea): sólo la animación del mundo, contando una moneda.
+    "slix": {
+        "tiras": {
+            "Idle": ("slix/slix_monedas.webp", 5, True, "mediana", {"cantidad": 5}),
+        },
+        "provisorias": {},
+        "salidas": [
+            # Algo más grande que el héroe y con más colores que los enemigos: sin suavizado,
+            # así se leen la cara y la moneda.
+            ("Sprites/Slix_mundo.png", "Escenas/Plataformero/Interactivos/Slix/slix_frames.tres", 25, None, 24, "npc"),
+        ],
+    },
 }
 
 # Limpieza para sprites muy chicos: suavizado leve del original (menos ruido),
@@ -200,6 +213,8 @@ LIMPIEZA_CHICO = {"suavizado": 3, "sin_rosa": True, "contraste": 1.18, "contorno
 LIMPIEZA_SIN_ROSA = {"sin_rosa": True}
 # Simplificar dibujos con demasiado detalle para el estilo del juego.
 LIMPIEZA_SIMPLE = {"suavizado": 3, "sin_rosa": True}
+# NPC: contorno y contraste como "chico", pero sin suavizar (mantiene detalles chicos).
+LIMPIEZA_NPC = {"sin_rosa": True, "contraste": 1.15, "contorno": (20, 15, 13)}
 
 # ------------------------------------------------------------- proyectiles
 # Sin pies: cada frame se centra en su celda y se escala por el LARGO.
@@ -428,7 +443,7 @@ def armar(enemigo):
     for salida in cfg["salidas"]:
         png, tres, alto_final, uid, n_colores = salida[:5]
         modo = salida[5] if len(salida) > 5 else ""
-        lim = {"chico": LIMPIEZA_CHICO, "sin_rosa": LIMPIEZA_SIN_ROSA, "simple": LIMPIEZA_SIMPLE}.get(modo, {})
+        lim = {"chico": LIMPIEZA_CHICO, "sin_rosa": LIMPIEZA_SIN_ROSA, "simple": LIMPIEZA_SIMPLE, "npc": LIMPIEZA_NPC}.get(modo, {})
         reducidos = {}
         for nombre in orden:
             frames, _, _, f = anims[nombre]

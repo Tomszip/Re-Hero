@@ -1,8 +1,8 @@
 extends Area2D
 
 # Slix, el goblin estafador: vende pociones y pergaminos (tienda_slix.gd).
-# Mientras no estén sus sprites propios usa los del duende (provisorio):
-# cambiar "sprite_frames" del nodo Sprite y "retrato" cuando lleguen.
+# Sprite del mundo: slix_frames.tres (Herramientas/armar_enemigos.py, "slix").
+# El retrato de la tienda todavía es provisorio: asignar "retrato" cuando llegue.
 
 const TIENDA := preload("res://Escenas/Plataformero/Interactivos/Slix/tienda_slix.gd")
 

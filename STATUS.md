@@ -65,6 +65,14 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-08 (3) — Sprite propio de Slix
+- Slix en el mundo ya usa su propio dibujo: cuenta una moneda (5 cuadros, 5 fps). Fuentes en
+  `Herramientas/fuentes/slix/` (`slix_base.webp` quieto, `slix_monedas.webp` el que se usa).
+- Se arma con `python Herramientas/armar_enemigos.py slix` → `Sprites/Slix_mundo.png` +
+  `Escenas/Plataformero/Interactivos/Slix/slix_frames.tres`. 25 px de alto (algo más que el héroe) y limpieza nueva
+  `"npc"` (contorno sin suavizado), así se leen la cara y la moneda.
+- Siguen provisorios el retrato de la tienda y los íconos de los objetos.
+
 ### 2026-12-08 (2) — Inventario de consumibles y el vendedor Slix
 - **Objetos** (`objetos.gd`): 3 pociones (vida +30, vida mayor +60, antídoto) y 3 pergaminos (fuego: 20 + quemadura
   3 turnos; trueno: 15 + aturdido 1 turno; protección: mitad de daño el próximo golpe). Máximo 9 de cada uno.
@@ -73,7 +81,7 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
   fuera de combate. Pausa el juego.
 - **Slix** en Pantalla3 (piso de abajo, a la derecha de la puerta), con cartel propio (`Sprites/Banners/BannerSlix.png`).
   Tienda con retrato y frases. Precios base 25–60 esquirlas; cada compra suma confianza: con 3 compras precios x0.8,
-  con 6 compras x0.6. **Provisorio**: usa los sprites del duende hasta que lleguen los suyos, y los íconos de los
+  con 6 compras x0.6. **Provisorio**: el retrato usa el del duende (ver 2026-12-08 (3)), y los íconos de los
   objetos se dibujan por código hasta que existan `Sprites/Objetos/<id>.png`.
 - **Para Tomás (combate)**: ranuras fijas `objetos.gd` → `POCIONES[0..2]` y `PERGAMINOS[0..2]`, `USOS_POR_COMBATE = 3`.
   `EstadoJuego.usar_objeto(id)` descuenta uno y devuelve el efecto (`cura`, `limpia_estados`, `danio`, `estado`,
