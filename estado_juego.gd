@@ -694,11 +694,14 @@ func usar_objeto(id: String) -> Dictionary:
 	if cantidad_objeto(id) <= 0:
 		return {}
 	inventario[id] -= 1
-	return OBJETOS.dato(id).get("efecto", {})
+	var efecto: Dictionary = OBJETOS.dato(id).get("efecto", {}).duplicate()
+	if efecto.has("danio"):
+		efecto.danio = roundi(efecto.danio * multiplicador_inteligencia())
+	return efecto
 
-# Precio de Slix según cuánto confía en el jugador.
+# Precio de Slix según cuánto confía en el jugador (y su carisma).
 func precio_slix(id: String) -> int:
-	return roundi(OBJETOS.dato(id).get("precio", 0) * descuento_slix())
+	return roundi(OBJETOS.dato(id).get("precio", 0) * descuento_slix() * descuento_carisma())
 
 func descuento_slix() -> float:
 	if confianza_slix >= 6:
@@ -712,3 +715,52 @@ func abrir_inventario() -> void:
 	var menu: CanvasLayer = MENU_INVENTARIO.new()
 	menu.cerrado.connect(func(): get_tree().paused = false)
 	get_tree().root.add_child(menu)
+
+# ------------------------------------------------------------------ estadísticas fuera del combate
+# El jugador del mundo (también durante un combate, cuando el mundo está oculto).
+func jugador_actual() -> Node:
+	if is_instance_valid(_jugador):
+		return _jugador
+	var mundo := _mundo_actual()
+	return mundo.get_node_or_null("Jugador") if mundo else null
+
+func _stat(nombre: String) -> int:
+	var j := jugador_actual()
+	return int(j.get(nombre)) if j and nombre in j else 1
+
+# Carisma: cada punto sobre 1 baja 2% los precios de Slix y del herrero (máximo -18%).
+func descuento_carisma() -> float:
+	return 1.0 - 0.02 * (_stat("carisma") - 1)
+
+# Inteligencia: cada punto sobre 1 suma 5% al daño de los pergaminos (máximo +45%).
+func multiplicador_inteligencia() -> float:
+	return 1.0 + 0.05 * (_stat("inteligencia") - 1)
+
+# Percepción: probabilidad de hallar una poción al romper urnas, cajas o paredes
+# (3% por punto sobre 1, máximo 27%).
+func probabilidad_hallazgo() -> float:
+	return 0.03 * (_stat("percepcion") - 1)
+
+func intentar_hallazgo(posicion: Vector2) -> void:
+	if randf() >= probabilidad_hallazgo():
+		return
+	var id := "pocion_vida"
+	if agregar_objeto(id) <= 0:
+		return
+	var mundo := _mundo_actual()
+	if mundo == null:
+		return
+	var aviso := Label.new()
+	aviso.text = "+ " + OBJETOS.dato(id).nombre
+	aviso.add_theme_font_override("font", preload("res://Tipografias/PixelifySans_Bold.tres"))
+	aviso.add_theme_font_size_override("font_size", 8)
+	aviso.add_theme_color_override("font_color", Color("f2c14e"))
+	aviso.add_theme_color_override("font_outline_color", Color("1b0e08"))
+	aviso.add_theme_constant_override("outline_size", 3)
+	aviso.z_index = 50
+	aviso.position = posicion + Vector2(-30, -26)
+	mundo.add_child(aviso)
+	var t := aviso.create_tween()
+	t.tween_property(aviso, "position:y", aviso.position.y - 14, 1.2)
+	t.parallel().tween_property(aviso, "modulate:a", 0.0, 1.2).set_delay(0.5)
+	t.tween_callback(aviso.queue_free)

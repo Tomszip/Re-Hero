@@ -123,7 +123,7 @@ func _refrescar() -> void:
 func _mostrar_desc(id: String) -> void:
 	var d := OBJETOS.dato(id)
 	var texto: String = d.desc
-	if EstadoJuego.descuento_slix() < 1.0:
+	if EstadoJuego.precio_slix(id) < d.precio:
 		texto += "  (Antes: %d)" % d.precio
 	_desc.text = texto
 

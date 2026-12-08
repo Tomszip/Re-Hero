@@ -65,6 +65,23 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-08 (4) — Menús del herrero y la lámpara, y efectos de todas las estadísticas
+- **Herrero ("La fragua")** y **lámpara** rehechos con el estilo de tomo (`estilo_menu.gd`), armados por código al
+  abrir y borrados al cerrar. Piezas compartidas en `Escenas/Hud y Menus/mejora_comun.gd`. Las escenas
+  `HerreroMenu.tscn`/`LamparaMenu.tscn` quedaron sólo con el nodo raíz (siguen instanciadas en `Hud.tscn`).
+  `FilaStat.tscn` ya no se usa.
+- Cada fila muestra el nivel en puntos (máximo 10), el precio y abajo qué hace ahora → después de mejorar.
+  Se navega con W/S, ENTER compra, ESC / I / la tecla de pausa cierran.
+- **Animaciones**: apertura y cierre con fundido; al comprar, chispas, destello en la fila, el punto nuevo
+  salta y suena (yunque en el herrero, esencia en la lámpara). Brasas que suben en la fragua y llamas que
+  titilan (y se avivan al subir) en la lámpara. Si no alcanza, la fila tiembla.
+- **Precios** calculados desde el nivel (10 × 1,5^nivel), ya no se pierden al cargar una partida.
+  El herrero ahora también tiene tope de 10 niveles por artículo.
+- **Efectos nuevos** (fuera del combate de Tomás): Agilidad +3% de velocidad al caminar por punto;
+  Percepción 3% por punto de hallar una poción de vida al romper urnas, cajas o paredes (aviso flotante);
+  Inteligencia +5% de daño de los pergaminos por punto (lo aplica `EstadoJuego.usar_objeto`);
+  Carisma -2% en los precios de Slix y del herrero por punto. Todo cuenta desde el valor 1.
+
 ### 2026-12-08 (3) — Sprite propio de Slix
 - Slix en el mundo ya usa su propio dibujo: cuenta una moneda (5 cuadros, 5 fps). Fuentes en
   `Herramientas/fuentes/slix/` (`slix_base.webp` quieto, `slix_monedas.webp` el que se usa).
@@ -405,6 +422,13 @@ Prioridad baja / prolijidad:
       (nunca se usó), `Sprites/Plataformero/LlaveFaltante.png`, `Sprites/Tileset1.png`.
 - [ ] `Sprites/EnemigosSprites.png` (placeholder viejo) y `Herramientas/fuentes/duende_hoja.jpg` ya no se usan.
 - [ ] README casi vacío (agregar controles, cómo correrlo, créditos de assets).
+
+## Slix: imágenes pendientes (ChatGPT, adjuntar `Herramientas/fuentes/slix/slix_base.webp`)
+- [ ] **Hablar** (4 cuadros): editar `slix_base.webp` cambiando sólo la boca y una mano que gesticula; se usaría al abrir la tienda.
+- [ ] **Retrato** para la tienda (busto, 128x96, fondo #1b1424): hoy usa la cara del duende. Asignarlo en `slix.tscn` → `retrato`.
+- [ ] **Íconos de los 6 objetos** (32x32, fila sobre magenta, sin marco; estilo de `fuentes/iconos/icons_duende.jpg`):
+  poción de vida (rojo), vida mayor (carmesí), antídoto (verde), pergamino de fuego, de trueno y de protección.
+  Cortarlos en `Sprites/Objetos/<id>.png` (ids en `objetos.gd`): el juego los toma solo.
 
 ## Prompt para las tiras (IA de imágenes)
 Adjuntar: imagen del duende (`fuentes/duende_referencia.webp`) + la fila del héroe de esa animación.

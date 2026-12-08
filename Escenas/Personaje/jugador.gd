@@ -221,7 +221,7 @@ func _physics_process(delta: float) -> void:
 		var direccion_x = Input.get_axis("izquierda", "derecha")
 		var direccion_y = Input.get_axis("arriba", "abajo")
 		
-		velocity.x = direccion_x * VELOCIDAD
+		velocity.x = direccion_x * velocidad_movimiento()
 		velocity.y = direccion_y * VELOCIDAD
 		
 		if direccion_x != 0: rotador.scale.x = 1 if direccion_x < 0 else -1
@@ -341,6 +341,10 @@ func _manejar_icono_interaccion(delta: float) -> void:
 			# Otros interactivos (ej. Slix) traen su propio cartel.
 			banner.texture = interactivo_cercano.icono_banner if "icono_banner" in interactivo_cercano else null
 
+# Agilidad: cada punto sobre 1 suma 3% de velocidad al caminar (máximo +27%).
+func velocidad_movimiento() -> float:
+	return VELOCIDAD * (1.0 + 0.03 * (agilidad - 1))
+
 func recolectar_esquirla(valor_base: int) -> void:
 	var bonus = suerte * 0.025
 	var multiplicador = 1.0 + bonus
@@ -432,7 +436,7 @@ func _manejar_salto() -> void:
 func _manejar_movimiento(direccion: float, delta: float) -> void:
 	if direccion:
 		rotador.scale.x = 1 if direccion < 0 else -1
-		velocity.x = (direccion * VELOCIDAD) + fuerza_empuje.x
+		velocity.x = (direccion * velocidad_movimiento()) + fuerza_empuje.x
 	else:
 		velocity.x = move_toward(velocity.x, fuerza_empuje.x, VELOCIDAD)
 

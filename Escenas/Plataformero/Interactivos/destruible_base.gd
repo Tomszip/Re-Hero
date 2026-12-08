@@ -54,6 +54,8 @@ func _recibir_golpe() -> void:
 func _destruir() -> void:
 	if da_loot:
 		soltar_loot()
+	# Percepción: a veces encontrás una poción entre los restos.
+	EstadoJuego.intentar_hallazgo(global_position)
 	queue_free()
 
 func soltar_loot() -> void:
