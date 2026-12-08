@@ -21,6 +21,7 @@ la aventura con su aspecto y sus habilidades: por ejemplo, como araña dispara t
 | Curarse | `K` |
 | Interactuar (lámparas, herrero, puertas) | `I` |
 | Habilidades en combate | `1` `2` `3` |
+| Inventario (pociones y pergaminos) | `Tab` |
 | Pausa (guardar, cargar, opciones) | `Esc` |
 
 Todas las teclas se pueden cambiar en **Opciones › Controles**.

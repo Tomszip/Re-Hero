@@ -117,3 +117,74 @@ static func hacer_giratorio(b: Button, al_girar: Callable) -> void:
 		if e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right"):
 			al_girar.call(1 if e.is_action_pressed("ui_right") else -1)
 			b.accept_event())
+
+# Arma el tomo (velo oscuro + tapa de cuero + hoja de pergamino) dentro de
+# "capa" y devuelve la columna donde va el contenido.
+static func tomo(capa: CanvasLayer, ancho := 340) -> VBoxContainer:
+	var raiz := Control.new()
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	capa.add_child(raiz)
+	var velo := ColorRect.new()
+	velo.color = Color(0.03, 0.02, 0.05, 0.6)
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.add_child(velo)
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.add_child(centro)
+	var tapa := PanelContainer.new()
+	tapa.add_theme_stylebox_override("panel", caja(CUERO, CUERO_OSCURO, 3, 8, 8, 4))
+	centro.add_child(tapa)
+	var hoja := PanelContainer.new()
+	hoja.add_theme_stylebox_override("panel", caja(PERGAMINO, BORDE_HOJA, 2, 14, 8))
+	hoja.custom_minimum_size = Vector2(ancho, 0)
+	tapa.add_child(hoja)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	hoja.add_child(v)
+	return v
+
+static func separador() -> ColorRect:
+	var linea := ColorRect.new()
+	linea.color = Color(SELLO, 0.6)
+	linea.custom_minimum_size = Vector2(0, 2)
+	return linea
+
+# Fila de un objeto: ícono, nombre y un texto a la derecha (cantidad, precio...).
+# Los textos se pintan crema cuando la fila tiene el foco.
+static func fila_objeto(icono: Texture2D, nombre: String, derecha: String) -> Button:
+	var b := boton("", 22)
+	var fila := HBoxContainer.new()
+	fila.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fila.offset_left = 4
+	fila.offset_right = -8
+	fila.offset_bottom = -2
+	fila.add_theme_constant_override("separation", 6)
+	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(fila)
+	var ico := TextureRect.new()
+	ico.texture = icono
+	ico.custom_minimum_size = Vector2(16, 16)
+	ico.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	ico.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fila.add_child(ico)
+	var l_nombre := etiqueta(nombre, 10, TINTA, FUENTE_NEGRITA)
+	l_nombre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l_nombre.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l_nombre.size_flags_vertical = Control.SIZE_FILL
+	fila.add_child(l_nombre)
+	var l_der := etiqueta(derecha, 10, TINTA, FUENTE_NEGRITA)
+	l_der.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l_der.size_flags_vertical = Control.SIZE_FILL
+	l_der.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	fila.add_child(l_der)
+	for l in [l_nombre, l_der]:
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.set_meta("nombre", l_nombre)
+	b.set_meta("derecha", l_der)
+	var pintar := func(foco: bool):
+		for l in [l_nombre, l_der]:
+			l.add_theme_color_override("font_color", CREMA if foco else (Color("8a7a5c") if b.disabled else TINTA))
+	b.focus_entered.connect(pintar.bind(true))
+	b.focus_exited.connect(pintar.bind(false))
+	b.set_meta("pintar", pintar)
+	return b

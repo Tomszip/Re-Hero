@@ -45,6 +45,7 @@ const ACCIONES_REMAPEABLES := [
 	["abajo", "Abajo"], ["saltar", "Saltar"], ["ataque", "Atacar"],
 	["bloqueo", "Bloquear"], ["curarse", "Curarse"], ["interactuar", "Interactuar"],
 	["habilidad_1", "Habilidad 1"], ["habilidad_2", "Habilidad 2"], ["habilidad_3", "Habilidad 3"],
+	["inventario", "Inventario"],
 ]
 var _teclas_por_defecto := {}  # acción -> physical_keycode de project.godot
 
@@ -56,6 +57,12 @@ var tiempo_jugado := 0.0                 # segundos de la partida actual
 var _partida_a_restaurar: Dictionary = {}
 var _nodos_iniciales: Array[NodePath] = []   # lo que había en Region al cargar el mundo
 var _menu_pausa: CanvasLayer = null
+
+# --- Inventario del espíritu (consumibles) y el vendedor Slix ---
+const OBJETOS := preload("res://Escenas/Objetos/objetos.gd")
+const MENU_INVENTARIO := preload("res://Escenas/Menus/menu_inventario.gd")
+var inventario := {}          # id del objeto -> cantidad (ver Escenas/Objetos/objetos.gd)
+var confianza_slix := 0       # compras hechas a Slix: con más confianza, mejores precios
 
 const DURACION_FUNDIDO := 0.35
 
@@ -285,6 +292,8 @@ func nueva_partida() -> void:
 	reaparicion_posicion = Vector2.ZERO
 	tiempo_jugado = 0.0
 	_partida_a_restaurar = {}
+	inventario = {}
+	confianza_slix = 0
 
 # ------------------------------------------------------------------ opciones
 func aplicar_opciones() -> void:
@@ -394,9 +403,14 @@ func _en_partida() -> bool:
 	return escena != null and (escena == _combate or escena.scene_file_path == ESCENA_JUEGO)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pausa") and not event.is_echo() and puede_pausar():
+	if event.is_echo():
+		return
+	if event.is_action_pressed("pausa") and puede_pausar():
 		get_viewport().set_input_as_handled()
 		abrir_pausa()
+	elif event.is_action_pressed("inventario") and puede_pausar() and not en_combate():
+		get_viewport().set_input_as_handled()
+		abrir_inventario()
 
 # Se puede pausar jugando (plataformero o combate), salvo en medio de un fundido,
 # con otro menú abierto (herrero, lámpara: ya pausan el juego) o con el héroe caído.
@@ -521,6 +535,8 @@ func guardar_partida(ranura: int, miniatura: Image = null) -> bool:
 		"poseido_a_distancia": poseido_a_distancia,
 		"kit_poseido": kit_poseido,
 		"enemigos_derrotados": enemigos_derrotados.duplicate(),
+		"inventario": inventario.duplicate(),
+		"confianza_slix": confianza_slix,
 		"mundo": _estado_del_mundo(mundo),
 	}
 	for stat in STATS_GUARDADOS:
@@ -579,6 +595,10 @@ func cargar_partida(ranura: int) -> void:
 	kit_poseido = str(d.get("kit_poseido", "caballero"))
 	for id in d.get("enemigos_derrotados", []):
 		enemigos_derrotados.append(str(id))
+	var inv: Dictionary = d.get("inventario", {})
+	for id in inv:
+		inventario[str(id)] = int(inv[id])
+	confianza_slix = int(d.get("confianza_slix", 0))
 	reaparicion_pantalla = str(d.get("reaparicion_pantalla", ""))
 	reaparicion_posicion = _a_vector(d.get("reaparicion_posicion", [0, 0]))
 	_partida_a_restaurar = d
@@ -656,3 +676,39 @@ func marcar_enemigo_derrotado(id_enemigo: String) -> void:
 
 func enemigo_esta_derrotado(id_enemigo: String) -> bool:
 	return enemigos_derrotados.has(id_enemigo)
+
+# ------------------------------------------------------------------ inventario
+func cantidad_objeto(id: String) -> int:
+	return inventario.get(id, 0)
+
+# Suma "cantidad" del objeto (hasta el máximo). Devuelve cuántos entraron.
+func agregar_objeto(id: String, cantidad := 1) -> int:
+	var antes := cantidad_objeto(id)
+	var despues := mini(antes + cantidad, OBJETOS.MAXIMO_POR_OBJETO)
+	inventario[id] = despues
+	return despues - antes
+
+# Gasta uno del objeto y devuelve su efecto (ver objetos.gd), o {} si no hay.
+# Es lo que tiene que llamar el combate al usar una poción o un pergamino.
+func usar_objeto(id: String) -> Dictionary:
+	if cantidad_objeto(id) <= 0:
+		return {}
+	inventario[id] -= 1
+	return OBJETOS.dato(id).get("efecto", {})
+
+# Precio de Slix según cuánto confía en el jugador.
+func precio_slix(id: String) -> int:
+	return roundi(OBJETOS.dato(id).get("precio", 0) * descuento_slix())
+
+func descuento_slix() -> float:
+	if confianza_slix >= 6:
+		return 0.6
+	if confianza_slix >= 3:
+		return 0.8
+	return 1.0
+
+func abrir_inventario() -> void:
+	get_tree().paused = true
+	var menu: CanvasLayer = MENU_INVENTARIO.new()
+	menu.cerrado.connect(func(): get_tree().paused = false)
+	get_tree().root.add_child(menu)

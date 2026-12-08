@@ -338,7 +338,8 @@ func _manejar_icono_interaccion(delta: float) -> void:
 		"palanca":
 			banner.texture = banner_palanca
 		_:
-			banner.texture = null
+			# Otros interactivos (ej. Slix) traen su propio cartel.
+			banner.texture = interactivo_cercano.icono_banner if "icono_banner" in interactivo_cercano else null
 
 func recolectar_esquirla(valor_base: int) -> void:
 	var bonus = suerte * 0.025

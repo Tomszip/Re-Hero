@@ -15,6 +15,7 @@ Final de la materia Desarrollo de Videojuegos.
 | Combate | `Escenas/Combate/Combate.tscn` + `combate.gd` (turnos con ventana, bot enemigo) + `kits_combate.gd` (habilidades de cada cuerpo) + `hud_combate.gd` (interfaz) |
 | Derrota | `Escenas/Menus/PantallaDerrota.tscn` + `pantalla_derrota.gd` ("HAS CAÍDO": revivir en la última lámpara o volver al menú) |
 | Menú principal | `Escenas/Menus/MenuPrincipal.tscn` + `menu_principal.gd` (escena inicial del juego) |
+| Objetos y Slix | `Escenas/Objetos/objetos.gd` (catálogo de pociones y pergaminos), `Escenas/Menus/menu_inventario.gd` (TAB), `Escenas/Plataformero/Interactivos/Slix/` (NPC `slix.tscn` + `tienda_slix.gd`). Cantidades y confianza en `EstadoJuego.inventario` / `confianza_slix` |
 | Pausa, opciones y partidas | `Escenas/Menus/menu_pausa.gd` (ventana de pausa, también la usa el menú principal) + `Menus/Comun/` (`panel_opciones.gd`, `panel_ranuras.gd`, `estilo_menu.gd`). Lógica en `estado_juego.gd` |
 | Menús | Herrero (mejoras), Lámpara (subir stats con esquirlas), HUD |
 | Sprites | `Heroe.png` (grilla 91x64). Enemigos: `Duende_mundo/combate.png`, `Arquero_mundo/combate.png` |
@@ -63,6 +64,20 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 (3) escena heredada de `enemigo.tscn` cambiando `Sprite2D.sprite_frames` y `frames_combate` (ver `arquero.tscn`).
 
 ## Registro de cambios
+
+### 2026-12-08 (2) — Inventario de consumibles y el vendedor Slix
+- **Objetos** (`objetos.gd`): 3 pociones (vida +30, vida mayor +60, antídoto) y 3 pergaminos (fuego: 20 + quemadura
+  3 turnos; trueno: 15 + aturdido 1 turno; protección: mitad de daño el próximo golpe). Máximo 9 de cada uno.
+  Viven en `EstadoJuego.inventario` (del espíritu: no se pierden al morir ni al poseer) y se guardan en la partida.
+- **Inventario** con `TAB` (acción `inventario`, reasignable): cantidades, descripción y beber pociones de vida
+  fuera de combate. Pausa el juego.
+- **Slix** en Pantalla3 (piso de abajo, a la derecha de la puerta), con cartel propio (`Sprites/Banners/BannerSlix.png`).
+  Tienda con retrato y frases. Precios base 25–60 esquirlas; cada compra suma confianza: con 3 compras precios x0.8,
+  con 6 compras x0.6. **Provisorio**: usa los sprites del duende hasta que lleguen los suyos, y los íconos de los
+  objetos se dibujan por código hasta que existan `Sprites/Objetos/<id>.png`.
+- **Para Tomás (combate)**: ranuras fijas `objetos.gd` → `POCIONES[0..2]` y `PERGAMINOS[0..2]`, `USOS_POR_COMBATE = 3`.
+  `EstadoJuego.usar_objeto(id)` descuenta uno y devuelve el efecto (`cura`, `limpia_estados`, `danio`, `estado`,
+  `turnos`, `reduccion_danio`). No se tocó `combate.gd`.
 
 ### 2026-12-08 — Menú de pausa, opciones completas y partidas guardadas
 - **Pausa** con `Esc` (acción `pausa`) en el plataformero y en combate: CONTINUAR, GUARDAR, CARGAR, OPCIONES,
