@@ -232,7 +232,7 @@ func _physics_process(delta: float) -> void:
 			
 		move_and_slide()
 		if is_on_floor() and direccion_y > 0: estado_escalando = false
-		if Input.is_action_just_pressed("ui_accept"):
+		if Input.is_action_just_pressed("saltar"):
 			estado_escalando = false
 			velocity.y = SALTO
 		return 
@@ -421,11 +421,11 @@ func _manejar_salto() -> void:
 		_pos_y_caida_inicio = global_position.y
 		return
 		
-	if (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("arriba")) and _tiempo_coyote_restante > 0.0:
+	if (Input.is_action_just_pressed("saltar") or Input.is_action_just_pressed("arriba")) and _tiempo_coyote_restante > 0.0:
 		velocity.y = SALTO
 		_tiempo_coyote_restante = 0.0
 		
-	if (Input.is_action_just_released("ui_accept") or Input.is_action_just_released("arriba")) and velocity.y < 0:
+	if (Input.is_action_just_released("saltar") or Input.is_action_just_released("arriba")) and velocity.y < 0:
 		velocity.y *= 0.5 
 
 func _manejar_movimiento(direccion: float, delta: float) -> void:

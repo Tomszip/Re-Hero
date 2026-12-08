@@ -45,6 +45,13 @@ func _ready() -> void:
 	else:
 		print("[MAIN] Error: La pantalla '", pantalla_inicial, "' no está dentro del nodo Region.")
 
+	# Si se está cargando una partida guardada, acá se acomodan el jugador y el mundo.
+	EstadoJuego.mundo_listo(self)
+
+# Nombre de la pantalla en la que está el jugador (para guardar la partida).
+func pantalla_actual() -> String:
+	return String(_pantalla_actual_nodo.name) if _pantalla_actual_nodo else pantalla_inicial
+
 # Cambia de pantalla al instante (sin el viaje de cámara). La usa EstadoJuego
 # al revivir en la última lámpara.
 func mostrar_pantalla(nombre: String) -> void:

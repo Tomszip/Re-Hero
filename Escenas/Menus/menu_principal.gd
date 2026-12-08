@@ -8,6 +8,7 @@ extends Control
 # vaivenes con pocos cuadros, nada de movimientos suaves salvo el aura.
 
 const MUSICA := preload("res://Audio/DungeonBG.mp3")
+const VENTANA := preload("res://Escenas/Menus/menu_pausa.gd")   # opciones y carga de partidas
 
 const VELOCIDAD_ESCRITURA := 0.024     # segundos por letra
 const COLOR_TINTA := Color("3b2a1c")
@@ -22,7 +23,7 @@ var opciones := [
 	{"texto": "CONTINUAR", "pista": "—", "accion": "continuar",
 	 "desc": "Todavía no hay ninguna crónica guardada."},
 	{"texto": "OPCIONES", "pista": "CFG.", "accion": "opciones",
-	 "desc": "Ajusta el volumen general del juego y el de la música."},
+	 "desc": "Volumen, resolución, pantalla completa y las teclas de cada acción."},
 	{"texto": "SALIR", "pista": "", "accion": "salir",
 	 "desc": "Cierra el tomo y vuelve al escritorio."},
 ]
@@ -33,10 +34,6 @@ var opciones := [
 @onready var libro: Control = %Libro
 @onready var lista_opciones: VBoxContainer = %ListaOpciones
 @onready var dialogo: Label = %Dialogo
-@onready var panel_opciones: Control = %PanelOpciones
-@onready var slider_general: HSlider = %SliderGeneral
-@onready var slider_musica: HSlider = %SliderMusica
-@onready var boton_volver: Button = %BotonVolver
 @onready var brasas: CPUParticles2D = %Brasas
 @onready var llamas: Array[Control] = [%LlamaIzq, %LlamaDer, %HaloIzq, %HaloDer]
 @onready var cintas: Array[Node2D] = [%CintaRoja, %CintaDorada]
@@ -61,16 +58,9 @@ func _ready() -> void:
 		(b.get_node("Pista") as Label).text = opciones[i]["pista"]
 		b.mouse_entered.connect(_seleccionar.bind(i))
 		b.pressed.connect(_activar.bind(i))
-	botones[1].disabled = true   # "Continuar" hasta que exista el guardado de partida
-
-	slider_general.value = EstadoJuego.volumen_general
-	slider_musica.value = EstadoJuego.volumen_musica
-	slider_general.value_changed.connect(_al_cambiar_volumen)
-	slider_musica.value_changed.connect(_al_cambiar_volumen)
-	boton_volver.pressed.connect(_cerrar_opciones)
+	_actualizar_continuar()
 
 	libro.hide()
-	panel_opciones.hide()
 	portada.show()
 	resized.connect(_ajustar_brasas)
 	_ajustar_brasas()
@@ -86,8 +76,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if en_opciones:
-		_entrada_opciones(event)
-		return
+		return      # la ventana de opciones / partidas maneja su propia entrada
 	if event.is_action_pressed("ui_down") or event.is_action_pressed("abajo"):
 		_seleccionar((seleccion + 1) % botones.size())
 	elif event.is_action_pressed("ui_up") or event.is_action_pressed("arriba"):
@@ -154,49 +143,38 @@ func _activar(i: int) -> void:
 			set_process_unhandled_input(false)
 			EstadoJuego.nueva_partida()
 			EstadoJuego.cambiar_escena_con_fundido(EstadoJuego.ESCENA_JUEGO)
+		"continuar":
+			_abrir_ventana("cargar")
 		"opciones":
-			_abrir_opciones()
+			_abrir_ventana("opciones")
 		"salir":
 			get_tree().quit()
 
-# ---------------------------------------------------------------- panel de opciones
-func _abrir_opciones() -> void:
+# ---------------------------------------------------------------- opciones / partidas
+# "Continuar" se habilita si hay alguna partida guardada.
+func _actualizar_continuar() -> void:
+	var hay := EstadoJuego.hay_partidas()
+	botones[1].disabled = not hay
+	opciones[1]["pista"] = "CAP. II" if hay else "—"
+	(botones[1].get_node("Pista") as Label).text = opciones[1]["pista"]
+	if hay:
+		var d := EstadoJuego.info_partida(EstadoJuego.ultima_ranura())
+		opciones[1]["desc"] = "Retoma una crónica guardada. La última: %s, %s." % [
+			str(d.get("pantalla", "")).replace("Pantalla", "pantalla "), d.get("fecha", "")]
+
+# Abre la misma ventana del menú de pausa, directo en opciones o en las ranuras.
+func _abrir_ventana(panel: String) -> void:
 	en_opciones = true
-	lista_opciones.hide()
-	panel_opciones.show()
-	slider_general.grab_focus()
-	_escribir("W / S o flechas para elegir, A / D para ajustar. ESC para volver.")
+	var ventana := VENTANA.new()
+	ventana.solo = panel
+	ventana.cerrado.connect(_cerrar_ventana)
+	add_child(ventana)
 
-func _cerrar_opciones() -> void:
-	EstadoJuego.guardar_opciones()
+func _cerrar_ventana() -> void:
 	en_opciones = false
-	panel_opciones.hide()
-	lista_opciones.show()
 	get_viewport().gui_release_focus()
+	_actualizar_continuar()
 	_seleccionar(seleccion)
-
-# En opciones las flechas ya funcionan (navegación de Godot); esto suma W/A/S/D.
-func _entrada_opciones(event: InputEvent) -> void:
-	var foco := get_viewport().gui_get_focus_owner()
-	if event.is_action_pressed("ui_cancel"):
-		_cerrar_opciones()
-	elif event.is_action_pressed("abajo") and foco:
-		var siguiente := foco.find_next_valid_focus()
-		if siguiente: siguiente.grab_focus()
-	elif event.is_action_pressed("arriba") and foco:
-		var anterior := foco.find_prev_valid_focus()
-		if anterior: anterior.grab_focus()
-	elif foco is HSlider and (event.is_action_pressed("izquierda") or event.is_action_pressed("derecha")):
-		var s := foco as HSlider
-		s.value += s.step * (1.0 if event.is_action_pressed("derecha") else -1.0)
-	else:
-		return
-	get_viewport().set_input_as_handled()
-
-func _al_cambiar_volumen(_v: float) -> void:
-	EstadoJuego.volumen_general = slider_general.value
-	EstadoJuego.volumen_musica = slider_musica.value
-	EstadoJuego.aplicar_opciones()
 
 # ---------------------------------------------------------------- máquina de escribir
 func _escribir(texto: String) -> void:

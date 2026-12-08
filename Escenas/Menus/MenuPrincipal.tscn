@@ -1232,66 +1232,6 @@ theme_override_font_sizes/font_size = 10
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="PanelOpciones" type="VBoxContainer" parent="Libro/Hojas/PaginaDerecha/Contenido" unique_id=1095840512]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="EtiquetaSliderGeneral" type="Label" parent="Libro/Hojas/PaginaDerecha/Contenido/PanelOpciones" unique_id=565399694]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.23137255, 0.16470589, 0.10980392, 1)
-theme_override_fonts/font = ExtResource("4_vagmd")
-theme_override_font_sizes/font_size = 10
-text = "VOLUMEN GENERAL"
-
-[node name="SliderGeneral" type="HSlider" parent="Libro/Hojas/PaginaDerecha/Contenido/PanelOpciones" unique_id=1311463814]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-theme_override_icons/grabber = ExtResource("11_cqu34")
-theme_override_icons/grabber_highlight = ExtResource("12_g0lyx")
-theme_override_styles/slider = SubResource("StyleBoxFlat_qoa2s")
-theme_override_styles/grabber_area = SubResource("StyleBoxFlat_drxnx")
-theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_26oav")
-max_value = 1.0
-step = 0.05
-
-[node name="EtiquetaSliderMusica" type="Label" parent="Libro/Hojas/PaginaDerecha/Contenido/PanelOpciones" unique_id=1591044202]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.23137255, 0.16470589, 0.10980392, 1)
-theme_override_fonts/font = ExtResource("4_vagmd")
-theme_override_font_sizes/font_size = 10
-text = "MÚSICA"
-
-[node name="SliderMusica" type="HSlider" parent="Libro/Hojas/PaginaDerecha/Contenido/PanelOpciones" unique_id=2008226842]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-theme_override_icons/grabber = ExtResource("11_cqu34")
-theme_override_icons/grabber_highlight = ExtResource("12_g0lyx")
-theme_override_styles/slider = SubResource("StyleBoxFlat_y7i0m")
-theme_override_styles/grabber_area = SubResource("StyleBoxFlat_63sw0")
-theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_6m3e6")
-max_value = 1.0
-step = 0.05
-
-[node name="BotonVolver" type="Button" parent="Libro/Hojas/PaginaDerecha/Contenido/PanelOpciones" unique_id=1329458917]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 21)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.96862745, 0.9254902, 0.8235294, 1)
-theme_override_colors/font_focus_color = Color(0.96862745, 0.9254902, 0.8235294, 1)
-theme_override_colors/font_pressed_color = Color(0.96862745, 0.9254902, 0.8235294, 1)
-theme_override_colors/font_hover_color = Color(0.96862745, 0.9254902, 0.8235294, 1)
-theme_override_fonts/font = ExtResource("4_vagmd")
-theme_override_font_sizes/font_size = 10
-theme_override_styles/normal = SubResource("StyleBoxFlat_ux0we")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_ux0we")
-theme_override_styles/hover = SubResource("StyleBoxFlat_ux0we")
-theme_override_styles/focus = SubResource("StyleBoxFlat_jfp7a")
-text = "VOLVER"
-
 [node name="Espacio" type="Control" parent="Libro/Hojas/PaginaDerecha/Contenido" unique_id=1495787637]
 layout_mode = 2
 size_flags_vertical = 3

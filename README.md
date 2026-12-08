@@ -21,6 +21,9 @@ la aventura con su aspecto y sus habilidades: por ejemplo, como araña dispara t
 | Curarse | `K` |
 | Interactuar (lámparas, herrero, puertas) | `I` |
 | Habilidades en combate | `1` `2` `3` |
+| Pausa (guardar, cargar, opciones) | `Esc` |
+
+Todas las teclas se pueden cambiar en **Opciones › Controles**.
 
 ## Mecánicas
 
@@ -60,7 +63,7 @@ Escenas/
     Interactivos/      Lámparas, cofres, destructibles, trampas…
   Combate/             combate.gd (turnos y bot), kits_combate.gd (habilidades de
                        cada cuerpo), hud_combate.gd (interfaz), hojas de sprites (.tres)
-  Menus/               Menú principal y pantalla de derrota
+  Menus/               Menú principal, pausa, opciones, ranuras de guardado y derrota
   Hud y Menus/         HUD, menú del herrero y de la lámpara
 Sprites/               Héroe, enemigos (versión mundo y combate), íconos, tileset
 Herramientas/          Scripts para armar sprites (no forman parte del juego)

@@ -15,6 +15,7 @@ Final de la materia Desarrollo de Videojuegos.
 | Combate | `Escenas/Combate/Combate.tscn` + `combate.gd` (turnos con ventana, bot enemigo) + `kits_combate.gd` (habilidades de cada cuerpo) + `hud_combate.gd` (interfaz) |
 | Derrota | `Escenas/Menus/PantallaDerrota.tscn` + `pantalla_derrota.gd` ("HAS CAÍDO": revivir en la última lámpara o volver al menú) |
 | Menú principal | `Escenas/Menus/MenuPrincipal.tscn` + `menu_principal.gd` (escena inicial del juego) |
+| Pausa, opciones y partidas | `Escenas/Menus/menu_pausa.gd` (ventana de pausa, también la usa el menú principal) + `Menus/Comun/` (`panel_opciones.gd`, `panel_ranuras.gd`, `estilo_menu.gd`). Lógica en `estado_juego.gd` |
 | Menús | Herrero (mejoras), Lámpara (subir stats con esquirlas), HUD |
 | Sprites | `Heroe.png` (grilla 91x64). Enemigos: `Duende_mundo/combate.png`, `Arquero_mundo/combate.png` |
 | Herramientas | `Herramientas/armar_enemigos.py`, `Herramientas/construir_menu.gd` + fuentes en `Herramientas/fuentes/` (carpeta ignorada por Godot) |
@@ -62,6 +63,23 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 (3) escena heredada de `enemigo.tscn` cambiando `Sprite2D.sprite_frames` y `frames_combate` (ver `arquero.tscn`).
 
 ## Registro de cambios
+
+### 2026-12-08 — Menú de pausa, opciones completas y partidas guardadas
+- **Pausa** con `Esc` (acción `pausa`) en el plataformero y en combate: CONTINUAR, GUARDAR, CARGAR, OPCIONES,
+  SALIR AL MENÚ (pide confirmar). Congela el juego con `paused` + `Engine.time_scale = 0`, así los temporizadores
+  del combate también se frenan sin tocar `combate.gd`. No se abre con el herrero/lámpara abiertos ni con el héroe caído.
+  En combate no se puede guardar.
+- **Opciones** en 3 solapas: Audio (general, música y efectos; bus nuevo `Efectos`, todo sonido que no es música
+  se manda ahí solo), Video (resolución 1224x840/1280x720/1600x900/1920x1080, pantalla completa, V-Sync) y
+  Controles (12 acciones reasignables; si la tecla ya era de otra acción, se intercambian; RESTABLECER). Todo en
+  `user://opciones.cfg`. El menú principal usa la misma ventana (se borró su panel viejo de 2 barras).
+- **Saltar** pasa a ser la acción `saltar` (Espacio) en vez de `ui_accept`, para poder reasignarla.
+- **Partidas**: 3 ranuras en `user://partida_N.json` + miniatura `partida_N.png`. Guardan stats, vida, esquirlas,
+  llaves, mejoras, posesión (rutas de los SpriteFrames), enemigos derrotados, pantalla y posición, lámpara de
+  reaparición, tiempo jugado, y el estado del mundo: objetos que ya no están (llaves juntadas, cajas/paredes rotas) y
+  puertas, cofres y palancas abiertos. **CONTINUAR** del menú principal abre las ranuras para cargar.
+- Probado con capturas: pausa en el mundo y en combate, las 3 solapas, guardar, cargar (la llave juntada no vuelve),
+  salir al menú desde combate (no queda el mundo colgado).
 
 ### 2026-11-20 (2) — Combate menos pixelado
 - Las hojas de combate se arman a 63 px (araña 42) con 32 colores y se muestran a escala 1
@@ -348,8 +366,9 @@ Arquero:
       combate al instante (sumar un par de segundos de invulnerabilidad al volver).
 
 Prioridad media (completan el juego):
-- [ ] Menú principal / pantalla de título y menú de pausa.
-- [ ] Guardado de partida (hoy todo vive en memoria y se pierde al cerrar).
+- [x] Menú principal / pantalla de título y menú de pausa.
+- [x] Guardado de partida (3 ranuras). Límite: si un TileMap tiene dos escenas iguales (ej. dos llaves), sus nombres
+      automáticos pueden variar y una llave juntada podría volver al cargar.
 - [ ] Música propia de combate y sonidos del duende.
 - [ ] Todos los enemigos tienen la misma vida (100) y daño (10): parametrizarlos por enemigo (ej. más fuertes en Pantalla8).
 - [ ] El enemigo no usa "Bloqueo" en combate (podría bloquear a veces y reducir el daño).
@@ -372,8 +391,8 @@ Guardar en PNG (no jpg) en `Herramientas/fuentes/`.
 
 ## Menú principal: próximos pasos (etapa 2)
 - [ ] Pestaña **Crónica** con las estadísticas reales del héroe (vida, esquirlas, llaves, constitución, fuerza...).
-- [ ] **Continuar** cuando exista el guardado de partida (y mostrar en qué pantalla quedó).
-- [ ] **Menú de pausa** con el mismo estilo de libro (Esc en el juego): continuar, opciones, volver al menú.
+- [x] **Continuar** cuando exista el guardado de partida (y mostrar en qué pantalla quedó).
+- [x] **Menú de pausa** con el mismo estilo de libro (Esc en el juego): continuar, opciones, volver al menú.
 - [ ] Pestañas Mapa y Reliquias: solo si el juego llega a tener esos sistemas.
 - [ ] Pedir al amigo el `key-art.png` original sin las flechas de carrusel.
 
