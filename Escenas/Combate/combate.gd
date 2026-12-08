@@ -438,8 +438,8 @@ func _revisar_fin_combate() -> void:
 		hud.cartel("¡Victoria!")
 		await get_tree().create_timer(1.5).timeout
 		hud.ocultar_cartel()
-		if await hud.preguntar_posesion(kit_enemigo["nombre"]):
-			await hud.presentar_habilidades(kit_enemigo)
+		# Las habilidades se muestran en la misma pregunta, antes de decidir.
+		if await hud.preguntar_posesion(kit_enemigo["nombre"], kit_enemigo):
 			await poseer()
 		else:
 			EstadoJuego.terminar_combate("vencer")

@@ -73,7 +73,7 @@ var _mod_gravedad := 0.5
 var _disparando := false
 var _flecha_lanzada := false
 var _espera_disparo := 0.0
-var _tiempo_sin_ver := 0.0
+var _tiempo_sin_ver := 99.0          # alto al empezar: la primera vez que ve al jugador muestra el "!"
 
 # Las hojas de enemigos tienen los pies en el centro-abajo de cada celda:
 # este offset pone el origen del AnimatedSprite2D en los pies.
@@ -131,8 +131,10 @@ func _al_detectar(body: Node2D) -> void:
 		Estado.QUIETO:
 			estado = Estado.ALERTA
 			_tiempo_alerta_restante = tiempo_alerta
+			mostrar_alerta()
 		Estado.ESPERANDO, Estado.VOLVIENDO:
 			estado = Estado.PERSIGUIENDO      # ya estaba alerta: sale corriendo directo
+			mostrar_alerta()
 
 func _al_salir(body: Node2D) -> void:
 	if not _es_jugador(body):
@@ -225,6 +227,8 @@ func _vigilar(delta: float) -> void:
 		return
 	_espera_disparo -= delta
 	if _ve_al_jugador():
+		if _tiempo_sin_ver > 0.5:
+			mostrar_alerta()                  # lo acaba de ver
 		_tiempo_sin_ver = 0.0
 		_mirar_hacia(objetivo.global_position.x - global_position.x)
 		if _espera_disparo <= 0.0:
@@ -311,3 +315,39 @@ func mostrar_derrotado() -> void:
 	zona_contacto.monitoring = false
 	anim.play("Muerte")
 	anim.frame = anim.sprite_frames.get_frame_count("Muerte") - 1
+
+# ---------------------------------------------------------------- alerta "!"
+# Un "!" salta sobre la cabeza cuando el enemigo descubre al jugador.
+# Con un respiro entre uno y otro, para que no parpadee si el jugador entra y sale.
+const FUENTE_ALERTA := preload("res://Tipografias/PixelifySans_Bold.tres")
+var _ultima_alerta := -10.0
+
+func mostrar_alerta() -> void:
+	var ahora := Time.get_ticks_msec() / 1000.0
+	if ahora - _ultima_alerta < 1.5:
+		return
+	_ultima_alerta = ahora
+	var alto := 24.0
+	if anim.sprite_frames and anim.sprite_frames.has_animation(anim.animation):
+		alto = anim.sprite_frames.get_frame_texture(anim.animation, 0).get_height()
+	var marca := Label.new()
+	marca.text = "!"
+	marca.add_theme_font_override("font", FUENTE_ALERTA)
+	marca.add_theme_font_size_override("font_size", 14)
+	marca.add_theme_color_override("font_color", Color("f2c14e"))
+	marca.add_theme_color_override("font_outline_color", Color("1b0e08"))
+	marca.add_theme_constant_override("outline_size", 4)
+	marca.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	marca.size = Vector2(12, 18)
+	marca.pivot_offset = Vector2(6, 18)
+	marca.z_index = 20
+	# Encima de la cabeza (el sprite está alineado por los pies, ver offset_pies).
+	marca.position = Vector2(-6, anim.offset.y - alto / 2.0 - 16)
+	anim.add_child(marca)
+	marca.scale = Vector2(0.2, 0.2)
+	var t := marca.create_tween()
+	t.tween_property(marca, "scale", Vector2(1.25, 1.25), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(marca, "scale", Vector2.ONE, 0.08)
+	t.tween_interval(0.55)
+	t.tween_property(marca, "modulate:a", 0.0, 0.25)
+	t.tween_callback(marca.queue_free)

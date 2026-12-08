@@ -9,7 +9,7 @@ extends Control
 #   mensaje(texto)                      cartel(texto)  /  ocultar_cartel()
 #   turno(es_jugador)                   ventana(duracion)   (barra de tiempo)
 #   habilidades(enfriamientos, maximos, habilitadas)
-#   await preguntar_posesion(nombre) -> bool      await presentar_habilidades(kit)
+#   await preguntar_posesion(nombre, kit) -> bool      await presentar_habilidades(kit)
 
 signal _respuesta(valor)
 
@@ -263,16 +263,25 @@ func boton(i: int) -> TextureButton:
 	return _ranuras[i]["boton"]
 
 # ------------------------------------------------------------------ posesión
-func preguntar_posesion(nombre_enemigo: String) -> bool:
+# Con "kit" muestra las habilidades del cuerpo antes de decidir.
+func preguntar_posesion(nombre_enemigo: String, kit: Dictionary = {}) -> bool:
 	var v := _libro("¿Poseer el cuerpo?")
 	var t := _label("El cuerpo de %s quedó sin alma. Podés tomarlo y pelear con sus habilidades; tu cuerpo actual quedará tirado." % nombre_enemigo, f_semi, 10, TINTA)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.custom_minimum_size = Vector2(240, 0)
+	t.custom_minimum_size = Vector2(280, 0)
 	v.add_child(t)
+	if not kit.is_empty():
+		var sub := _label("SUS HABILIDADES", f_negrita, 10, ROJO)
+		v.add_child(sub)
+		_filas_habilidades(v, kit)
+	var botones := HBoxContainer.new()
+	botones.add_theme_constant_override("separation", 8)
 	var si := _boton_libro("POSEER")
 	var no := _boton_libro("DEJARLO")
-	v.add_child(si)
-	v.add_child(no)
+	for b in [si, no]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		botones.add_child(b)
+	v.add_child(botones)
 	si.pressed.connect(func(): _respuesta.emit(true))
 	no.pressed.connect(func(): _respuesta.emit(false))
 	si.grab_focus()
@@ -284,6 +293,15 @@ func presentar_habilidades(kit: Dictionary) -> void:
 	var v := _libro("Nuevas habilidades")
 	var sub := _label("Ahora sos " + kit["nombre"] + ".", f_semi, 10, TINTA)
 	v.add_child(sub)
+	_filas_habilidades(v, kit)
+	var seguir := _boton_libro("CONTINUAR")
+	v.add_child(seguir)
+	seguir.pressed.connect(func(): _respuesta.emit(true))
+	seguir.grab_focus()
+	await _respuesta
+	_cerrar_libro()
+
+func _filas_habilidades(v: VBoxContainer, kit: Dictionary) -> void:
 	for i in kit["habilidades"].size():
 		var h: Dictionary = kit["habilidades"][i]
 		var fila := HBoxContainer.new()
@@ -302,16 +320,10 @@ func presentar_habilidades(kit: Dictionary) -> void:
 		var d := _label(h["desc"], f_semi, 10, TINTA)
 		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.custom_minimum_size = Vector2(220, 0)
+		d.custom_minimum_size = Vector2(240, 0)
 		textos.add_child(d)
 		fila.add_child(textos)
 		v.add_child(fila)
-	var seguir := _boton_libro("CONTINUAR")
-	v.add_child(seguir)
-	seguir.pressed.connect(func(): _respuesta.emit(true))
-	seguir.grab_focus()
-	await _respuesta
-	_cerrar_libro()
 
 func _libro(titulo: String) -> VBoxContainer:
 	_velo_modal = ColorRect.new()

@@ -65,6 +65,14 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-08 (5) — Habilidades antes de poseer y "!" sobre los enemigos
+- **Posesión**: la pregunta "¿Poseer el cuerpo?" ya muestra las 3 habilidades del cuerpo (ícono, nombre y
+  descripción) antes de elegir; se sacó la pantalla "Nuevas habilidades" que venía después. Cambio chico en
+  `hud_combate.gd` (`preguntar_posesion(nombre, kit)`, filas en `_filas_habilidades`) y 2 líneas en `combate.gd`.
+- **"!"**: cuando un enemigo descubre al jugador le salta un "!" amarillo sobre la cabeza
+  (`enemigo.gd` → `mostrar_alerta()`). Los que persiguen, al detectarlo; el arquero, cuando lo ve en su línea
+  de tiro. Como mucho uno cada 1,5 s.
+
 ### 2026-12-08 (4) — Menús del herrero y la lámpara, y efectos de todas las estadísticas
 - **Herrero ("La fragua")** y **lámpara** rehechos con el estilo de tomo (`estilo_menu.gd`), armados por código al
   abrir y borrados al cerrar. Piezas compartidas en `Escenas/Hud y Menus/mejora_comun.gd`. Las escenas
