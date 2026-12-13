@@ -73,6 +73,7 @@ var _mod_gravedad := 0.5
 var _disparando := false
 var _flecha_lanzada := false
 var _espera_disparo := 0.0
+var _revisar_contacto := false      # lo tocaron durante la tregua tras un combate
 var _tiempo_sin_ver := 99.0          # alto al empezar: la primera vez que ve al jugador muestra el "!"
 
 # Las hojas de enemigos tienen los pies en el centro-abajo de cada celda:
@@ -146,6 +147,9 @@ func _al_salir(body: Node2D) -> void:
 func _al_tocar(body: Node2D) -> void:
 	if not _es_jugador(body) or estado in [Estado.EN_COMBATE, Estado.DERROTADO] or body.get("estado_muerto"):
 		return
+	if EstadoJuego.en_tregua():
+		_revisar_contacto = true          # recién volvió de otro combate: se revisa al terminar la tregua
+		return
 	estado = Estado.EN_COMBATE
 	velocity = Vector2.ZERO
 	_disparando = false
@@ -161,6 +165,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_on_floor():
 		velocity += get_gravity() * _mod_gravedad * delta
+	if _revisar_contacto and not EstadoJuego.en_tregua():
+		_revisar_contacto = false
+		for body in zona_contacto.get_overlapping_bodies():
+			_al_tocar(body)
 	if estado == Estado.DERROTADO:
 		# Solo cae hasta apoyarse en el piso (sin perseguir ni animarse).
 		velocity.x = 0.0

@@ -65,6 +65,16 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-13 — Revisión de enemigos y tregua tras el combate
+- **Revisión** de los 7 enemigos del mapa (probado en el juego, uno por uno): zombi (Pantalla1), arañas (Pantallas 2,
+  5 y 9), guerrero (Pantalla4) y esqueletos (Pantallas 5 y 9). Todos apoyados en el piso; los cuerpo a cuerpo
+  detectan, muestran el "!", persiguen sin caerse de las plataformas y vuelven exacto a su lugar; las arañas ven al
+  jugador, le disparan y cada telaraña quita 15 de vida.
+- **Tregua** (`EstadoJuego.empezar_tregua`, 2 s): al volver de un combate ganado o poseído ningún enemigo puede
+  empezar otro; el jugador parpadea. Si al terminar la tregua el enemigo sigue tocándolo, ahí arranca el combate
+  (`enemigo.gd` → `_revisar_contacto`).
+- Pendientes viejos de enemigos que ya estaban resueltos se marcaron como hechos.
+
 ### 2026-12-08 (5) — Habilidades antes de poseer y "!" sobre los enemigos
 - **Posesión**: la pregunta "¿Poseer el cuerpo?" ya muestra las 3 habilidades del cuerpo (ícono, nombre y
   descripción) antes de elegir; se sacó la pantalla "Nuevas habilidades" que venía después. Cambio chico en
@@ -409,17 +419,18 @@ Prioridad alta (afectan cómo se juega):
       `bonus_armadura_guardado` y `resistencia_guardada`, que no existen en `EstadoJuego` → siempre valores por defecto.
 
 Arquero:
-- [ ] Ubicar los arqueros junto a cofres (hoy: Pantalla2 sobre las tablas, Pantalla5 bajo el cofre colgante).
-- [ ] El combate se cierra y se vuelve al plataformero; si justo al volver hay otro enemigo tocándote, arranca otro
-      combate al instante (sumar un par de segundos de invulnerabilidad al volver).
+- [x] ~~Ubicar los arqueros junto a cofres~~: ya no hay arqueros en el mapa de las catacumbas (las arañas cumplen ese papel).
+- [x] Al volver de un combate hay 2 s de tregua (el jugador parpadea): ningún enemigo puede empezar otro combate
+      (ver 2026-12-13).
 
 Prioridad media (completan el juego):
 - [x] Menú principal / pantalla de título y menú de pausa.
 - [x] Guardado de partida (3 ranuras). Límite: si un TileMap tiene dos escenas iguales (ej. dos llaves), sus nombres
       automáticos pueden variar y una llave juntada podría volver al cargar.
 - [ ] Música propia de combate y sonidos del duende.
-- [ ] Todos los enemigos tienen la misma vida (100) y daño (10): parametrizarlos por enemigo (ej. más fuertes en Pantalla8).
-- [ ] El enemigo no usa "Bloqueo" en combate (podría bloquear a veces y reducir el daño).
+- [x] Vida y daño por enemigo: ya están en cada kit de `kits_combate.gd` (zombi 110/10, esqueleto 90/11, guerrero 130/9,
+      araña 85/10). Falta ajustarlos jugando (lo ve Tomás).
+- [x] El enemigo se cubre en combate: habilidades de guardia/evasión del kit, el bot las usa más con poca vida.
 
 Prioridad baja / prolijidad:
 - [ ] Tira de **Correr** con poco movimiento de piernas (parece deslizarse); regenerar con pasos marcados.
@@ -429,7 +440,7 @@ Prioridad baja / prolijidad:
       `Sprites/Habilidades/TableroFinal.png`, `Sprites/Habilidades/HabilidadBloqueada.png`, `Audio/Caminar.wav`
       (nunca se usó), `Sprites/Plataformero/LlaveFaltante.png`, `Sprites/Tileset1.png`.
 - [ ] `Sprites/EnemigosSprites.png` (placeholder viejo) y `Herramientas/fuentes/duende_hoja.jpg` ya no se usan.
-- [ ] README casi vacío (agregar controles, cómo correrlo, créditos de assets).
+- [x] README con controles, estructura y cómo correrlo (falta sólo créditos de assets).
 
 ## Slix: imágenes pendientes (ChatGPT, adjuntar `Herramientas/fuentes/slix/slix_base.webp`)
 - [ ] **Hablar** (4 cuadros): editar `slix_base.webp` cambiando sólo la boca y una mano que gesticula; se usaría al abrir la tienda.
@@ -466,7 +477,7 @@ Guardar en PNG (no jpg) en `Herramientas/fuentes/`.
 
 ## Zombi: opcionales pendientes
 - [ ] `zombi_levantarse` (6): que esté tirado en una cripta y se levante al acercarte.
-- [ ] `zombi_mordisco` (6): animación propia para el Mordisco (hoy usa la de Ataque).
+- [x] `zombi_mordisco`: el Mordisco ya usa "Ataque Fuerte" (tira `Zombie_second_attack`).
 
 ## Próximo enemigo: esqueleto de la cripta (en diseño)
 - Referencia: `Herramientas/fuentes/esqueleto_referencia.webp` (de frente/derecha: pedir que mire a la IZQUIERDA).

@@ -178,6 +178,8 @@ func terminar_combate(resultado: String) -> void:
 			_enemigo.mostrar_derrotado()
 	_jugador.set_physics_process(true)
 	_enemigo = null
+	if resultado != "derrota":
+		empezar_tregua()
 	if resultado == "derrota":
 		_jugador.caer()
 		mostrar_derrota()
@@ -291,6 +293,7 @@ func nueva_partida() -> void:
 	reaparicion_pantalla = ""
 	reaparicion_posicion = Vector2.ZERO
 	tiempo_jugado = 0.0
+	tregua = 0.0
 	_partida_a_restaurar = {}
 	inventario = {}
 	confianza_slix = 0
@@ -397,6 +400,8 @@ func _asignar_tecla(accion: String, tecla: int) -> void:
 func _process(delta: float) -> void:
 	if not get_tree().paused and _en_partida():
 		tiempo_jugado += delta
+		if tregua > 0.0:
+			_avanzar_tregua(delta)
 
 func _en_partida() -> bool:
 	var escena := get_tree().current_scene
@@ -764,3 +769,22 @@ func intentar_hallazgo(posicion: Vector2) -> void:
 	t.tween_property(aviso, "position:y", aviso.position.y - 14, 1.2)
 	t.parallel().tween_property(aviso, "modulate:a", 0.0, 1.2).set_delay(0.5)
 	t.tween_callback(aviso.queue_free)
+
+# ------------------------------------------------------------------ tregua tras un combate
+# Al volver de un combate los enemigos no pueden empezar otro durante unos segundos
+# (el jugador parpadea). Así, si al volver hay otro enemigo encima, se puede alejar.
+const TREGUA_TRAS_COMBATE := 2.0
+var tregua := 0.0
+
+func empezar_tregua(segundos := TREGUA_TRAS_COMBATE) -> void:
+	tregua = segundos
+
+func en_tregua() -> bool:
+	return tregua > 0.0
+
+func _avanzar_tregua(delta: float) -> void:
+	tregua = maxf(tregua - delta, 0.0)
+	var j := jugador_actual()
+	if j == null:
+		return
+	j.modulate.a = 1.0 if tregua <= 0.0 or fmod(tregua, 0.2) < 0.1 else 0.35
