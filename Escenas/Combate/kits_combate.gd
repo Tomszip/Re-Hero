@@ -14,7 +14,9 @@ class_name KitsCombate
 #               hasta que termine el turno siguiente del rival.
 #   "evasion"   esquiva por completo el próximo golpe recibido (en el turno
 #               siguiente del rival).
-# Opcional en un ataque: "robo_vida" = fracción del daño hecho que el atacante
+# Opcional en un ataque: "aplica" = efecto de estado que deja en el que recibe el golpe,
+# {"estado": "veneno"/"quemadura"/"sangrado"/"aturdido", "turnos": N, "prob": 0..1} (ver estados_combate.gd);
+# "robo_vida" = fracción del daño hecho que el atacante
 # recupera como vida (el Mordisco del zombi); "anim" = animación propia en vez de
 # "Ataque" (si la hoja la tiene), p. ej. "Ataque Fuerte".
 #
@@ -84,7 +86,8 @@ const KITS := {
 			{"nombre": "Doble Tajo", "tipo": "ataque", "mult": 1.0, "cooldown": 1.0, "embestida": 50.0,
 			 "icono": "HabilidadDobleTajo.png", "desc": "Dos cortes rápidos con sus espadas curvas."},
 			{"nombre": "Danza de Huesos", "tipo": "ataque", "mult": 1.9, "cooldown": 6.0, "embestida": 100.0,
-			 "icono": "HabilidadDanzaHuesos.png", "desc": "Gira con las dos espadas: casi el doble de daño."},
+			 "aplica": {"estado": "sangrado", "turnos": 3, "prob": 0.6},
+			 "icono": "HabilidadDanzaHuesos.png", "desc": "Gira con las dos espadas: casi el doble de daño y puede dejar sangrando."},
 			{"nombre": "Espadas Cruzadas", "tipo": "guardia", "cooldown": 8.0,
 			 "icono": "HabilidadEspadasCruzadas.png", "desc": "Cruza las espadas: el próximo turno rival hace 40% del daño."},
 		],
@@ -99,7 +102,8 @@ const KITS := {
 			{"nombre": "Estocada", "tipo": "ataque", "mult": 1.0, "cooldown": 1.0, "embestida": 45.0,
 			 "icono": "HabilidadEstocada.png", "desc": "Asoma la espada por detrás del escudo y pincha."},
 			{"nombre": "Escudazo", "tipo": "ataque", "mult": 1.7, "cooldown": 6.0, "embestida": 90.0,
-			 "anim": "Ataque Fuerte", "icono": "HabilidadEscudazo.png", "desc": "Embiste con el escudo: casi el doble de daño."},
+			 "anim": "Ataque Fuerte", "aplica": {"estado": "aturdido", "turnos": 1, "prob": 0.35},
+			 "icono": "HabilidadEscudazo.png", "desc": "Embiste con el escudo: casi el doble de daño y a veces aturde."},
 			{"nombre": "Muro de Hierro", "tipo": "guardia", "cooldown": 7.0,
 			 "icono": "HabilidadMuroHierro.png", "desc": "Se cubre tras el escudo: el próximo turno rival hace 40% del daño."},
 		],
@@ -114,8 +118,9 @@ const KITS := {
 		"habilidades": [
 			{"nombre": "Telaraña", "tipo": "ataque", "mult": 0.9, "cooldown": 1.0,
 			 "icono": "HabilidadTelarana.png", "desc": "Escupe una bola de telaraña pegajosa."},
-			{"nombre": "Red Venenosa", "tipo": "ataque", "mult": 1.8, "cooldown": 6.0, "robo_vida": 0.3,
-			 "icono": "HabilidadRedVenenosa.png", "desc": "Una red cargada de veneno: casi el doble de daño y se cura un poco."},
+			{"nombre": "Red Venenosa", "tipo": "ataque", "mult": 1.5, "cooldown": 6.0, "robo_vida": 0.3,
+			 "aplica": {"estado": "veneno", "turnos": 3},
+			 "icono": "HabilidadRedVenenosa.png", "desc": "Una red cargada de veneno: envenena 3 turnos y se cura un poco."},
 			{"nombre": "Trepar", "tipo": "evasion", "cooldown": 9.0,
 			 "icono": "HabilidadTrepar.png", "desc": "Trepa por la pared: esquiva el próximo golpe."},
 		],

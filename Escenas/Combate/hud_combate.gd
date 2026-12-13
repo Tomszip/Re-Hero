@@ -9,6 +9,7 @@ extends Control
 #   mensaje(texto)                      cartel(texto)  /  ocultar_cartel()
 #   turno(es_jugador)                   ventana(duracion)   (barra de tiempo)
 #   habilidades(enfriamientos, maximos, habilitadas)
+#   estados(es_jugador, lista)          (íconos de efectos de estado)
 #   await preguntar_posesion(nombre, kit) -> bool      await presentar_habilidades(kit)
 
 signal _respuesta(valor)
@@ -112,16 +113,19 @@ func _placa(es_jugador: bool, nombre: String, retrato: Texture2D) -> void:
 	estado.custom_minimum_size = Vector2(14, 14)
 	estado.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	estado.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# Efectos de estado (veneno, aturdido...): íconos con los turnos que quedan.
+	var efectos := HBoxContainer.new()
+	efectos.add_theme_constant_override("separation", 2)
 	if es_jugador:
-		abajo.add_child(texto); abajo.add_child(estado)
+		abajo.add_child(texto); abajo.add_child(estado); abajo.add_child(efectos)
 	else:
-		abajo.add_child(estado); abajo.add_child(texto)
+		abajo.add_child(efectos); abajo.add_child(estado); abajo.add_child(texto)
 	datos.add_child(abajo)
 	if es_jugador:
 		fila.add_child(marco); fila.add_child(datos)
 	else:
 		fila.add_child(datos); fila.add_child(marco)
-	_placas[es_jugador] = {"barra": barra, "texto": texto, "estado": estado}
+	_placas[es_jugador] = {"barra": barra, "texto": texto, "estado": estado, "efectos": efectos, "firma": ""}
 
 func _armar_turno() -> void:
 	var caja := PanelContainer.new()
@@ -213,6 +217,34 @@ func vida(es_jugador: bool, hp: int, maximo: int) -> void:
 
 func defensa(es_jugador: bool, icono: Texture2D) -> void:
 	_placas[es_jugador]["estado"].texture = icono
+
+# lista: [{"id", "nombre", "turnos", "icono"}] (estados_combate.gd). Sólo se rearma si cambió.
+func estados(es_jugador: bool, lista: Array) -> void:
+	var p: Dictionary = _placas[es_jugador]
+	var firma := str(lista.map(func(e): return [e["id"], e["turnos"]]))
+	if firma == p["firma"]:
+		return
+	p["firma"] = firma
+	var caja: HBoxContainer = p["efectos"]
+	for hijo in caja.get_children():
+		hijo.queue_free()
+	for e in lista:
+		var ico := TextureRect.new()
+		ico.texture = e["icono"]
+		ico.custom_minimum_size = Vector2(14, 14)
+		ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ico.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ico.tooltip_text = "%s (%d)" % [e["nombre"], e["turnos"]]
+		var n := _label(str(e["turnos"]), f_negrita, 8, CREMA)
+		n.add_theme_color_override("font_outline_color", Color.BLACK)
+		n.add_theme_constant_override("outline_size", 3)
+		n.position = Vector2(8, 5)
+		ico.add_child(n)
+		caja.add_child(ico)
+		ico.pivot_offset = Vector2(7, 7)
+		ico.scale = Vector2(1.6, 1.6)
+		create_tween().tween_property(ico, "scale", Vector2.ONE, 0.2)
 
 func mensaje(texto: String) -> void:
 	_texto_mensaje.text = texto

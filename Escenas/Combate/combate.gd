@@ -19,6 +19,8 @@ extends Node2D
 @onready var anim_jugador: AnimatedSprite2D = $Escenario/Jugador
 @onready var anim_enemigo: AnimatedSprite2D = $Escenario/Enemigo
 var hud: HudCombate                          # interfaz (hud_combate.gd)
+# Efectos de estado (veneno, quemadura, sangrado, aturdido, protegido): estados_combate.gd
+var estados = preload("res://Escenas/Combate/estados_combate.gd").new()
 
 const ACCIONES_HABILIDAD := ["habilidad_1", "habilidad_2", "habilidad_3"]
 
@@ -159,8 +161,11 @@ func _iniciar_combate() -> void:
 func _turno_jugador() -> void:
 	puede_actuar = false
 	hud.turno(true)
-	await _ejecutar(true, 0)                       # el turno abre con el básico
+	var aturdido: bool = await estados.empezar_turno(self, true)
 	if combate_terminado:
+		return
+	await _ejecutar(true, 0)                       # el turno abre con el básico
+	if combate_terminado or aturdido:              # aturdido: sin ventana de habilidades
 		return
 	puede_actuar = true
 	hud.ventana(DURACION_VENTANA)
@@ -171,7 +176,12 @@ func _turno_jugador() -> void:
 
 func _turno_enemigo() -> void:
 	hud.turno(false)
+	var aturdido: bool = await estados.empezar_turno(self, false)
+	if combate_terminado:
+		return
 	await _ejecutar(false, 0)                      # también abre con el básico
+	if aturdido:
+		return
 	hud.ventana(DURACION_VENTANA_ENEMIGO)
 	var fin := Time.get_ticks_msec() + int(DURACION_VENTANA_ENEMIGO * 1000.0 / Engine.time_scale)
 	while not combate_terminado:
@@ -286,7 +296,7 @@ func _atacar(es_jugador: bool, h: Dictionary, a_distancia: bool) -> void:
 func _impacto(atacante_es_jugador: bool, h: Dictionary) -> void:
 	var recibe := not atacante_es_jugador
 	var sprite_recibe := _sprite(recibe)
-	var danio := _calcular_danio(atacante_es_jugador, h["mult"])
+	var danio: int = estados.modificar_danio(recibe, _calcular_danio(atacante_es_jugador, h["mult"]))
 	var texto := ""
 	var esquivo := false
 	match defensa[recibe]:
@@ -312,6 +322,7 @@ func _impacto(atacante_es_jugador: bool, h: Dictionary) -> void:
 		enemigo_hp = maxi(enemigo_hp - danio, 0)
 	hud.mensaje(texto)
 	_numero_flotante(sprite_recibe, "ESQUIVA" if esquivo else str(danio))
+	estados.al_golpear(self, recibe, h, danio)
 	# Robo de vida (Mordisco): el atacante se cura con parte del daño que hizo.
 	if h.has("robo_vida") and danio > 0:
 		var cura := maxi(1, int(danio * h["robo_vida"]))
@@ -403,6 +414,7 @@ func _actualizar_hud() -> void:
 			_vida_mostrada[lado] = hp
 			hud.vida(lado, hp, jugador_hp_max if lado else enemigo_hp_max)
 		hud.defensa(lado, icono_defensa[lado] if defensa[lado] != "" else null)
+		hud.estados(lado, estados.lista(lado))
 	var maximos: Array = kit_jugador["habilidades"].map(func(h): return h["cooldown"])
 	hud.habilidades(enfriamiento[true], maximos, puede_actuar and not ocupado and not combate_terminado)
 

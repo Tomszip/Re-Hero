@@ -65,6 +65,25 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-13 (2) — Efectos de estado en combate
+- Módulo nuevo `Escenas/Combate/estados_combate.gd` con 5 efectos e íconos pixel dibujados por código
+  (12x12, en la placa de cada luchador con los turnos que quedan):
+  | Efecto | Qué hace | Quién lo pone |
+  |---|---|---|
+  | Veneno | 4 de daño al empezar cada turno, 3 turnos | Red Venenosa de la araña (siempre) |
+  | Sangrado | 3 de daño por turno, 3 turnos | Danza de Huesos del esqueleto (60%) |
+  | Quemadura | 5 de daño por turno, 3 turnos | Pergamino de fuego |
+  | Aturdido | pierde la ventana de habilidades de su próximo turno (sólo el básico) | Escudazo del guerrero (35%), pergamino de trueno |
+  | Protegido | el golpe recibido hace la mitad hasta su próximo turno | Pergamino de protección |
+  El Antídoto saca los efectos negativos.
+- Red Venenosa bajó de x1,8 a x1,5 de daño (el veneno suma 12 en 3 turnos).
+- **Para Tomás** (cambios chicos en sus archivos): `combate.gd` tiene `var estados` y lo llama al empezar cada turno
+  (`empezar_turno`), al calcular el daño (`modificar_danio`), al pegar (`al_golpear`) y en `_actualizar_hud`;
+  `hud_combate.gd` suma `estados(lado, lista)`. Para usar un objeto en combate alcanza con
+  `await estados.aplicar_efecto_objeto(self, EstadoJuego.usar_objeto(id))`: cura, antídoto, daño del pergamino,
+  su efecto y la protección ya quedan resueltos (falta sólo la interfaz para elegir el objeto).
+  Para que una habilidad deje un efecto: clave `"aplica"` en `kits_combate.gd`.
+
 ### 2026-12-13 — Revisión de enemigos y tregua tras el combate
 - **Revisión** de los 7 enemigos del mapa (probado en el juego, uno por uno): zombi (Pantalla1), arañas (Pantallas 2,
   5 y 9), guerrero (Pantalla4) y esqueletos (Pantallas 5 y 9). Todos apoyados en el piso; los cuerpo a cuerpo
