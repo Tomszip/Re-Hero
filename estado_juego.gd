@@ -430,14 +430,17 @@ func puede_pausar() -> bool:
 func en_combate() -> bool:
 	return _combate != null and is_instance_valid(_combate)
 
+const ESCALA_EN_PAUSA := 0.00001
+
 func abrir_pausa() -> void:
 	if _menu_pausa != null:
 		return
 	var miniatura := _capturar_miniatura()   # antes de que el menú tape la imagen
 	get_tree().paused = true
-	# El combate usa temporizadores que siguen corriendo en pausa: con el tiempo
-	# en 0 se quedan quietos sin tener que tocar combate.gd.
-	Engine.time_scale = 0.0
+	# El combate usa temporizadores que siguen corriendo en pausa: con el tiempo casi
+	# en 0 se quedan quietos sin tener que tocar combate.gd. (Justo 0 hace que Godot
+	# divida por cero en algunos nodos y llene la consola de avisos.)
+	Engine.time_scale = ESCALA_EN_PAUSA
 	_menu_pausa = MENU_PAUSA.new()
 	_menu_pausa.miniatura = miniatura
 	get_tree().root.add_child(_menu_pausa)

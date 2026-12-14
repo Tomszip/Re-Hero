@@ -65,6 +65,16 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-13 (3) — Pruebas automáticas y README completo
+- Carpeta `Pruebas/`: `correr_pruebas.gd` corre 7 suites (123 casos) sin ventana y muestra OK/FALLÓ:
+  inventario y precios de Slix, efectos de estado (con `combate_falso.gd`), estadísticas, herrero y lámpara,
+  pausa/inventario/controles, los 7 enemigos del mapa (piso, persecución, vuelta, disparo, "!", tregua) y
+  guardar/cargar (en la ranura 9, que se borra). Comando en el README. Resultado actual: 123 OK.
+- La pausa usa `Engine.time_scale = 0.00001` en vez de 0: con 0 Godot dividía por cero en algunos nodos y llenaba
+  la consola de avisos "Vector2 cannot be normalized" (y `combate.gd` divide por `time_scale`).
+- README al día: todas las mecánicas (estadísticas, herrero, Slix, objetos, efectos, tregua, guardado),
+  enemigos con su pantalla y vida, cómo correr las pruebas, estructura y cómo agregar enemigos u objetos.
+
 ### 2026-12-13 (2) — Efectos de estado en combate
 - Módulo nuevo `Escenas/Combate/estados_combate.gd` con 5 efectos e íconos pixel dibujados por código
   (12x12, en la placa de cada luchador con los turnos que quedan):
