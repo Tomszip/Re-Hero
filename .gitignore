@@ -18,3 +18,6 @@ mono_crash.*.json
 
 # Zips de versiones de otros integrantes (se analizan aparte)
 Versiones/
+
+# Ejecutables exportados (se generan con export_presets.cfg)
+Exportar/

@@ -114,6 +114,15 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-15 (2) — Exportación a Windows
+- `export_presets.cfg` con el preset **Windows** (x86_64, un solo `.exe` con el juego adentro, sin consola).
+  Deja afuera `Pruebas/` y `Versiones/` (`Herramientas/` ya tiene `.gdignore`). Sale en `Exportar/`, ignorada en git.
+- Plantillas de exportación de Godot 4.7.1 instaladas en `%APPDATA%\Godot\export_templates\4.7.1.stable`.
+- **Cómo exportar**: en el editor, Proyecto › Exportar › Windows › Exportar proyecto (sin "modo depuración"), o:
+  `Godot_v4.7.1-stable_win64_console.exe --headless --path . --export-release "Windows" Exportar/ReHero.exe`
+- Probado: exporta sin errores ni avisos (`ReHero.exe`, 140 MB); el menú abre, NUEVA PARTIDA carga el mundo y la
+  consola no muestra errores. F1, F2, F3 y F10 (trucos) no andan en el `.exe` (sólo en el editor), como debe ser.
+
 ### 2026-12-15 — Limpieza del repo
 - Borrados (nadie los usaba, revisado por nombre y por uid): `Sprites/Habilidades/TableroFinal.png`,
   `Sprites/Habilidades/HabilidadBloqueada.png`, `Sprites/Enemigos/EnemigosSprites.png`,
@@ -668,8 +677,8 @@ Basado en el análisis del combate de Swords and Souls (jefe Sir Scarow) y las c
 ## Pendientes del juego (ordenado el 2026-12-15)
 
 Para entregar (nosotros):
-- [ ] **Ejecutable (.exe)**: falta `export_presets.cfg` y las plantillas de exportación de Godot 4.7.1 (no están
-      instaladas). Configurar y hacer una exportación de prueba antes; la final, cuando Tomás suba sala y música.
+- [ ] **Ejecutable (.exe)**: configurado y probado (2026-12-15). Falta sólo la exportación final, el 17, con lo de
+      Tomás unido. Ver "Cómo exportar" en el registro del 2026-12-15 (2).
 - [ ] **Final de la demo**: al vencer a Malakor hoy se vuelve al mundo y no pasa nada. Falta pantalla de cierre
       (y/o paso a la zona 2, ver abajo).
 - [ ] **Introducción de la historia** al empezar una partida nueva (el equipo tiene un video para basarse).
