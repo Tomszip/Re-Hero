@@ -38,7 +38,7 @@ Para Tomás (su código, no lo tocamos):
 
 **Pendientes, en orden:**
 1. **Créditos del README**: pedirle al usuario los nombres del equipo y el origen de los sonidos y la música.
-2. **Música de combate** (pendiente también en la lista de Tomás).
+2. **Música de combate y del jefe**: la hace Tomás (combate común y Malakor). No la componemos nosotros.
 3. **Sala de Malakor en el mapa**: hoy sólo se llega con F3 o con el menú de trucos, que funcionan sólo en el editor.
    Sin sala, el jefe no aparece en el juego exportado. Preguntarle a Tomás si la arma él.
 4. Opcional:
