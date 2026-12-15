@@ -106,8 +106,7 @@ Media:
 Prolijidad:
 10. ~~Archivos `*.tmp` del editor~~ (resuelto en v9: borrados y `*.tmp` en `.gitignore`).
 11. `lampara_menu.gd` tiene muchos `print("[MENU] ...")` de depuración; `cofre.gd` y `main.gd` también imprimen.
-12. Assets sin uso: `Sprites/Enemigos/EnemigosSprites.png`, `Habilidades/TableroFinal.png`, `HabilidadBloqueada.png`,
-    `Audio/Caminar.wav`, `Plataformero/LlaveFaltante.png`, `Tileset1.png`, `Herramientas/fuentes/duende_hoja.jpg`.
+12. ~~Assets sin uso~~ (borrados el 2026-12-15; quedan a propósito `Audio/Caminar.wav` y `Tileset1.png`).
 13. ~~Nombre inconsistente `pantalla_s1.tscn`~~ (resuelto en v9: ahora `pantalla_S1.tscn`).
 
 ## Ideas ya planeadas (de STATUS.md)

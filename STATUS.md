@@ -22,29 +22,26 @@ No commitear `Herramientas/fuentes/catacumbas/jefe/`. `project.godot` ya se comm
 - Pruebas: 122 OK.
 - Arreglado en el diagnóstico: la pregunta de posesión mostraba "[1] [2] [3]", teclas que ya no existen.
 
+Hechos el 2026-12-15:
+- `union-tomas` pasó a `main` y se subió a `Tomszip/Re-Hero`. El remoto `origin` (CalIBack/Re-Hero) sigue viejo;
+  decidir con el equipo cuál es el repo principal.
+- Tomás pasa a ser colaborador del repo: el usuario lo invita y le manda un mensaje con los cambios y los 3 puntos de
+  abajo. Tomás copia a mano `Herramientas/fuentes/catacumbas/jefe/`, que no se sube.
+- Lista de actualizaciones (nuestras, de Tomás y de la unión) entregada al usuario.
+- Limpieza del repo hecha (ver el registro).
+
+Para Tomás (su código, no lo tocamos):
+- Malakor dice "siente el cuerpo muerto que poseés" aunque no poseas ningún cuerpo (`jefe_malakor.gd:61`;
+  falta chequear `EstadoJuego.poseido`).
+- Equilibrio: si no usás habilidades, el zombi te saca 50 de vida en 3 turnos y vos le sacás 16. Malakor con
+  escudo no recibe daño del básico. Ajustar jugando.
+
 **Pendientes, en orden:**
-1. **Pasar `union-tomas` a `main` y subir**: cuando el usuario lo apruebe, después de probarlo jugando.
-2. **Avisarle a Tomás** qué se cambió en su combate (entrada 2026-12-14 del registro). Además, reportarle:
-   - Malakor dice "siente el cuerpo muerto que poseés" aunque no poseas ningún cuerpo (`jefe_malakor.gd:61`;
-     falta chequear `EstadoJuego.poseido`). Es código de Tomás: no lo tocamos.
-   - Equilibrio: si no usás habilidades, el zombi te saca 50 de vida en 3 turnos y vos le sacás 16. Malakor con
-     escudo no recibe daño del básico. Ajustar jugando (lo ve Tomás).
-3. **Lista para el usuario**: las actualizaciones que hicimos a partir de los mensajes de Tomás que el usuario adjuntó
-   en sesiones anteriores. Buscarlas en este registro: entradas que mencionan a Tomás y pendientes "lo ve Tomás".
-4. **Limpieza del repo**:
-   - Los `.tmp` ya los borró Tomás, y `*.tmp` está en `.gitignore`.
-   - Archivos viejos sin uso, a borrar **solo si el usuario confirma**:
-     - `Sprites/Enemigos/EnemigosSprites.png` (Tomás lo movió ahí).
-     - `Sprites/Habilidades/TableroFinal.png`, `Sprites/Habilidades/HabilidadBloqueada.png`.
-     - `Audio/Caminar.wav`, `Sprites/Plataformero/LlaveFaltante.png`, `Sprites/Tileset/Tileset1.png`.
-     - `Herramientas/fuentes/duende_hoja.jpg`.
-     - `Escenas/Hud y Menus/MenuLampara/FilaStat.tscn`.
-   - Revisar antes con grep que nadie los use.
-5. **Créditos del README**: pedirle al usuario los nombres del equipo y el origen de los sonidos y la música.
-6. **Música de combate** (pendiente también en la lista de Tomás).
-7. **Sala de Malakor en el mapa**: hoy sólo se llega con F3 o con el menú de trucos, que funcionan sólo en el editor.
+1. **Créditos del README**: pedirle al usuario los nombres del equipo y el origen de los sonidos y la música.
+2. **Música de combate** (pendiente también en la lista de Tomás).
+3. **Sala de Malakor en el mapa**: hoy sólo se llega con F3 o con el menú de trucos, que funcionan sólo en el editor.
    Sin sala, el jefe no aparece en el juego exportado. Preguntarle a Tomás si la arma él.
-8. Opcional:
+4. Opcional:
    - Imágenes de Slix (ver la sección "Slix: imágenes pendientes").
    - "Detalle técnico" del resumen para el equipo.
    - Retratos dibujados para las placas de combate.
@@ -117,6 +114,15 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 (3) escena heredada de `enemigo.tscn` cambiando `Sprite2D.sprite_frames` y `frames_combate` (ver `arquero.tscn`).
 
 ## Registro de cambios
+
+### 2026-12-15 — Limpieza del repo
+- Borrados (nadie los usaba, revisado por nombre y por uid): `Sprites/Habilidades/TableroFinal.png`,
+  `Sprites/Habilidades/HabilidadBloqueada.png`, `Sprites/Enemigos/EnemigosSprites.png`,
+  `Sprites/Plataformero/LlaveFaltante.png` (con sus `.import`), `Escenas/Hud y Menus/FilaStat.tscn` y las capturas
+  de prueba `Herramientas/ubicacion_arquero.png`, `vista_previa_arquero.png`, `vista_previa_duende.png`.
+- Se quedan `Audio/Caminar.wav` y `Sprites/Tileset/Tileset1.png` (decisión del usuario).
+  `duende_hoja.jpg` ya no estaba.
+- Pruebas: 122 OK.
 
 ### 2026-12-14 — Unión con la versión v9 de Tomás (rama `union-tomas`)
 - Se trajo todo lo de Tomás (base común `639301f`):
@@ -688,11 +694,9 @@ Prioridad media (completan el juego):
 Prioridad baja / prolijidad:
 - [ ] Tira de **Correr** con poco movimiento de piernas (parece deslizarse); regenerar con pasos marcados.
 - [ ] Tiras opcionales para Escudo, Salto y Descanso (hoy reusan Idle/Correr; solo se ven con el héroe poseído).
-- [ ] Archivos `*.tmp` del editor commiteados (siguen en el repo) → agregar `*.tmp` al `.gitignore` y `git rm --cached`.
-- [ ] Archivos que ya no se usan (del juego original; decidir con el equipo): `Sprites/EnemigosSprites.png`,
-      `Sprites/Habilidades/TableroFinal.png`, `Sprites/Habilidades/HabilidadBloqueada.png`, `Audio/Caminar.wav`
-      (nunca se usó), `Sprites/Plataformero/LlaveFaltante.png`, `Sprites/Tileset1.png`.
-- [ ] `Sprites/EnemigosSprites.png` (placeholder viejo) y `Herramientas/fuentes/duende_hoja.jpg` ya no se usan.
+- [x] Archivos `*.tmp` del editor (los borró Tomás en v9; `*.tmp` en `.gitignore`).
+- [x] Archivos sin uso borrados el 2026-12-15. Quedan a propósito `Audio/Caminar.wav` y `Sprites/Tileset/Tileset1.png`
+      (sin uso, pero pueden servir más adelante).
 - [x] README con controles, estructura y cómo correrlo (falta sólo créditos de assets).
 
 ## Slix: imágenes pendientes (ChatGPT, adjuntar `Herramientas/fuentes/slix/slix_base.webp`)
