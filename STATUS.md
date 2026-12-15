@@ -39,8 +39,7 @@ Para Tomás (su código, no lo tocamos):
 **Pendientes, en orden:**
 1. **Créditos del README**: pedirle al usuario los nombres del equipo y el origen de los sonidos y la música.
 2. **Música de combate y del jefe**: la hace Tomás (combate común y Malakor). No la componemos nosotros.
-3. **Sala de Malakor en el mapa**: hoy sólo se llega con F3 o con el menú de trucos, que funcionan sólo en el editor.
-   Sin sala, el jefe no aparece en el juego exportado. Preguntarle a Tomás si la arma él.
+3. **Sala de Malakor en el mapa**: la hace Tomás. Hoy sólo se llega con F3 o con el menú de trucos (sólo en el editor).
 4. Opcional:
    - Imágenes de Slix (ver la sección "Slix: imágenes pendientes").
    - "Detalle técnico" del resumen para el equipo.
@@ -666,38 +665,48 @@ Basado en el análisis del combate de Swords and Souls (jefe Sir Scarow) y las c
   Antes los 4 enemigos de Pantalla8 compartían el id `enemigo_pantalla1`, así que al vencer a uno quedaban todos muertos.
 - Probado ejecutando el juego: detección, persecución, freno en borde y paso a combate funcionan.
 
-## Problemas conocidos / pendientes
+## Pendientes del juego (ordenado el 2026-12-15)
 
-Prioridad alta (afectan cómo se juega):
-- [ ] **Resumen para el equipo**: sumar la sección "Detalle técnico" (memoria, derrota, posesión, enemigos, combate,
-      paneles, menú, sprites) al PDF y a la página compartida (https://claude.ai/artifact/L139ER3NbDWewCmSwfCVTv).
-- [ ] **Vida en combate**: `combate.gd` arranca con 100 de vida fija e ignora la vida real del jugador
-      (`90 + constitucion*10`). La vida perdida en combate tampoco vuelve al plataformero. Ahora que el mundo no se
-      destruye, el combate puede leer y devolver la vida directamente del nodo del jugador.
-- [ ] **Mejoras del herrero no llegan al combate**: `combate.gd` lee `bonus_arma_guardado`, `fuerza_guardada`,
-      `bonus_armadura_guardado` y `resistencia_guardada`, que no existen en `EstadoJuego` → siempre valores por defecto.
+Para entregar (nosotros):
+- [ ] **Ejecutable (.exe)**: falta `export_presets.cfg` y las plantillas de exportación de Godot 4.7.1 (no están
+      instaladas). Configurar y hacer una exportación de prueba antes; la final, cuando Tomás suba sala y música.
+- [ ] **Final de la demo**: al vencer a Malakor hoy se vuelve al mundo y no pasa nada. Falta pantalla de cierre
+      (y/o paso a la zona 2, ver abajo).
+- [ ] **Introducción de la historia** al empezar una partida nueva (el equipo tiene un video para basarse).
+- [ ] **Créditos** (README y en el juego): el equipo se los divide.
+- [ ] **Partida completa de prueba** de punta a punta: al final, con todo unido.
+- [ ] Sacar los `print(...)` de depuración (`main.gd`, `cofre.gd`, `puerta.gd`, `llave.gd`, `trampa.gd`,
+      `destruible_base.gd`) cuando se termine de testear.
 
-Arquero:
-- [x] ~~Ubicar los arqueros junto a cofres~~: ya no hay arqueros en el mapa de las catacumbas (las arañas cumplen ese papel).
-- [x] Al volver de un combate hay 2 s de tregua (el jugador parpadea): ningún enemigo puede empezar otro combate
-      (ver 2026-12-13).
+Los hace Tomás:
+- [ ] Música de combate y del jefe.
+- [ ] Sala de Malakor en el mapa.
+- [ ] Mensaje de Malakor "el cuerpo muerto que poseés" sin chequear `EstadoJuego.poseido` (`jefe_malakor.gd:61`).
+- [ ] Equilibrio del combate (vida, daño y enfriamientos en `kits_combate.gd`; ritmo del bot en `combate.gd`).
 
-Prioridad media (completan el juego):
-- [x] Menú principal / pantalla de título y menú de pausa.
-- [x] Guardado de partida (3 ranuras). Límite: si un TileMap tiene dos escenas iguales (ej. dos llaves), sus nombres
-      automáticos pueden variar y una llave juntada podría volver al cargar.
-- [ ] Música propia de combate y sonidos del duende.
-- [x] Vida y daño por enemigo: ya están en cada kit de `kits_combate.gd` (zombi 110/10, esqueleto 90/11, guerrero 130/9,
-      araña 85/10). Falta ajustarlos jugando (lo ve Tomás).
-- [x] El enemigo se cubre en combate: habilidades de guardia/evasión del kit, el bot las usa más con poca vida.
+Zona 2 — La Ciénaga Negra (en evaluación, en una rama aparte para no tocar la demo):
+- GDD: verdes pantanosos y marrones, árboles negros, raíces, charcos de fango venenoso, faroles goblin.
+  Enemigos: goblin guerrero, arquero y chamán, lobo, orco. Jefe: Grimgor, el ogro (2 fases).
+- Ya hechos y en el juego: duende guerrero (kit `duende`) y duende arquero (kit `arquero`). Chamán a medias
+  (sólo Idle y Hechizo). Falta: tileset pantano, salas, jefe (arte + script con la base `jefe_combate.gd`).
 
-Prioridad baja / prolijidad:
-- [ ] Tira de **Correr** con poco movimiento de piernas (parece deslizarse); regenerar con pasos marcados.
-- [ ] Tiras opcionales para Escudo, Salto y Descanso (hoy reusan Idle/Correr; solo se ven con el héroe poseído).
-- [x] Archivos `*.tmp` del editor (los borró Tomás en v9; `*.tmp` en `.gitignore`).
-- [x] Archivos sin uso borrados el 2026-12-15. Quedan a propósito `Audio/Caminar.wav` y `Sprites/Tileset/Tileset1.png`
-      (sin uso, pero pueden servir más adelante).
-- [x] README con controles, estructura y cómo correrlo (falta sólo créditos de assets).
+Notas:
+- Pantallas 3, 7 y 8 sin enemigos **a propósito**: son salas de trampas (dardos con placas) y en la 3 está Slix.
+  Ya eran así en el diseño original del equipo; los duendes se agregaron el 17/10 y se sacaron el 20/11.
+- Guardado: si un TileMap tiene dos escenas iguales (ej. dos llaves), sus nombres automáticos pueden variar y una
+  llave juntada podría volver al cargar.
+
+Opcionales (si sobra tiempo):
+- [ ] Imágenes de Slix (sección de abajo): hoy la tienda usa la cara del duende y los íconos de los objetos se
+      dibujan por código.
+- [ ] Retratos dibujados para las placas de combate (hoy recortes del sprite).
+- [ ] Pestaña **Crónica** del menú principal con las estadísticas reales del héroe.
+- [ ] Tira de **Correr** del héroe con más movimiento de piernas; tiras de Escudo, Salto y Descanso.
+- [ ] `zombi_levantarse` (6): que el zombi esté tirado en una cripta y se levante al acercarte.
+- [ ] "Detalle técnico" en el resumen para el equipo (https://claude.ai/artifact/L139ER3NbDWewCmSwfCVTv).
+
+Fuera de alcance para el 18/12 (están en el GDD): Catedral Profunda, Abismo, Jardines Elíseos (hub), los otros
+jefes, los 3 finales morales, Extras, modo demo automático.
 
 ## Slix: imágenes pendientes (ChatGPT, adjuntar `Herramientas/fuentes/slix/slix_base.webp`)
 - [ ] **Hablar** (4 cuadros): editar `slix_base.webp` cambiando sólo la boca y una mano que gesticula; se usaría al abrir la tienda.
@@ -712,45 +721,10 @@ Pedir: pixel art, una fila de N frames, **todos mirando a la izquierda**, mismo 
 de pies, sin antialias, contorno oscuro de 1 px, **fondo magenta plano #FF00FF**, sin texto ni grilla.
 Guardar en PNG (no jpg) en `Herramientas/fuentes/`.
 
-## Menú principal: próximos pasos (etapa 2)
-- [ ] Pestaña **Crónica** con las estadísticas reales del héroe (vida, esquirlas, llaves, constitución, fuerza...).
-- [x] **Continuar** cuando exista el guardado de partida (y mostrar en qué pantalla quedó).
-- [x] **Menú de pausa** con el mismo estilo de libro (Esc en el juego): continuar, opciones, volver al menú.
-- [ ] Pestañas Mapa y Reliquias: solo si el juego llega a tener esos sistemas.
-- [ ] Pedir al amigo el `key-art.png` original sin las flechas de carrusel.
-
-## Ventana de combate: lo que falta
-- [ ] Retratos dibujados para las placas (hoy recortes del sprite). Los íconos ya son definitivos.
-- [ ] Ajustar el equilibrio jugando (vida, daño, enfriamientos en `kits_combate.gd`; ritmo del bot en `combate.gd`).
-
-## Próximo enemigo: duende chamán (en diseño)
+## Duende chamán (a medias, sirve para la zona 2)
 - Referencia: `Herramientas/fuentes/chaman_referencia.webp` (mira a la DERECHA: pedir que lo espejen).
 - Hechas: `chaman_idle.png` (5) y `chaman_hechizo.png` (6, el orbe se forma en la mano y se lanza).
 - [ ] **Rehacer Correr**: `chaman_correr_FONDO_NEGRO_rehacer.png` salió con fondo NEGRO (el script sólo saca el magenta;
       con fondo negro se borraría también el contorno) y casi sin movimiento de piernas. Pedir 8 frames, fondo #FF00FF.
 - [ ] `chaman_herido.png` (4) · [ ] `chaman_muerte.png` (8) · [ ] `chaman_orbe.png` (4, proyectil aparte)
-- [ ] Opcionales: `chaman_impacto.png` (4, explosión) y `chaman_especial.png` (6, habilidad propia en combate).
 - [ ] Implementarlo (kit de combate, comportamiento en el plataformero) cuando estén al menos Idle, Hechizo, Orbe y Muerte.
-
-## Zombi: opcionales pendientes
-- [ ] `zombi_levantarse` (6): que esté tirado en una cripta y se levante al acercarte.
-- [x] `zombi_mordisco`: el Mordisco ya usa "Ataque Fuerte" (tira `Zombie_second_attack`).
-
-## Próximo enemigo: esqueleto de la cripta (en diseño)
-- Referencia: `Herramientas/fuentes/esqueleto_referencia.webp` (de frente/derecha: pedir que mire a la IZQUIERDA).
-  Esqueleto con dos espadas oxidadas y taparrabos. Cuerpo a cuerpo, sin proyectil.
-- Misma estatura que el duende guerrero (adjuntar `tira_idle.png` como referencia de altura).
-- Tiras: `esqueleto_idle` (5), `esqueleto_correr` (8), `esqueleto_ataque` (5), `esqueleto_herido` (4),
-  `esqueleto_muerte` (8); opcionales `esqueleto_bloqueo` (4) y `esqueleto_rearmarse` (6). Íconos: `iconos_esqueleto.png`.
-
-## Próximo enemigo: araña de la cripta (en diseño)
-- Referencia: `Herramientas/fuentes/arana_referencia.webp` (vista de frente: pedir de PERFIL mirando a la IZQUIERDA).
-  Araña gigante negro-violácea, ojos brillantes, colmillos. Más baja y ancha que un duende.
-- Tiras: `arana_idle` (5), `arana_caminar` (8), `arana_ataque` (5, mordida), `arana_herido` (4), `arana_muerte` (8);
-  opcionales `arana_escupir` (6) + proyectil `arana_telarana` (4), y `arana_bajar` (6, baja del techo colgada de un hilo).
-- Al armar sus hojas: alto propio más bajo que el de los duendes (definir en `armar_enemigos.py`).
-- Íconos: `iconos_arana.png`.
-
-## Ideas próximas
-- Más tipos de enemigo reutilizando la misma grilla y el script de conversión.
-- Que cada enemigo pase sus stats (vida, daño, sprite) al combate vía `EstadoJuego`.
