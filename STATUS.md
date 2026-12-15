@@ -3,6 +3,40 @@
 Plataformero 2D pixel art con combate por turnos (Godot 4.7, GL Compatibility).
 Final de la materia Desarrollo de Videojuegos.
 
+## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-14, entrega 2026-12-18)
+
+Estado: rama `enemigos-y-menu` subida a `mio/main` (último commit `ecaf1a9`). Las 123 pruebas automáticas pasan.
+No commitear `project.godot` (modificado antes, no es nuestro) ni `Herramientas/fuentes/catacumbas/jefe/` (de Tomás).
+
+1. **Versión de Tomás (PRIMERO)**: el usuario adjunta una carpeta zipeada con la versión de Tomás.
+   - Descomprimirla en una carpeta aparte, fuera del proyecto, y **analizarla antes de juntar nada**:
+     qué archivos cambió respecto de nuestra versión, con foco en `combate.gd`, `hud_combate.gd`, `kits_combate.gd`,
+     `estado_juego.gd`, el jefe Malakor y las escenas de la Necrópolis.
+   - Listar los conflictos con lo nuestro: efectos de estado, preguntar_posesion con habilidades, tregua, pausa con
+     `time_scale` 0.00001, inventario/objetos, estadísticas.
+   - Mostrarle el análisis al usuario y **preguntar** cómo juntar. Lo del jefe y el combate de jefe es de Tomás: se respeta su versión.
+   - Después de juntar, correr las pruebas (comando en el README) y revisar los ganchos de combate que dejamos para Tomás:
+     vida compartida, herrero y fuerza en combate, pantalla de objetos en combate (`EstadoJuego.usar_objeto`
+     + `estados.aplicar_efecto_objeto`).
+2. **Lista para el usuario**: las actualizaciones que hicimos a partir de los mensajes de Tomás que el usuario adjuntó
+   en la sesión anterior. Buscarlas en este registro de cambios: entradas que mencionan a Tomás, y los pendientes "lo ve Tomás".
+3. **Limpieza del repo**:
+   - Agregar `*.tmp` al `.gitignore` y hacer `git rm --cached` de los `.tmp` commiteados.
+   - Archivos viejos sin uso, a borrar **solo si el usuario confirma**: `Sprites/EnemigosSprites.png`,
+     `Sprites/Habilidades/TableroFinal.png`, `Sprites/Habilidades/HabilidadBloqueada.png`, `Audio/Caminar.wav`,
+     `Sprites/Plataformero/LlaveFaltante.png`, `Sprites/Tileset1.png`, `Herramientas/fuentes/duende_hoja.jpg`,
+     `Escenas/Hud y Menus/MenuLampara/FilaStat.tscn` (lo reemplazó el menú hecho por código).
+4. **Créditos del README**: pedir al usuario los nombres del equipo y el origen de los sonidos y la música.
+5. **README vs. combate**: el README dice que la Fuerza y la espada suben el daño en combate. Si Tomás no lo conectó, aclararlo.
+6. Opcional: imágenes de Slix (sección "Slix: imágenes pendientes") y "Detalle técnico" del resumen para el equipo.
+
+Forma de trabajo acordada:
+- Preguntar ante cualquier duda.
+- Sacar captura después de implementar y analizarla.
+- Un commit por funcionalidad.
+- Subir (push) solo cuando el usuario lo pida.
+- Archivos temporales en el scratchpad, nunca en el proyecto.
+
 ## Estructura
 
 | Parte | Archivos |
