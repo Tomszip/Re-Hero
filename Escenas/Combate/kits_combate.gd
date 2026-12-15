@@ -14,21 +14,31 @@ class_name KitsCombate
 #               hasta que termine el turno siguiente del rival.
 #   "evasion"   esquiva por completo el próximo golpe recibido (en el turno
 #               siguiente del rival).
-# Opcional en un ataque: "aplica" = efecto de estado que deja en el que recibe el golpe,
-# {"estado": "veneno"/"quemadura"/"sangrado"/"aturdido", "turnos": N, "prob": 0..1} (ver estados_combate.gd);
-# "robo_vida" = fracción del daño hecho que el atacante
+# Opcional en un ataque: "aturde" = turnos que el rival queda aturdido (pierde su
+# turno y el que atacó sigue: así se extiende el turno, como el shield bash).
+# Opcional en un ataque: "veneno" / "sangrado" / "quemadura" = turnos que el que recibe
+# el golpe pierde vida al empezar cada turno (ver DANIO_POR_TURNO en combate.gd);
+# "prob" = probabilidad de que el efecto entre (1.0 si no está).
+# Opcional en un ataque: "robo_vida" = fracción del daño hecho que el atacante
 # recupera como vida (el Mordisco del zombi); "anim" = animación propia en vez de
 # "Ataque" (si la hoja la tiene), p. ej. "Ataque Fuerte".
 #
+# Opcional en un ataque: "veneno" = turnos de veneno que deja (daño por turno al
+# empezar su turno, ver combate.gd DANIO_POR_TURNO); "impacto" = frame en que pega
+# esta habilidad (si es distinto del de su kit).
+#
 # Opcional en un kit: "impacto" = frame de la animación de ataque en que pega el
-# golpe (por defecto 4); "proyectil" = qué dispara si es a distancia (ver PROYECTILES).
+# golpe (por defecto 4); "proyectil" = qué dispara si es a distancia (ver PROYECTILES);
+# "inmune" = estados que no le hacen nada (los esqueletos: veneno y sangrado);
+# "jefe" = script con la lógica propia del jefe (ver jefe_combate.gd);
+# "poseible" = false si no se puede poseer al vencerlo (los jefes).
 
 const ICONOS := "res://Sprites/Habilidades/"
 
 # Proyectil de cada kit a distancia: escena del plataformero y sprites del combate.
 const PROYECTILES := {
-	"flecha":   ["res://Escenas/Plataformero/Proyectiles/flecha.tscn", "res://Escenas/Combate/flecha_combate_frames.tres"],
-	"telarana": ["res://Escenas/Plataformero/Proyectiles/telarana.tscn", "res://Escenas/Combate/telarana_combate_frames.tres"],
+	"flecha":   ["res://Escenas/Plataformero/Proyectiles/flecha.tscn", "res://Escenas/Combate/Arquero/flecha_combate_frames.tres"],
+	"telarana": ["res://Escenas/Plataformero/Proyectiles/telarana.tscn", "res://Escenas/Combate/Arana/telarana_combate_frames.tres"],
 }
 
 const KITS := {
@@ -40,8 +50,8 @@ const KITS := {
 		"habilidades": [
 			{"nombre": "Golpe Rápido", "tipo": "ataque", "mult": 1.0, "cooldown": 1.0, "embestida": 45.0,
 			 "icono": "HabilidadBasico.png", "desc": "Un tajo veloz con la espada."},
-			{"nombre": "Golpe Fuerte", "tipo": "ataque", "mult": 2.0, "cooldown": 6.0, "embestida": 90.0,
-			 "icono": "HabilidadFuerte.png", "desc": "Carga y descarga un golpe que hace el doble de daño."},
+			{"nombre": "Golpe Fuerte", "tipo": "ataque", "mult": 2.0, "cooldown": 8.0, "embestida": 90.0, "aturde": 1,
+			 "icono": "HabilidadFuerte.png", "desc": "Un golpe que hace el doble de daño y aturde: el rival pierde su turno."},
 			{"nombre": "Curación", "tipo": "curacion", "curacion": 15, "cooldown": 10.0,
 			 "icono": "HabilidadCuracion.png", "desc": "Bebe una poción y recupera 15 de vida."},
 		],
@@ -80,13 +90,14 @@ const KITS := {
 		"nombre": "Esqueleto",
 		"vida": 90,
 		"danio_base": 11,
+		"inmune": ["veneno", "sangrado"],
 		"a_distancia": false,
 		"impacto": 3,
 		"habilidades": [
 			{"nombre": "Doble Tajo", "tipo": "ataque", "mult": 1.0, "cooldown": 1.0, "embestida": 50.0,
 			 "icono": "HabilidadDobleTajo.png", "desc": "Dos cortes rápidos con sus espadas curvas."},
 			{"nombre": "Danza de Huesos", "tipo": "ataque", "mult": 1.9, "cooldown": 6.0, "embestida": 100.0,
-			 "aplica": {"estado": "sangrado", "turnos": 3, "prob": 0.6},
+			 "sangrado": 3, "prob": 0.6,
 			 "icono": "HabilidadDanzaHuesos.png", "desc": "Gira con las dos espadas: casi el doble de daño y puede dejar sangrando."},
 			{"nombre": "Espadas Cruzadas", "tipo": "guardia", "cooldown": 8.0,
 			 "icono": "HabilidadEspadasCruzadas.png", "desc": "Cruza las espadas: el próximo turno rival hace 40% del daño."},
@@ -96,14 +107,14 @@ const KITS := {
 		"nombre": "Guerrero Esqueleto",
 		"vida": 130,
 		"danio_base": 9,
+		"inmune": ["veneno", "sangrado"],
 		"a_distancia": false,
 		"impacto": 3,
 		"habilidades": [
 			{"nombre": "Estocada", "tipo": "ataque", "mult": 1.0, "cooldown": 1.0, "embestida": 45.0,
 			 "icono": "HabilidadEstocada.png", "desc": "Asoma la espada por detrás del escudo y pincha."},
-			{"nombre": "Escudazo", "tipo": "ataque", "mult": 1.7, "cooldown": 6.0, "embestida": 90.0,
-			 "anim": "Ataque Fuerte", "aplica": {"estado": "aturdido", "turnos": 1, "prob": 0.35},
-			 "icono": "HabilidadEscudazo.png", "desc": "Embiste con el escudo: casi el doble de daño y a veces aturde."},
+			{"nombre": "Escudazo", "tipo": "ataque", "mult": 1.7, "cooldown": 6.0, "embestida": 90.0, "aturde": 1,
+			 "anim": "Ataque Fuerte", "icono": "HabilidadEscudazo.png", "desc": "Embiste con el escudo: casi el doble de daño y aturde."},
 			{"nombre": "Muro de Hierro", "tipo": "guardia", "cooldown": 7.0,
 			 "icono": "HabilidadMuroHierro.png", "desc": "Se cubre tras el escudo: el próximo turno rival hace 40% del daño."},
 		],
@@ -118,9 +129,8 @@ const KITS := {
 		"habilidades": [
 			{"nombre": "Telaraña", "tipo": "ataque", "mult": 0.9, "cooldown": 1.0,
 			 "icono": "HabilidadTelarana.png", "desc": "Escupe una bola de telaraña pegajosa."},
-			{"nombre": "Red Venenosa", "tipo": "ataque", "mult": 1.5, "cooldown": 6.0, "robo_vida": 0.3,
-			 "aplica": {"estado": "veneno", "turnos": 3},
-			 "icono": "HabilidadRedVenenosa.png", "desc": "Una red cargada de veneno: envenena 3 turnos y se cura un poco."},
+			{"nombre": "Red Venenosa", "tipo": "ataque", "mult": 1.8, "cooldown": 6.0, "robo_vida": 0.3, "veneno": 3,
+			 "icono": "HabilidadRedVenenosa.png", "desc": "Una red cargada de veneno: casi el doble de daño, se cura un poco y envenena 3 turnos."},
 			{"nombre": "Trepar", "tipo": "evasion", "cooldown": 9.0,
 			 "icono": "HabilidadTrepar.png", "desc": "Trepa por la pared: esquiva el próximo golpe."},
 		],
@@ -141,10 +151,40 @@ const KITS := {
 			 "icono": "HabilidadPasoAtras.png", "desc": "Se aparta a tiempo: esquiva el próximo golpe."},
 		],
 	},
+	# ------------------------------------------------------------ jefes
+	# Malakor, el Lord Esqueleto (Necrópolis). Su lógica (escudo, furia, muro de
+	# huesos y el evento de control) está en Malakor/jefe_malakor.gd. La habilidad 1 es
+	# el Golpe de escudo que lanza cuando su FURIA llega a 0; la 2 es el hechizo del
+	# evento de control. El bot común no las elige: las usa el script del jefe.
+	"malakor": {
+		"nombre": "Malakor",
+		"vida": 400,
+		"danio_base": 12,
+		"a_distancia": false,
+		"impacto": 3,
+		"inmune": ["veneno", "sangrado"],
+		"jefe": "res://Escenas/Combate/Malakor/jefe_malakor.gd",
+		"poseible": false,
+		"habilidades": [
+			{"nombre": "Tajo Real", "tipo": "ataque", "mult": 1.0, "cooldown": 1.0, "embestida": 50.0,
+			 "icono": "HabilidadTajo.png", "desc": "Un tajo horizontal con la espada del rey."},
+			{"nombre": "Golpe de Escudo", "tipo": "ataque", "mult": 2.4, "cooldown": 999.0, "embestida": 70.0, "aturde": 1,
+			 "anim": "Ataque 2", "impacto": 4, "icono": "HabilidadFuerte.png",
+			 "desc": "Cuando su furia llega a 0: un golpe enorme que hace erupcionar el suelo y aturde."},
+			{"nombre": "Orden de Muerte", "tipo": "hechizo", "cooldown": 999.0,
+			 "icono": "HabilidadFuerte.png", "desc": "Intenta controlar el cuerpo muerto que poseés."},
+		],
+	},
 }
 
 static func kit(nombre: String) -> Dictionary:
 	return KITS.get(nombre, KITS["caballero"])
+
+# Cuánto cambia un cuerpo respecto del caballero en un campo numérico del kit
+# ("vida" o "danio_base"). El guerrero tiene 130 de vida → +30; la araña 85 → -15.
+# Así las mejoras de la lámpara y el herrero se suman encima del cuerpo poseído.
+static func diferencia_con_caballero(nombre: String, campo: String) -> int:
+	return int(kit(nombre)[campo]) - int(KITS["caballero"][campo])
 
 # [escena del plataformero, SpriteFrames del combate] del proyectil de un kit.
 static func proyectil(kit_o_nombre) -> Array:

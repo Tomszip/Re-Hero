@@ -12,6 +12,10 @@ var frames_mundo_enemigo: SpriteFrames = null     # sprites del plataformero (pa
 var enemigo_ataca_a_distancia := false            # el arquero no embiste: dispara desde su lugar
 var kit_enemigo := "zombi"                       # habilidades del enemigo en combate (kits_combate.gd)
 
+# --- Historia: variables que cambian los eventos de combate (nobleza → finales del GDD) ---
+var flags := {}
+var eventos_vistos: Array[String] = []    # eventos de combate que ya salieron (para los "una_vez")
+
 # --- Posesión: en qué cuerpo está el jugador ---
 var poseido := false
 var frames_poseido: SpriteFrames = null           # sprites del plataformero del cuerpo poseído
@@ -24,6 +28,7 @@ const ESCENA_JUEGO := "res://Escenas/Main.tscn"
 const ESCENA_MENU := "res://Escenas/Menus/MenuPrincipal.tscn"
 const ESCENA_DERROTA := "res://Escenas/Menus/PantallaDerrota.tscn"
 const PERDIDA_ESQUIRLAS := 0.5      # al caer se pierde esta fracción de las esquirlas
+const GRACIA_AL_VOLVER := 2.0       # segundos sin que otro enemigo pueda iniciar un combate al volver
 
 # --- Dónde reaparece el jugador al caer: la última lámpara usada (o el inicio) ---
 var reaparicion_pantalla := ""
@@ -44,7 +49,7 @@ const ACCIONES_REMAPEABLES := [
 	["izquierda", "Izquierda"], ["derecha", "Derecha"], ["arriba", "Arriba / trepar"],
 	["abajo", "Abajo"], ["saltar", "Saltar"], ["ataque", "Atacar"],
 	["bloqueo", "Bloquear"], ["curarse", "Curarse"], ["interactuar", "Interactuar"],
-	["habilidad_1", "Habilidad 1"], ["habilidad_2", "Habilidad 2"], ["habilidad_3", "Habilidad 3"],
+	["critico", "Crítico (combate)"], ["defensa_perfecta", "Defensa perfecta (combate)"],
 	["inventario", "Inventario"],
 ]
 var _teclas_por_defecto := {}  # acción -> physical_keycode de project.godot
@@ -76,6 +81,7 @@ var _combate: Node = null
 var _jugador: Node2D = null
 var _enemigo: Node2D = null
 var _capas_ocultas: Array[CanvasLayer] = []
+var _fin_gracia_ms := 0            # hasta cuándo (Time.get_ticks_msec) no se puede arrancar otro combate
 
 func _ready() -> void:
 	# Sigue andando con el juego en pausa: abre/cierra la pausa y lleva el fundido.
@@ -104,7 +110,7 @@ func _ready() -> void:
 # El mundo NO se destruye: se pausa y se oculta, y el combate se monta encima.
 # Así al volver todo sigue igual (cajas rotas, cofres, llaves, palancas, enemigos...).
 func iniciar_combate(id_enemigo: String, jugador: Node2D, enemigo: Node2D = null) -> void:
-	if _cambiando_escena:
+	if not puede_iniciar_combate():
 		return
 	_cambiando_escena = true
 
@@ -136,12 +142,36 @@ func iniciar_combate(id_enemigo: String, jugador: Node2D, enemigo: Node2D = null
 	await _fundido(0.0)
 	_cambiando_escena = false
 
+# El enemigo lo pregunta ANTES de pasar a EN_COMBATE: si no se puede (ya hay un
+# combate, un fundido en curso o el jugador acaba de volver de uno), no hace nada
+# y sigue en su estado. Así no quedan enemigos trabados "en combate" para siempre.
+func puede_iniciar_combate() -> bool:
+	return not _cambiando_escena and _combate == null and Time.get_ticks_msec() >= _fin_gracia_ms
+
+# Jugador del plataformero que entró al combate (el combate lee y devuelve su vida
+# y sus stats). null si el combate se abrió suelto para probarlo.
+func jugador_en_combate() -> Node2D:
+	return _jugador if is_instance_valid(_jugador) else null
+
+# Vida extra (o de menos) del cuerpo poseído respecto del caballero.
+func bonus_vida_cuerpo() -> int:
+	return KitsCombate.diferencia_con_caballero(kit_poseido, "vida") if poseido else 0
+
+# Un par de segundos de invulnerabilidad frente a nuevos combates (al volver de
+# uno o al revivir), para que otro enemigo que te está tocando no arranque otro al instante.
+func _dar_gracia() -> void:
+	_fin_gracia_ms = Time.get_ticks_msec() + int(GRACIA_AL_VOLVER * 1000.0)
+	if is_instance_valid(_jugador) and _jugador.has_method("iniciar_parpadeo_gracia"):
+		_jugador.iniciar_parpadeo_gracia(GRACIA_AL_VOLVER)
+
 # Lo llama el combate al terminar. resultado:
 #  "vencer"  el enemigo queda tirado en el plataformero.
 #  "poseer"  el jugador se queda con el cuerpo del enemigo y en el piso queda
 #            tirado el cuerpo que tenía antes.
 #  "derrota" el enemigo vuelve a su puesto y aparece la pantalla "HAS CAÍDO".
-func terminar_combate(resultado: String) -> void:
+#  "perdonar" (evento "duda") el enemigo se va del mapa sin dejar cuerpo.
+# vida_restante: la vida con la que terminó el jugador (vuelve al plataformero).
+func terminar_combate(resultado: String, vida_restante: int = -1) -> void:
 	if _mundo == null or not is_instance_valid(_mundo):
 		# Combate abierto suelto (por ejemplo, para probarlo): no hay mundo al que volver.
 		cambiar_escena_con_fundido(ESCENA_MENU if resultado == "derrota" else ESCENA_JUEGO)
@@ -161,9 +191,13 @@ func terminar_combate(resultado: String) -> void:
 	if camara:
 		camara.enabled = true
 
+	if vida_restante >= 0 and is_instance_valid(_jugador):
+		_jugador.fijar_vida(vida_restante)
 	if is_instance_valid(_enemigo):
 		if resultado == "derrota":
 			_enemigo.reiniciar()
+		elif resultado == "perdonar":
+			_enemigo.queue_free()          # lo dejaste ir: se va y no vuelve (quedó marcado)
 		elif resultado == "poseer":
 			_dejar_cuerpo_tirado(_jugador, _enemigo)
 			poseido = true
@@ -178,11 +212,11 @@ func terminar_combate(resultado: String) -> void:
 			_enemigo.mostrar_derrotado()
 	_jugador.set_physics_process(true)
 	_enemigo = null
-	if resultado != "derrota":
-		empezar_tregua()
 	if resultado == "derrota":
 		_jugador.caer()
 		mostrar_derrota()
+	else:
+		_dar_gracia()
 	await _fundido(0.0)
 	_cambiando_escena = false
 
@@ -216,6 +250,8 @@ func revivir() -> void:
 	if jugador:
 		jugador.esquirlas_alma = int(jugador.esquirlas_alma * (1.0 - PERDIDA_ESQUIRLAS))
 		jugador.revivir(reaparicion_posicion)
+		_jugador = jugador as Node2D
+		_dar_gracia()
 	if mundo.has_method("mostrar_pantalla"):
 		mundo.mostrar_pantalla(reaparicion_pantalla)
 	await _fundido(0.0)
@@ -282,6 +318,8 @@ func nueva_partida() -> void:
 	kit_poseido = "caballero"
 	kit_enemigo = "zombi"
 	enemigos_derrotados.clear()
+	flags.clear()
+	eventos_vistos.clear()
 	id_enemigo_en_combate = ""
 	frames_combate_enemigo = null
 	frames_mundo_enemigo = null
@@ -293,10 +331,10 @@ func nueva_partida() -> void:
 	reaparicion_pantalla = ""
 	reaparicion_posicion = Vector2.ZERO
 	tiempo_jugado = 0.0
-	tregua = 0.0
 	_partida_a_restaurar = {}
 	inventario = {}
 	confianza_slix = 0
+	_fin_gracia_ms = 0
 
 # ------------------------------------------------------------------ opciones
 func aplicar_opciones() -> void:
@@ -400,8 +438,6 @@ func _asignar_tecla(accion: String, tecla: int) -> void:
 func _process(delta: float) -> void:
 	if not get_tree().paused and _en_partida():
 		tiempo_jugado += delta
-		if tregua > 0.0:
-			_avanzar_tregua(delta)
 
 func _en_partida() -> bool:
 	var escena := get_tree().current_scene
@@ -545,6 +581,8 @@ func guardar_partida(ranura: int, miniatura: Image = null) -> bool:
 		"enemigos_derrotados": enemigos_derrotados.duplicate(),
 		"inventario": inventario.duplicate(),
 		"confianza_slix": confianza_slix,
+		"flags": flags.duplicate(),
+		"eventos_vistos": eventos_vistos.duplicate(),
 		"mundo": _estado_del_mundo(mundo),
 	}
 	for stat in STATS_GUARDADOS:
@@ -607,6 +645,11 @@ func cargar_partida(ranura: int) -> void:
 	for id in inv:
 		inventario[str(id)] = int(inv[id])
 	confianza_slix = int(d.get("confianza_slix", 0))
+	var f: Dictionary = d.get("flags", {})
+	for k in f:
+		flags[str(k)] = int(f[k])
+	for e in d.get("eventos_vistos", []):
+		eventos_vistos.append(str(e))
 	reaparicion_pantalla = str(d.get("reaparicion_pantalla", ""))
 	reaparicion_posicion = _a_vector(d.get("reaparicion_posicion", [0, 0]))
 	_partida_a_restaurar = d
@@ -773,21 +816,5 @@ func intentar_hallazgo(posicion: Vector2) -> void:
 	t.parallel().tween_property(aviso, "modulate:a", 0.0, 1.2).set_delay(0.5)
 	t.tween_callback(aviso.queue_free)
 
-# ------------------------------------------------------------------ tregua tras un combate
-# Al volver de un combate los enemigos no pueden empezar otro durante unos segundos
-# (el jugador parpadea). Así, si al volver hay otro enemigo encima, se puede alejar.
-const TREGUA_TRAS_COMBATE := 2.0
-var tregua := 0.0
-
-func empezar_tregua(segundos := TREGUA_TRAS_COMBATE) -> void:
-	tregua = segundos
-
-func en_tregua() -> bool:
-	return tregua > 0.0
-
-func _avanzar_tregua(delta: float) -> void:
-	tregua = maxf(tregua - delta, 0.0)
-	var j := jugador_actual()
-	if j == null:
-		return
-	j.modulate.a = 1.0 if tregua <= 0.0 or fmod(tregua, 0.2) < 0.1 else 0.35
+func sumar_flag(nombre: String, delta: int) -> void:
+	flags[nombre] = int(flags.get(nombre, 0)) + delta

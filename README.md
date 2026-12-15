@@ -20,7 +20,9 @@ la aventura con su aspecto y sus habilidades: por ejemplo, como araña dispara t
 | Escudo | `L` |
 | Curarse | `K` |
 | Interactuar (lámparas, herrero, Slix, puertas) | `I` |
-| Habilidades en combate | `1` `2` `3` |
+| Habilidades, pociones y pergaminos en combate | clic en su botón |
+| Crítico / defensa perfecta (cuando el héroe brilla) | `Espacio` / `Shift` |
+| Elegir en un evento de combate | `W` `A` `S` `D` |
 | Inventario (pociones y pergaminos) | `Tab` |
 | Pausa (guardar, cargar, opciones) | `Esc` |
 
@@ -43,11 +45,12 @@ navegar con `W` `A` `S` `D` y confirmar con `Enter`.
 
   | Efecto | Qué hace |
   |---|---|
-  | Veneno | 4 de daño al empezar cada turno (3 turnos). Lo pone la Red Venenosa de la araña |
-  | Sangrado | 3 de daño por turno (3 turnos). Danza de Huesos del esqueleto |
-  | Quemadura | 5 de daño por turno (3 turnos). Pergamino de fuego |
-  | Aturdido | En su próximo turno sólo hace el golpe básico. Escudazo del guerrero, pergamino de trueno |
-  | Protegido | Los golpes hacen la mitad hasta su próximo turno. Pergamino de protección |
+  | Veneno | 5% de la vida máxima al empezar cada turno. Red Venenosa de la araña |
+  | Sangrado | 4% por turno. Danza de Huesos del esqueleto (los esqueletos son inmunes a ambos) |
+  | Quemadura | 6% por turno. Pergamino de fuego |
+  | Aturdido | Pierde su turno (o su ventana de habilidades). Escudazo, Golpe Fuerte, pergamino de trueno |
+  | Expuesto / Furia / Anclado | Recibe críticos / pega más fuerte / no puede tener Inspiración (eventos y jefes) |
+  | Protegido | Los golpes hacen la mitad. Pergamino de protección |
 
 - **Posesión**: al ganar, el juego muestra las habilidades del enemigo y podés quedarte con su
   cuerpo. Tu cuerpo de caballero queda tirado donde peleaste y peleás con el kit del cuerpo nuevo.
@@ -95,7 +98,7 @@ navegar con `W` `A` `S` `D` y confirmar con `Enter`.
 
 ## Pruebas automáticas
 
-La carpeta `Pruebas/` tiene 7 grupos de pruebas (123 casos) que juegan partes del juego sin
+La carpeta `Pruebas/` tiene 7 grupos de pruebas (122 casos) que juegan partes del juego sin
 ventana y verifican los resultados: inventario y precios, efectos de estado, estadísticas,
 herrero y lámpara, pausa/inventario/controles, enemigos (piso, persecución, vuelta, disparo,
 "!", tregua) y guardar/cargar. No tocan las partidas ni las opciones del jugador.
@@ -125,7 +128,8 @@ Escenas/
     Interactivos/      Lámparas, herrero, Slix y su tienda, cofres, destructibles, trampas…
   Objetos/             objetos.gd: catálogo de pociones y pergaminos
   Combate/             combate.gd (turnos y bot), kits_combate.gd (habilidades de cada cuerpo),
-                       estados_combate.gd (efectos de estado), hud_combate.gd (interfaz)
+                       eventos_combate.gd, jefe_combate.gd, iconos_estados.gd, hud_combate.gd;
+                       una carpeta por enemigo/jefe (Arana/, Esqueleto/, Malakor/...) con sus hojas
   Menus/               Menú principal, pausa, inventario, derrota
     Comun/             Estilo de los menús, ventana de opciones y ranuras de guardado
   Hud y Menus/         HUD, menús del herrero y de la lámpara (mejora_comun.gd: piezas y animaciones)
@@ -144,8 +148,8 @@ STATUS.md              Registro detallado de cambios y lista de pendientes
 1. El enemigo toca al jugador (`enemigo.gd`) y llama a `EstadoJuego.iniciar_combate()`.
 2. `EstadoJuego` congela y oculta el mundo (no lo descarga) y monta `Combate.tscn` encima,
    con el kit y los sprites del enemigo.
-3. Cada turno empieza aplicando los efectos de estado (`estados_combate.gd`), sigue con el básico
-   y abre la ventana de habilidades.
+3. Cada turno empieza aplicando los efectos de estado, abre una ventana corta para encadenar
+   habilidades y cierra con el básico (detalle en `DISENO_COMBATE.md`).
 4. Al terminar (`vencer`, `poseer` o `derrota`) se quita el combate, el mundo sigue exactamente
    donde estaba y empieza la tregua. El enemigo vencido queda marcado para no volver a aparecer.
 

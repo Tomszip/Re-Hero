@@ -8,28 +8,9 @@ Final de la materia Desarrollo de Videojuegos.
 Estado: rama `enemigos-y-menu` subida a `mio/main` (último commit `ecaf1a9`). Las 123 pruebas automáticas pasan.
 No commitear `project.godot` (modificado antes, no es nuestro) ni `Herramientas/fuentes/catacumbas/jefe/` (de Tomás).
 
-1. **Unión con la versión de Tomás (v9) — EN CURSO en la rama `union-tomas`**
-   - El zip está en `versiones/Re-Hero-v9.zip` (dentro del proyecto: ignorarlo en git y ponerle `.gdignore`).
-     Se descomprime en el scratchpad para trabajar.
-   - Base común: nuestro commit `639301f`. Tomás cambió 187 archivos (casi todos nuevos o movidos: una carpeta por
-     enemigo en `Escenas/Combate/<Enemigo>/` y `Sprites/Enemigos/<Enemigo>/`, Malakor, `trucos.gd` (F10, autoload
-     "Trucos"), `eventos_combate.gd`, `jefe_combate.gd`, `inspiracion.gdshader`, CONTEXTO.md, DISENO_COMBATE.md).
-     Nosotros cambiamos 95. Los dos tocamos 10: combate.gd, hud_combate.gd, kits_combate.gd, jugador.gd, enemigo.gd,
-     main.gd, armar_enemigos.py, estado_juego.gd, project.godot, STATUS.md (`git merge-file`: 13 conflictos en 6 archivos).
-   - Única ruta nuestra rota por los movimientos: `tienda_slix.gd` → `Escenas/Combate/Duende/duende_combate_frames.tres`.
-   - **Decisiones del usuario (2026-12-14):**
-     - Efectos de estado: queda el sistema de Tomás (`estados` en combate.gd: aturdido, expuesto, furia, anclado,
-       veneno) y se le **suman** sangrado, quemadura, protegido y los íconos de `estados_combate.gd`; después se borra
-       `estados_combate.gd`. La clave `"aplica"` de nuestros kits se pasa al formato de Tomás (`"aturde"`, `"veneno"`...).
-     - Tregua: queda la **gracia de Tomás** (`puede_iniciar_combate`, `_dar_gracia`, `iniciar_parpadeo_gracia`).
-       Borrar nuestra `tregua`/`en_tregua`/`_avanzar_tregua`/`_revisar_contacto` y ajustar `prueba_enemigos.gd`.
-     - Objetos en combate: conectar las ranuras de Tomás (`_usar_consumible`, `hud.consumible(...)`) con
-       `EstadoJuego.inventario`/`usar_objeto`. Documentarlo para Tomás.
-     - Posesión: queda **la nuestra** (`preguntar_posesion(nombre, kit)` con habilidades) + su regla `poseible`.
-   - Otros ajustes: Tomás sacó las acciones `habilidad_1..3` (ahora clic) y agregó `critico` (Espacio) y
-     `defensa_perfecta` (Shift): cambiar la lista de controles en `estado_juego.gd`. Guardar `flags` y
-     `eventos_vistos` en el guardado. Unir README/STATUS con CONTEXTO.md y DISENO_COMBATE.md de Tomás.
-   - Al terminar: correr pruebas, sacar capturas (combate, Malakor, tienda), mostrar al usuario y recién ahí pasar a main.
+1. **Unión con la versión de Tomás (v9)**: HECHA en la rama `union-tomas` (ver registro 2026-12-14).
+   Falta: que el usuario la pruebe jugando (combate, Malakor, tienda, guardado), pasarla a `main` y subirla.
+   Avisarle a Tomás de los cambios en su combate (lista en la entrada 2026-12-14).
 2. **Lista para el usuario**: las actualizaciones que hicimos a partir de los mensajes de Tomás que el usuario adjuntó
    en la sesión anterior. Buscarlas en este registro de cambios: entradas que mencionan a Tomás, y los pendientes "lo ve Tomás".
 3. **Limpieza del repo**:
@@ -111,6 +92,33 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-14 — Unión con la versión v9 de Tomás (rama `union-tomas`)
+- Se trajo todo lo de Tomás (base común `639301f`):
+  - El combate nuevo: ventana de 2,5 s, combos, Inspiración, eventos con rombo.
+  - El jefe Malakor (beta), el menú de trucos (F10), vida compartida y stats en combate.
+  - Carpetas por enemigo y filtro Nearest.
+  - CONTEXTO.md y DISENO_COMBATE.md.
+  - Sus entradas de registro, marcadas "Entrada de Tomás".
+- Efectos de estado: quedó el sistema de Tomás (`estados` en combate.gd) y se le sumó lo nuestro:
+  - **Quemadura**: 6% de la vida por turno.
+  - **Protegido**: los golpes hacen la mitad (`REDUCCION_PROTEGIDO`).
+  - Clave genérica en los kits: `"veneno"/"sangrado"/"quemadura": turnos` + `"prob"` (lista `ESTADOS_DE_GOLPE`).
+  - Íconos 12x12 en las placas (`iconos_estados.gd` + `hud.iconos_estados`). El texto muestra sólo los estados sin
+    ícono (expuesto, furia, anclado).
+  - Se borró `estados_combate.gd`. Danza de Huesos: sangrado 3 (60%). Escudazo y Red Venenosa quedan como los dejó
+    Tomás, con nuestros íconos.
+- Objetos en combate: las ranuras de Tomás muestran el inventario (`_actualizar_consumibles`). Un clic gasta el objeto
+  (`_usar_consumible` → `EstadoJuego.usar_objeto` → `_aplicar_objeto`): cura, antídoto (saca los estados negativos),
+  daño + estado de los pergaminos y protegido. No gasta la ventana. Se corrigió la posición del número de cantidad.
+- Tregua: quedó la **gracia de Tomás**. Se borró nuestra `tregua`.
+  `enemigo._revisar_contacto()` ahora no consulta un área con el monitoreo apagado.
+- Posesión: queda nuestra pregunta con las habilidades, más la regla `poseible` de Tomás (los jefes no se poseen).
+- Controles: Opciones › Controles ahora lista Crítico (Espacio) y Defensa perfecta (Shift). Tomás sacó las
+  acciones habilidad_1..3: las habilidades se usan con clic.
+- Guardado: ahora también guarda `flags` y `eventos_vistos`, los datos de historia de los eventos de Tomás.
+- Pruebas: `prueba_estados_combate.gd` usa el Combate real. Resultado: 122 OK, sin errores en consola.
+- `Versiones/` (zips de otros integrantes) va en `.gitignore` y tiene `.gdignore`.
+
 ### 2026-12-13 (3) — Pruebas automáticas y README completo
 - Carpeta `Pruebas/`: `correr_pruebas.gd` corre 7 suites (123 casos) sin ventana y muestra OK/FALLÓ:
   inventario y precios de Slix, efectos de estado (con `combate_falso.gd`), estadísticas, herrero y lámpara,
@@ -149,6 +157,27 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
   empezar otro; el jugador parpadea. Si al terminar la tregua el enemigo sigue tocándolo, ahí arranca el combate
   (`enemigo.gd` → `_revisar_contacto`).
 - Pendientes viejos de enemigos que ya estaban resueltos se marcaron como hechos.
+
+### 2026-12-10 — Carpetas ordenadas, muro de Malakor delante y filtro de texturas
+*(Entrada de Tomás, traída de su versión v9 al unir.)*
+
+- **Combate ordenado**: `Escenas/Combate/` tiene una carpeta por enemigo/jefe (`Arana/` con la telaraña,
+  `Arquero/` con la flecha, `Duende/` con `enemigo_sprite_frames.tres`, `Esqueleto/`, `Guerrero/`, `Zombi/`,
+  `Malakor/` con `jefe_malakor.gd`, calavera y erupción). Se borró `Jefes/`; la base `jefe_combate.gd` quedó
+  suelta en `Escenas/Combate/` junto a `combate.gd`, `hud_combate.gd`, `kits_combate.gd`, `eventos_combate.gd`.
+- **Sprites ordenados**: `Sprites/Enemigos/<Enemigo>/` (hojas mundo y combate + proyectiles/efectos de cada uno),
+  `Sprites/Personaje/Heroe.png`, `Sprites/Combate/FondoCombate.png`, `Sprites/Tileset/` (Tileset.png,
+  Tileset1.png, Tileset.aseprite), `Herrero.png` y los `.aseprite` de palanca y pared a `Sprites/Plataformero/`.
+- Todas las rutas actualizadas (`.tscn`, `.tres`, `.gd`, `.import`, `armar_enemigos.py`, que ahora crea las
+  carpetas si faltan). Renombrado `pantalla_s1.tscn` → `pantalla_S1.tscn`. Borrados los `*.tmp` del editor y
+  agregado `*.tmp` al `.gitignore`.
+- **Muro de Malakor**: los 5 esqueletos aparecen DELANTE de Malakor (`z_index` +1) y adelantados hacia el
+  jugador (constantes `MURO_ADELANTO_X`, `MURO_SEPARACION_X`, `MURO_ADELANTO_Y` en `jefe_malakor.gd`).
+- **Filtro de texturas**: ningún enemigo tenía filtro lineal; todo usa el filtro por defecto del proyecto
+  (Nearest), igual que el jugador. Igual se fijó `texture_filter = Nearest` en el sprite de `enemigo.tscn`
+  (lo heredan todos) y en el nodo `Escenario` de `Combate.tscn`, por si alguien cambia el default.
+- Verificado con Godot 4.7: las 107 escenas/recursos/scripts de `Escenas/` cargan e instancian sin errores;
+  pelea de prueba contra Malakor forzando la fase 2 con captura de pantalla.
 
 ### 2026-12-08 (5) — Habilidades antes de poseer y "!" sobre los enemigos
 - **Posesión**: la pregunta "¿Poseer el cuerpo?" ya muestra las 3 habilidades del cuerpo (ícono, nombre y
@@ -213,6 +242,129 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
   puertas, cofres y palancas abiertos. **CONTINUAR** del menú principal abre las ranuras para cargar.
 - Probado con capturas: pausa en el mundo y en combate, las 3 solapas, guardar, cargar (la llave juntada no vuelve),
   salir al menú desde combate (no queda el mundo colgado).
+
+### 2026-12-03 (2) — Menú de trucos para testear (F10)
+*(Entrada de Tomás, traída de su versión v9 al unir.)*
+
+Autoload `Trucos` (`Escenas/Hud y Menus/trucos.gd`). Sólo al correr desde el editor; **F10** lo abre/cierra
+y pausa el juego mientras está abierto.
+- Jugador: **Invencible** (plataformero y combate), **Sin enfriamientos**, **Turno sin límite** (la ventana
+  no se gasta: cerrás el turno con el básico), Vida al máximo, +100 esquirlas.
+- Combate: Ganar ya, Enemigo al 50% (con Malakor dispara la fase 2), Forzar evento, Forzar Inspiración.
+- Enemigos (zombi, esqueleto, guerrero, araña, duende guerrero, duende arquero, Malakor): **Aparecer** lo
+  pone al lado tuyo en el mapa; **Pelear** arranca el combate ya.
+- Siguen F1/F2 (en combate) y F3 (Malakor) como atajos.
+
+### 2026-12-03 — Beta del jefe Malakor (combate)
+*(Entrada de Tomás, traída de su versión v9 al unir.)*
+
+Diseño acordado con el usuario (el GDD está desactualizado en jefes; esto manda):
+- **Inmune a veneno y sangrado**, como todos los esqueletos (`"inmune"` en el kit; también esqueleto y guerrero).
+  Se sumó el estado **veneno** (5% de vida al empezar el turno): lo deja la Red Venenosa de la araña (3 turnos).
+- **FURIA 3** bajo su vida: baja 1 en cada turno suyo. En 1 avisa "¡FURIA 1!" y su próximo turno es el
+  **Golpe de escudo** (carga con brillo, golpe de arriba x2,4, el suelo erupciona, aturde). Si está aturdido
+  no ataca y la cuenta no baja. Cómo prepararse queda a elección: guardia, esquiva, aturdirlo, defensa
+  perfecta con la Inspiración o aguantar con vida. Después del golpe: fase 1 → **vulnerable a básicos**
+  1 turno; fase 2 → expuesto 1 turno.
+- **Fase 1 (100–60%)**: escudo, los básicos hacen 0 ("¡BLOQUEADO!"). Las habilidades sí pegan.
+- **Fase 2 (<60%)**: animación de transformación, rompe el escudo y levanta un **muro de 5 esqueletos**
+  (sprites del esqueleto, detrás de él). Cada esqueleto vivo es un ataque extra débil (x0,3). Cae uno al
+  50, 40, 30, 20 y 10% de su vida.
+- **Orden de muerte** (cada 2 turnos tuyos): rombo rápido (2,2 s) con las 4 direcciones, una correcta al azar.
+  Con un esqueleto o guerrero esqueleto: RESISTIRSE (si fallás, calavera fuerte y perdés la ventana; además
+  Malakor te pega +25%). Con cualquier otro cuerpo (caballero incluido): OPONERSE le quita 1,5% de vida;
+  fallar es una calavera chica. No salen los eventos comunes en esta pelea.
+- No se posee al vencerlo (`"poseible": false`, a decidir).
+- **Arquitectura**: `Escenas/Combate/jefe_combate.gd` (clase `JefeCombate`, ganchos que llama
+  `combate.gd`) y `jefe_malakor.gd`. El kit dice `"jefe": ruta`. Los próximos jefes heredan la misma base.
+- **Sprites** (tiras temporales en `Herramientas/fuentes/catacumbas/malakor/`, `armar_enemigos.py malakor
+  calavera erupcion`): Idle, Idle 2 (fase 2), Ataque (tajo), Ataque 2 (golpe de arriba: básico de la fase 2 y
+  Golpe de escudo), Herido, Bloqueo (escudo anti básicos), Transformacion (60%), Hechizo (lanzar hechizo sin
+  proyectil: Orden de muerte), Cargar (era "curación": aviso del Golpe de escudo), Muerte. Proyectil
+  `calavera` (el hechizo, castigo de la Orden) y efecto `erupcion` (efecto del ataque, bajo tus pies).
+- `Escenas/Plataformero/Enemigos/malakor.tscn` listo para poner en su sala (quieto, no persigue).
+  **F3** (desde el editor) arranca la pelea contra Malakor en cualquier lado.
+- Verificado en Godot 4.7: prueba automática de la pelea (28 comprobaciones) y capturas de cada momento.
+
+### 2026-12-02 (3) — Controles de combate de testing
+*(Entrada de Tomás, traída de su versión v9 al unir.)*
+
+Versión de testing pedida por el usuario (después se definen unos universales y reasignables):
+- **Habilidades, pociones y pergaminos: solo con clic.** Sin teclas 1/2/3, Q/W/E ni A/S/D.
+- **Inspiración**: Espacio = crítico de ataque, Shift izquierdo = defensa perfecta (antes X / C).
+- **Rombo de eventos**: WASD (o clic en la opción). Sin flechas.
+- Pociones y pergaminos todavía no existen: hay 6 ranuras vacías en la barra (arriba pociones, abajo
+  pergaminos) listas para cuando haya objetos (`_usar_consumible` en `combate.gd`, `consumible()` en `hud_combate.gd`).
+- Los botones de combate no toman foco, así Espacio nunca "aprieta" el último botón clickeado.
+
+### 2026-12-02 (2) — Combate más tranquilo: nada pausa, rombo de eventos y brillo de Inspiración
+*(Entrada de Tomás, traída de su versión v9 al unir.)*
+
+Después de probar la v3: abrumaba (Inspiración y evento juntos con F1, carteles grandes que cortaban el combate).
+- **Tiempos más largos**: ventana de tu turno 1,5 → **2,5 s**, cada combo +0,5 → **+0,75 s**, pausa del enemigo
+  antes de atacar **0,8–1,3 s**, Inspiración 0,8 → **1,5 s** para responder, eventos **4 s** para leer y elegir.
+- **Separación**: entre una Inspiración y un evento (o al revés) pasan **al menos 2 s** (`separacion_estimulos`).
+- **Nada pausa el combate**: la Inspiración y los eventos corren mientras la ventana y el rival siguen.
+- **Inspiración sin cartel**: el personaje brilla y parpadea en blanco (shader `inspiracion.gdshader`).
+  Mientras brilla, X/C hacen el crítico de ataque o de defensa; si no apretás nada, no pasa nada.
+  Aviso chico flotante: "¡INSPIRADO!", "EN GUARDIA" o "¡A DESTIEMPO!".
+- **Eventos arriba con rombo de acciones** (estilo rol): 2 opciones → izquierda/derecha, 3 → izq/der/abajo,
+  1 → abajo. Defensivas a la izquierda, ofensivas a la derecha, especiales abajo (o arriba). Textos cortos en
+  MAYÚSCULAS ("TU ENEMIGO RESBALÓ" → "CURARTE" / "ATACAR"). Se elige con flechas/WASD o clic; la barra muestra
+  el tiempo que queda. Si no elegís, la mayoría no hace nada.
+- **Cronómetro del turno** movido justo encima de la barra de habilidades; los estados se ven bajo cada vida.
+- Verificado en Godot 4.7: prueba automática sin fallas (Inspiración sin pausa, X → crítico, 2 s de separación,
+  evento con el combate corriendo, elección con flecha, X a destiempo en turno rival, reglas del rombo) y capturas.
+
+### 2026-12-02 — Combate nuevo: turnos con ritmo, Inspiración y eventos
+*(Entrada de Tomás, traída de su versión v9 al unir.)*
+
+Basado en el análisis del combate de Swords and Souls (jefe Sir Scarow) y las correcciones del usuario.
+- **Turnos**: tu turno es una **ventana corta** (`duracion_ventana` = 1,5 s) para encadenar las habilidades 2 y 3.
+  Las animaciones no gastan la ventana. El **básico (1) cierra el turno**: sale solo al terminarse la ventana o
+  antes si apretás 1. Lo que apretás durante una animación o en el turno rival queda **en espera** (una a la vez).
+- **Extender el turno**: cada habilidad encadenada suma `extension_combo` (0,5 s) y +10% de daño (**combo**).
+  Si el rival queda **aturdido** pierde su turno y seguís vos. Aturden: **Golpe Fuerte** del caballero
+  (enfriamiento 6 → 8 s) y **Escudazo** del guerrero (`"aturde": 1` en el kit).
+- **Turno enemigo**: a veces una habilidad (bot, `prob_habilidad_bot`) y siempre su básico al final.
+- **Inspiración** (20% por turno, 0,8 s para responder): X = atacar, C = defender.
+  Tu turno: X → próximo golpe crítico (x1,5); C → defensa perfecta pero perdés la ventana.
+  Turno rival: C → defensa perfecta (0 de daño); X → error: golpe crítico y quedás aturdido.
+  Nuevas acciones del Input Map: `critico` (X) y `defensa_perfecta` (C).
+- **Estados** con duración en turnos: aturdido, expuesto (todo golpe recibido es crítico), furia (+25% de daño),
+  anclado (sin Inspiración). Se ven debajo de la vida.
+- **Eventos en mitad del combate** (`Escenas/Combate/eventos_combate.gd`, guiado por datos como los kits):
+  8 generales y 6 especiales con requisitos. Desde el turno 3, 15% por turno, máximo 2 por combate. Se congela
+  todo y se elige con ↑ ↓ ← → (o WASD, o clic) en un rombo; si no elegís, se aplica la opción por defecto.
+  "Perdonarlo" termina el combate sin posesión (`terminar_combate("perdonar")`) y suma `nobleza` en
+  `EstadoJuego.flags`.
+- Todo se ajusta en el Inspector de `Combate.tscn` (grupos Ritmo, Inspiración y Eventos).
+  Para probar desde el editor: **F1** fuerza un evento y **F2** la Inspiración en el próximo turno.
+- Verificado en Godot 4.7 con una prueba automática (29 comprobaciones) y capturas: ventana, combo, aturdido que
+  salta el turno rival, tecla 1 que cierra el turno, habilidad en espera, las 4 respuestas de la Inspiración,
+  evento con el combate congelado, defensa perfecta y filtros de requisitos.
+
+### 2026-11-30 — Vida compartida, stats en combate y gracia al volver
+*(Entrada de Tomás, traída de su versión v9 al unir.)*
+
+- **Vida compartida** entre plataformero y combate (regla del GDD): el combate arranca con la vida que traés
+  (`jugador.hp_actual` / `hp_maximo`) y al terminar la devuelve (`EstadoJuego.terminar_combate(resultado, vida_restante)`
+  → `jugador.fijar_vida()`). Si te pegó una trampa, entrás debilitado.
+- **Mejoras del herrero y stats de la lámpara llegan al combate**: `combate.gd._cargar_jugador()` lee `bonus_arma`,
+  `fuerza`, `bonus_armadura` y `resistencia` del jugador (antes eran valores fijos).
+- **Cuerpo poseído**: su vida y su daño base cuentan como diferencia con el caballero
+  (`KitsCombate.diferencia_con_caballero()`): guerrero +30 de vida y -1 de daño, araña -15 de vida, etc. Las mejoras
+  se suman encima. La vida máxima del plataformero también cambia (`EstadoJuego.bonus_vida_cuerpo()`), y al pasar a un
+  cuerpo con menos vida se recorta la actual.
+- **Gracia al volver**: 2 s (`EstadoJuego.GRACIA_AL_VOLVER`) en los que ningún enemigo puede arrancar otro combate, con
+  parpadeo del jugador. También al revivir. Los enemigos preguntan `EstadoJuego.puede_iniciar_combate()` antes de pasar
+  a `EN_COMBATE`. De paso se corrigió que un segundo enemigo que te tocaba durante el fundido quedaba trabado en
+  `EN_COMBATE` para siempre. Si cuando termina la gracia seguís encima de un enemigo, el combate arranca igual
+  (`_revisar_contacto()`).
+- Verificado en Godot 4.7 con una prueba automática: vida al entrar y salir, daño con herrero y fuerza, armadura,
+  posesión (zombi 110 de vida), gracia y enemigo que no se traba.
+- Propuesta de diseño en `DISENO_COMBATE.md`: dividir `jugador.gd`, Inspiración y críticos, eventos en mitad del
+  combate y jefe (Malakor).
 
 ### 2026-11-20 (2) — Combate menos pixelado
 - Las hojas de combate se arman a 63 px (araña 42) con 32 colores y se muestran a escala 1

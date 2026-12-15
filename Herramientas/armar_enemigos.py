@@ -65,8 +65,8 @@ ENEMIGOS = {
             "Ataque Correr": ("copia:Ataque",         10, False),
         },
         "salidas": [
-            ("Sprites/Duende_mundo.png",   "Escenas/Combate/enemigo_sprite_frames.tres", 23, "uid://bodclpoot12vw", 32),
-            ("Sprites/Duende_combate.png", "Escenas/Combate/duende_combate_frames.tres", ALTO_COMBATE, None, 40),
+            ("Sprites/Enemigos/Duende/Duende_mundo.png",   "Escenas/Combate/Duende/enemigo_sprite_frames.tres", 23, "uid://bodclpoot12vw", 32),
+            ("Sprites/Enemigos/Duende/Duende_combate.png", "Escenas/Combate/Duende/duende_combate_frames.tres", ALTO_COMBATE, None, 40),
         ],
     },
     "arquero": {
@@ -88,8 +88,8 @@ ENEMIGOS = {
             # Misma estatura que el héroe y el guerrero (23 px mundo / 66 px combate).
             # A 23 px el arquero (flaco, sin escudo) se volvía una mancha: se limpia
             # (ver LIMPIEZA_CHICO). Al guerrero no le hace falta.
-            ("Sprites/Arquero_mundo.png",   "Escenas/Combate/arquero_sprite_frames.tres", 23, None, 20, "chico"),
-            ("Sprites/Arquero_combate.png", "Escenas/Combate/arquero_combate_frames.tres", ALTO_COMBATE, None, 40),
+            ("Sprites/Enemigos/Arquero/Arquero_mundo.png",   "Escenas/Combate/Arquero/arquero_sprite_frames.tres", 23, None, 20, "chico"),
+            ("Sprites/Enemigos/Arquero/Arquero_combate.png", "Escenas/Combate/Arquero/arquero_combate_frames.tres", ALTO_COMBATE, None, 40),
         ],
     },
     # ---------------------------------------------------------- catacumbas
@@ -117,8 +117,8 @@ ENEMIGOS = {
             "Ataque Correr": ("copia:Ataque",         10, False),
         },
         "salidas": [
-            ("Sprites/Zombi_mundo.png",   "Escenas/Combate/zombi_sprite_frames.tres", 23, None, 16, "chico"),
-            ("Sprites/Zombi_combate.png", "Escenas/Combate/zombi_combate_frames.tres", ALTO_COMBATE, None, 32, "simple"),
+            ("Sprites/Enemigos/Zombi/Zombi_mundo.png",   "Escenas/Combate/Zombi/zombi_sprite_frames.tres", 23, None, 16, "chico"),
+            ("Sprites/Enemigos/Zombi/Zombi_combate.png", "Escenas/Combate/Zombi/zombi_combate_frames.tres", ALTO_COMBATE, None, 32, "simple"),
         ],
     },
     "esqueleto": {
@@ -140,8 +140,8 @@ ENEMIGOS = {
             "Ataque Correr": ("copia:Ataque",         12, False),
         },
         "salidas": [
-            ("Sprites/Esqueleto_mundo.png",   "Escenas/Combate/esqueleto_sprite_frames.tres", 23, None, 16, "chico"),
-            ("Sprites/Esqueleto_combate.png", "Escenas/Combate/esqueleto_combate_frames.tres", ALTO_COMBATE, None, 32, "simple"),
+            ("Sprites/Enemigos/Esqueleto/Esqueleto_mundo.png",   "Escenas/Combate/Esqueleto/esqueleto_sprite_frames.tres", 23, None, 16, "chico"),
+            ("Sprites/Enemigos/Esqueleto/Esqueleto_combate.png", "Escenas/Combate/Esqueleto/esqueleto_combate_frames.tres", ALTO_COMBATE, None, 32, "simple"),
         ],
     },
     "guerrero": {
@@ -163,8 +163,8 @@ ENEMIGOS = {
             "Ataque Correr": ("copia:Ataque",         10, False),
         },
         "salidas": [
-            ("Sprites/Guerrero_mundo.png",   "Escenas/Combate/guerrero_sprite_frames.tres", 23, None, 16, "chico"),
-            ("Sprites/Guerrero_combate.png", "Escenas/Combate/guerrero_combate_frames.tres", ALTO_COMBATE, None, 32, "simple"),
+            ("Sprites/Enemigos/Guerrero/Guerrero_mundo.png",   "Escenas/Combate/Guerrero/guerrero_sprite_frames.tres", 23, None, 16, "chico"),
+            ("Sprites/Enemigos/Guerrero/Guerrero_combate.png", "Escenas/Combate/Guerrero/guerrero_combate_frames.tres", ALTO_COMBATE, None, 32, "simple"),
         ],
     },
     "arana": {
@@ -186,8 +186,40 @@ ENEMIGOS = {
         },
         "salidas": [
             # Más baja que el héroe (2/3) pero más ancha: una araña gigante.
-            ("Sprites/Arana_mundo.png",   "Escenas/Combate/arana_sprite_frames.tres", 15, None, 16, "chico"),
-            ("Sprites/Arana_combate.png", "Escenas/Combate/arana_combate_frames.tres", 42, None, 32, "simple"),
+            ("Sprites/Enemigos/Arana/Arana_mundo.png",   "Escenas/Combate/Arana/arana_sprite_frames.tres", 15, None, 16, "chico"),
+            ("Sprites/Enemigos/Arana/Arana_combate.png", "Escenas/Combate/Arana/arana_combate_frames.tres", 42, None, 32, "simple"),
+        ],
+    },
+    # ---------------------------------------------------------- jefes
+    # Malakor, el Lord Esqueleto (jefe de la Necrópolis). Más alto que el resto
+    # (84 px en combate, 30 en el mundo). Animaciones propias del jefe que usa
+    # jefe_malakor.gd: "Idle 2" / "Ataque 2" (fase 2), "Transformacion" (al 60%),
+    # "Hechizo" (evento de control), "Cargar" (aviso del Golpe de escudo).
+    "malakor": {
+        "tiras": {
+            "Idle":           ("catacumbas/malakor/Malakor_idle.jpeg",          6, True,  "mediana", {"anclaje": "cuerpo"}),
+            "Idle 2":         ("catacumbas/malakor/Malakor_idle_fase2.jpeg",    6, True,  "mediana", {"anclaje": "cuerpo"}),
+            "Ataque":         ("catacumbas/malakor/Malakor_ataque.jpeg",       10, False, [0, 5], {"cantidad": 6}),     # tajo horizontal (el tajo toca los frames vecinos)
+            "Ataque 2":       ("catacumbas/malakor/Malakor_ataque_fase2.jpeg", 10, False, [0, 7]),     # golpe de arriba (fase 2 y Golpe de escudo)
+            "Herido":         ("catacumbas/malakor/Malakor_herido.jpeg",        9, False, [0, 3]),
+            "Bloqueo":        ("catacumbas/malakor/Malakor_escudo.jpeg",        8, False, [0]),        # escudo contra básicos
+            "Transformacion": ("catacumbas/malakor/Malakor_segunda_fase.jpeg",  7, False, [0, 1, 2], {"cantidad": 8}),
+            "Hechizo":        ("catacumbas/malakor/Malakor_hechizo.jpeg",       8, False, [0, 5]),     # sin proyectil: evento de control
+            "Cargar":         ("catacumbas/malakor/Malakor_curacion.jpeg",      8, False, [0]),        # era "curación": ahora carga el golpe
+            "Muerte":         ("catacumbas/malakor/Malakor_muerte.jpeg",        8, False, [0]),
+        },
+        "provisorias": {
+            "Ataque Fuerte": ("copia:Ataque 2",       10, False),
+            "Escudo":        ("copia:Bloqueo:0",      6, True),
+            "Correr":        ("copia:Idle",           8, True),
+            "Escudo Correr": ("copia:Idle",           8, True),
+            "Descanso":      ("copia:Idle",           4, True),
+            "Salto":         ("copia:Idle:0",         6, False),
+            "Ataque Correr": ("copia:Ataque",         10, False),
+        },
+        "salidas": [
+            ("Sprites/Enemigos/Malakor/Malakor_mundo.png",   "Escenas/Combate/Malakor/malakor_sprite_frames.tres", 30, None, 20, "chico"),
+            ("Sprites/Enemigos/Malakor/Malakor_combate.png", "Escenas/Combate/Malakor/malakor_combate_frames.tres", 84, None, 40, "simple"),
         ],
     },
     # ------------------------------------------------------------- NPC
@@ -221,13 +253,21 @@ LIMPIEZA_NPC = {"sin_rosa": True, "contraste": 1.15, "contorno": (20, 15, 13)}
 # nombre: (tira, fps, [(png, tres, largo en px)])
 PROYECTILES = {
     "flecha": ("pantano/duende arquero/arquero_flecha.png", 12, [
-        ("Sprites/Flecha_mundo.png",   "Escenas/Combate/flecha_mundo_frames.tres", 14),
-        ("Sprites/Flecha_combate.png", "Escenas/Combate/flecha_combate_frames.tres", 37),
+        ("Sprites/Enemigos/Arquero/Flecha_mundo.png",   "Escenas/Combate/Arquero/flecha_mundo_frames.tres", 14),
+        ("Sprites/Enemigos/Arquero/Flecha_combate.png", "Escenas/Combate/Arquero/flecha_combate_frames.tres", 37),
     ]),
     "telarana": ("catacumbas/araña/Telaraña.jpeg", 10, [
-        ("Sprites/Telarana_mundo.png",   "Escenas/Combate/telarana_mundo_frames.tres", 9),
-        ("Sprites/Telarana_combate.png", "Escenas/Combate/telarana_combate_frames.tres", 24),
+        ("Sprites/Enemigos/Arana/Telarana_mundo.png",   "Escenas/Combate/Arana/telarana_mundo_frames.tres", 9),
+        ("Sprites/Enemigos/Arana/Telarana_combate.png", "Escenas/Combate/Arana/telarana_combate_frames.tres", 24),
     ]),
+    # Malakor: calavera del hechizo (castigo del evento de control) y la erupción
+    # del suelo bajo el jugador cuando pega el Golpe de escudo ("abajo" = apoyada en el piso).
+    "calavera": ("catacumbas/malakor/Malakor_calavera.jpeg", 12, [
+        ("Sprites/Enemigos/Malakor/Calavera_combate.png", "Escenas/Combate/Malakor/calavera_combate_frames.tres", 26),
+    ]),
+    "erupcion": ("catacumbas/malakor/Malakor_efecto_ataque.jpeg", 12, [
+        ("Sprites/Enemigos/Malakor/Erupcion_combate.png", "Escenas/Combate/Malakor/erupcion_combate_frames.tres", 70),
+    ], {"alinear": "abajo", "largo": "max", "cantidad": 6}),
 }
 
 # ------------------------------------------------------------ fondo magenta
@@ -491,6 +531,7 @@ def armar(enemigo):
                 oy = fila * ch + ch - 1 - rgba.shape[0]
                 hoja.alpha_composite(Image.fromarray(rgba, 'RGBA'), (ox, oy))
                 regiones[(nombre, col)] = (col * cw, fila * ch)
+        (RAIZ / png).parent.mkdir(parents=True, exist_ok=True)
         hoja.save(RAIZ / png)
         escribir_tres(RAIZ / tres, png, orden, sprites, anims, regiones, cw, ch, uid)
         print(f"{png}: celda {cw}x{ch} (el offset de los pies lo calcula el juego solo)")
@@ -509,14 +550,17 @@ def escribir_tres(ruta, png, orden, sprites, anims, regiones, cw, ch, uid):
         bloques.append('{\n"frames": [%s],\n"loop": %s,\n"name": &"%s",\n"speed": %.1f\n}' % (frames, "true" if loop else "false", nombre, fps))
     cab = '[gd_resource type="SpriteFrames" format=3%s]\n\n' % (f' uid="{uid}"' if uid else "")
     cab += f'[ext_resource type="Texture2D" path="res://{png}" id="1_hoja"]\n\n'
+    ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_text(cab + "\n".join(subs) + "\n[resource]\nanimations = [" + ", ".join(bloques) + "]\n", encoding="utf-8", newline="\n")
 
 def armar_proyectil(nombre):
-    archivo, fps, salidas = PROYECTILES[nombre]
+    archivo, fps, salidas = PROYECTILES[nombre][:3]
+    opciones = PROYECTILES[nombre][3] if len(PROYECTILES[nombre]) > 3 else {}
     print(f"== {nombre}")
     P = np.array(Image.open(FUENTES / archivo).convert('RGB')).astype(float)
-    frames = separar_frames(quitar_magenta(P))
-    largo_ref = float(np.median([(R[..., 3] > 0.5).any(0).sum() for R in frames]))
+    frames = separar_frames(quitar_magenta(P), cantidad=opciones.get("cantidad"))
+    largos = [(R[..., 3] > 0.5).any(0).sum() for R in frames]
+    largo_ref = float(max(largos) if opciones.get("largo") == "max" else np.median(largos))
     print(f"Volar: {len(frames)} frames, largo de referencia {largo_ref:.0f}px")
     for png, tres, largo in salidas:
         escala = largo / largo_ref
@@ -532,9 +576,10 @@ def armar_proyectil(nombre):
         hoja = Image.new('RGBA', (cw * len(sprites), ch), (0, 0, 0, 0))
         regiones = {}
         for col, rgba in enumerate(sprites):
-            hoja.alpha_composite(Image.fromarray(rgba, 'RGBA'),
-                                 (col * cw + (cw - rgba.shape[1]) // 2, (ch - rgba.shape[0]) // 2))
+            y = ch - 1 - rgba.shape[0] if opciones.get("alinear") == "abajo" else (ch - rgba.shape[0]) // 2
+            hoja.alpha_composite(Image.fromarray(rgba, 'RGBA'), (col * cw + (cw - rgba.shape[1]) // 2, y))
             regiones[("Volar", col)] = (col * cw, 0)
+        (RAIZ / png).parent.mkdir(parents=True, exist_ok=True)
         hoja.save(RAIZ / png)
         anims = {"Volar": (None, fps, True, None)}
         escribir_tres(RAIZ / tres, png, ["Volar"], {"Volar": sprites}, anims, regiones, cw, ch, None)

@@ -1,8 +1,8 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" uid="uid://cs8ambkajhu1f" path="res://Escenas/Plataformero/Enemigos/enemigo.gd" id="1_enemigo"]
-[ext_resource type="SpriteFrames" uid="uid://bodclpoot12vw" path="res://Escenas/Combate/enemigo_sprite_frames.tres" id="2_frames"]
-[ext_resource type="SpriteFrames" path="res://Escenas/Combate/duende_combate_frames.tres" id="3_frames_combate"]
+[ext_resource type="SpriteFrames" uid="uid://bodclpoot12vw" path="res://Escenas/Combate/Duende/enemigo_sprite_frames.tres" id="2_frames"]
+[ext_resource type="SpriteFrames" path="res://Escenas/Combate/Duende/duende_combate_frames.tres" id="3_frames_combate"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cuerpo"]
 size = Vector2(14, 26)
@@ -23,6 +23,7 @@ frames_combate = ExtResource("3_frames_combate")
 shape = SubResource("RectangleShape2D_cuerpo")
 
 [node name="Sprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
 position = Vector2(0, 13)
 sprite_frames = ExtResource("2_frames")
 animation = &"Idle"

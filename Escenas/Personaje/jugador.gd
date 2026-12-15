@@ -109,7 +109,7 @@ func reproducir_sfx(pista: AudioStream) -> void:
 	sfx_player.finished.connect(sfx_player.queue_free)
 
 func _ready() -> void:
-	hp_maximo = 90 + (constitucion * 10)
+	hp_maximo = _calcular_hp_maximo()
 	hp_actual = hp_maximo
 	rotador.scale.x = 1
 
@@ -137,7 +137,7 @@ func _ready() -> void:
 # Toma el cuerpo poseído guardado en EstadoJuego (sprites y forma de atacar).
 # Se usa al cargar el mundo y en el momento de poseer, al volver del combate.
 func aplicar_cuerpo() -> void:
-	anim.sprite_frames = EstadoJuego.frames_poseido if EstadoJuego.frames_poseido else preload("res://Escenas/Combate/enemigo_sprite_frames.tres")
+	anim.sprite_frames = EstadoJuego.frames_poseido if EstadoJuego.frames_poseido else preload("res://Escenas/Combate/Duende/enemigo_sprite_frames.tres")
 	# Las hojas de enemigos ya están al tamaño del mundo, con el origen en los pies.
 	anim.scale = Vector2.ONE
 	anim.offset = Vector2(0, Enemigo.offset_pies(anim.sprite_frames))
@@ -145,6 +145,7 @@ func aplicar_cuerpo() -> void:
 	ataca_a_distancia = EstadoJuego.poseido_a_distancia
 	_terminar_ataque()
 	anim.play("Idle")
+	recalcular_stats()      # cada cuerpo tiene su propia vida máxima (ver kits_combate.gd)
 
 func _notificar_estado_inicial() -> void:
 	vida_cambiada.emit(hp_actual, hp_maximo)
@@ -534,6 +535,8 @@ func _recibir_danio(_body: Node2D, lado_impacto: String) -> void:
 	var danio_base = 15 
 	var reduccion = (bonus_armadura * (1.0 + resistencia * 0.10)) / 100.0
 	var danio_recibido = max(0, int(danio_base * (1.0 - reduccion)))
+	if Trucos.invencible:
+		danio_recibido = 0                         # truco de testeo (F10)
 	
 	hp_actual -= danio_recibido
 	vida_cambiada.emit(hp_actual, hp_maximo)
@@ -604,10 +607,29 @@ func revivir(posicion: Vector2) -> void:
 	vida_cambiada.emit(hp_actual, hp_maximo)
 	notificar_inventario_hud()
 
+# Vida máxima: la de la constitución más la diferencia del cuerpo poseído con el
+# caballero (el guerrero esqueleto tiene +30, la araña -15...).
+func _calcular_hp_maximo() -> int:
+	return 90 + (constitucion * 10) + EstadoJuego.bonus_vida_cuerpo()
+
 func recalcular_stats() -> void:
 	var hp_max_anterior = hp_maximo
-	hp_maximo = 90 + (constitucion * 10)
+	hp_maximo = _calcular_hp_maximo()
 	var diferencia = hp_maximo - hp_max_anterior
 	if diferencia > 0:
 		hp_actual = min(hp_actual + diferencia, hp_maximo)
+	hp_actual = min(hp_actual, hp_maximo)       # un cuerpo con menos vida no puede quedar "pasado"
 	vida_cambiada.emit(hp_actual, hp_maximo)
+
+# La vida es la misma en el plataformero y en el combate: al volver, el combate
+# devuelve la que quedó.
+func fijar_vida(valor: int) -> void:
+	hp_actual = clampi(valor, 0, hp_maximo)
+	vida_cambiada.emit(hp_actual, hp_maximo)
+
+# Parpadeo suave mientras dura la gracia al volver de un combate (ningún enemigo
+# puede arrancar otro combate en ese tiempo, ver EstadoJuego.GRACIA_AL_VOLVER).
+func iniciar_parpadeo_gracia(segundos: float) -> void:
+	var tween := create_tween().set_loops(maxi(1, int(segundos / 0.3)))
+	tween.tween_property(anim, "modulate:a", 0.45, 0.15)
+	tween.tween_property(anim, "modulate:a", 1.0, 0.15)

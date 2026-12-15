@@ -6,7 +6,7 @@ extends CanvasLayer
 
 const E := preload("res://Escenas/Menus/Comun/estilo_menu.gd")
 const OBJETOS := preload("res://Escenas/Objetos/objetos.gd")
-const RETRATO_PROVISORIO := preload("res://Escenas/Combate/duende_combate_frames.tres")
+const RETRATO_PROVISORIO := preload("res://Escenas/Combate/Duende/duende_combate_frames.tres")
 
 const FRASES_COMPRA := [
 	"¡Je! Trato hecho.",

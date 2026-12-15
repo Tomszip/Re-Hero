@@ -60,13 +60,12 @@ func correr(t) -> void:
 	await t.esperar_segundos(1.5)
 	t.afirmar(not is_instance_valid(marca), "el \"!\" se va solo")
 
-	# Tregua tras un combate
+	# Gracia tras un combate (2 s en que ningún enemigo puede empezar otro)
 	j.global_position = zombi.global_position + Vector2(0, -400)
 	await t.esperar(5)
-	ej.empezar_tregua(0.5)
+	ej._dar_gracia()
+	t.afirmar(not ej.puede_iniciar_combate(), "durante la gracia no se puede empezar un combate")
 	zombi._al_tocar(j)
-	t.afirmar(zombi.estado != ESTADO_EN_COMBATE, "durante la tregua un enemigo no puede empezar un combate")
-	t.afirmar(zombi._revisar_contacto, "pero queda anotado para revisar al terminar la tregua")
-	await t.esperar(45)
-	t.afirmar(not ej.en_tregua(), "la tregua termina sola")
-	zombi._revisar_contacto = false
+	t.afirmar(zombi.estado != ESTADO_EN_COMBATE, "durante la gracia un enemigo no te puede atacar")
+	await t.esperar_segundos(ej.GRACIA_AL_VOLVER + 0.2)
+	t.afirmar(ej.puede_iniciar_combate(), "la gracia termina sola")

@@ -105,3 +105,17 @@ func _transicion_suave_camara(nivel_viejo: Node2D, nivel_nuevo: Node2D, centro: 
 		_pantalla_actual_nodo = nivel_nuevo
 		jugador.estado_transicionando = false
 	)
+
+# Atajo de prueba (sólo desde el editor): F3 arranca el combate contra Malakor
+# sin tener su sala. Cuando la sala exista, se pone malakor.tscn en el mapa.
+func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build() or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_F3 and EstadoJuego.puede_iniciar_combate():
+		var malakor: Enemigo = load("res://Escenas/Plataformero/Enemigos/malakor.tscn").instantiate()
+		malakor.id_enemigo = "malakor_prueba_%d" % Time.get_ticks_msec()
+		malakor.visible = false
+		malakor.process_mode = Node.PROCESS_MODE_DISABLED
+		add_child(malakor)
+		malakor.global_position = jugador.global_position
+		EstadoJuego.iniciar_combate(malakor.id_enemigo, jugador, malakor)

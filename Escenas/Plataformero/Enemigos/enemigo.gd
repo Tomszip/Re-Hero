@@ -31,7 +31,7 @@ enum Estado { QUIETO, ALERTA, PERSIGUIENDO, ESPERANDO, VOLVIENDO, EN_COMBATE, DE
 @export var frames_combate: SpriteFrames          # sprites grandes que se ven en la escena de combate
 @export var ataque_a_distancia: bool = false      # en combate dispara desde su lugar en vez de embestir
 # Habilidades que usa en combate (y que gana el jugador si lo posee): ver kits_combate.gd.
-@export_enum("zombi", "esqueleto", "guerrero", "arana", "duende", "arquero") var kit_combate: String = "zombi"
+@export_enum("zombi", "esqueleto", "guerrero", "arana", "duende", "arquero", "malakor") var kit_combate: String = "zombi"
 # Hacia dónde mira mientras espera (y al volver a su lugar). Conviene que mire
 # hacia donde va a aparecer el héroe.
 @export var mira_a_la_derecha: bool = false:
@@ -73,7 +73,6 @@ var _mod_gravedad := 0.5
 var _disparando := false
 var _flecha_lanzada := false
 var _espera_disparo := 0.0
-var _revisar_contacto := false      # lo tocaron durante la tregua tras un combate
 var _tiempo_sin_ver := 99.0          # alto al empezar: la primera vez que ve al jugador muestra el "!"
 
 # Las hojas de enemigos tienen los pies en el centro-abajo de cada celda:
@@ -147,8 +146,8 @@ func _al_salir(body: Node2D) -> void:
 func _al_tocar(body: Node2D) -> void:
 	if not _es_jugador(body) or estado in [Estado.EN_COMBATE, Estado.DERROTADO] or body.get("estado_muerto"):
 		return
-	if EstadoJuego.en_tregua():
-		_revisar_contacto = true          # recién volvió de otro combate: se revisa al terminar la tregua
+	# Recién volviste de un combate (o hay otro en curso): todavía no.
+	if not EstadoJuego.puede_iniciar_combate():
 		return
 	estado = Estado.EN_COMBATE
 	velocity = Vector2.ZERO
@@ -165,15 +164,13 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_on_floor():
 		velocity += get_gravity() * _mod_gravedad * delta
-	if _revisar_contacto and not EstadoJuego.en_tregua():
-		_revisar_contacto = false
-		for body in zona_contacto.get_overlapping_bodies():
-			_al_tocar(body)
 	if estado == Estado.DERROTADO:
 		# Solo cae hasta apoyarse en el piso (sin perseguir ni animarse).
 		velocity.x = 0.0
 		move_and_slide()
 		return
+
+	_revisar_contacto()
 
 	if ataque_a_distancia:
 		if estado != Estado.EN_COMBATE:
@@ -205,6 +202,14 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_actualizar_animacion()
+
+# Si el jugador ya estaba encima cuando terminó la gracia, la señal body_entered
+# no vuelve a dispararse: lo revisamos a mano.
+func _revisar_contacto() -> void:
+	if estado == Estado.EN_COMBATE or not zona_contacto.monitoring or not zona_contacto.has_overlapping_bodies():
+		return
+	for body in zona_contacto.get_overlapping_bodies():
+		_al_tocar(body)
 
 func _perseguir() -> void:
 	if objetivo == null:

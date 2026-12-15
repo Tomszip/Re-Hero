@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://2ijni7nguf37" path="res://Escenas/Pantallas/pantalla_9.tscn" id="9_sgff0"]
 [ext_resource type="PackedScene" uid="uid://bail8oyi0bgap" path="res://Escenas/Pantallas/pantalla_S2.tscn" id="9_xheqx"]
 [ext_resource type="PackedScene" uid="uid://bnnneg2rrl81o" path="res://Escenas/Pantallas/pantalla_S4.tscn" id="10_jep1t"]
-[ext_resource type="PackedScene" uid="uid://5ops7k6428fn" path="res://Escenas/Pantallas/pantalla_s1.tscn" id="13_u7715"]
+[ext_resource type="PackedScene" uid="uid://5ops7k6428fn" path="res://Escenas/Pantallas/pantalla_S1.tscn" id="13_u7715"]
 
 [node name="Region" type="Node2D" unique_id=1927998601]
 

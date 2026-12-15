@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://7nn1j1xnaui2"]
 
-[ext_resource type="Texture2D" uid="uid://c7w58qheto624" path="res://Sprites/Herrero.png" id="1_dyyt6"]
+[ext_resource type="Texture2D" uid="uid://c7w58qheto624" path="res://Sprites/Plataformero/Herrero.png" id="1_dyyt6"]
 [ext_resource type="Script" uid="uid://cdl8wc0pxiq4r" path="res://Escenas/Plataformero/Interactivos/Herrero/herrero.gd" id="1_o677e"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_orvxw"]

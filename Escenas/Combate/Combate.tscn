@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://daryia7c4gm01" path="res://Escenas/Combate/combate.gd" id="1_combate"]
 [ext_resource type="SpriteFrames" uid="uid://x4wftholtq3n" path="res://Escenas/Personaje/new_sprite_frames.tres" id="2_frames"]
-[ext_resource type="Texture2D" uid="uid://bl1htya6ihpqn" path="res://Sprites/FondoCombate.png" id="3_fondo"]
-[ext_resource type="SpriteFrames" path="res://Escenas/Combate/duende_combate_frames.tres" id="4_enemigo_frames"]
+[ext_resource type="Texture2D" uid="uid://bl1htya6ihpqn" path="res://Sprites/Combate/FondoCombate.png" id="3_fondo"]
+[ext_resource type="SpriteFrames" path="res://Escenas/Combate/Duende/duende_combate_frames.tres" id="4_enemigo_frames"]
 [ext_resource type="AudioStream" path="res://Audio/Ataque.wav" id="10_sfx_ataque"]
 [ext_resource type="AudioStream" path="res://Audio/Danio.wav" id="11_sfx_danio"]
 
@@ -19,6 +19,7 @@ scale = Vector2(0.4233871, 0.4233871)
 texture = ExtResource("3_fondo")
 
 [node name="Escenario" type="Node2D" parent="." unique_id=785839574]
+texture_filter = 1
 
 [node name="Jugador" type="AnimatedSprite2D" parent="Escenario" unique_id=1169605032]
 position = Vector2(150, 278)
