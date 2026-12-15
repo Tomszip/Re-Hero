@@ -554,7 +554,7 @@ func _filas_habilidades(v: VBoxContainer, kit: Dictionary) -> void:
 		fila.add_child(icono)
 		var textos := VBoxContainer.new()
 		textos.add_theme_constant_override("separation", 0)
-		var n := _label("[%d] %s" % [i + 1, h["nombre"].to_upper()], f_negrita, 10, ROJO)
+		var n := _label(h["nombre"].to_upper(), f_negrita, 10, ROJO)      # ya no hay teclas 1-2-3: se usan con clic
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		textos.add_child(n)
 		var d := _label(h["desc"], f_semi, 10, TINTA)

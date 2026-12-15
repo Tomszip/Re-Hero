@@ -5,23 +5,49 @@ Final de la materia Desarrollo de Videojuegos.
 
 ## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-14, entrega 2026-12-18)
 
-Estado: rama `enemigos-y-menu` subida a `mio/main` (último commit `ecaf1a9`). Las 123 pruebas automáticas pasan.
-No commitear `project.godot` (modificado antes, no es nuestro) ni `Herramientas/fuentes/catacumbas/jefe/` (de Tomás).
+Rama de trabajo: `union-tomas`, con la versión de Tomás ya unida. No está subida. `main` = `e7f68ee`.
+No commitear `Herramientas/fuentes/catacumbas/jefe/`. `project.godot` ya se commitea: trae el autoload Trucos y las teclas de Tomás.
 
-1. **Unión con la versión de Tomás (v9)**: HECHA en la rama `union-tomas` (ver registro 2026-12-14).
-   Falta: que el usuario la pruebe jugando (combate, Malakor, tienda, guardado), pasarla a `main` y subirla.
-   Avisarle a Tomás de los cambios en su combate (lista en la entrada 2026-12-14).
-2. **Lista para el usuario**: las actualizaciones que hicimos a partir de los mensajes de Tomás que el usuario adjuntó
-   en la sesión anterior. Buscarlas en este registro de cambios: entradas que mencionan a Tomás, y los pendientes "lo ve Tomás".
-3. **Limpieza del repo**:
-   - Agregar `*.tmp` al `.gitignore` y hacer `git rm --cached` de los `.tmp` commiteados.
-   - Archivos viejos sin uso, a borrar **solo si el usuario confirma**: `Sprites/EnemigosSprites.png`,
-     `Sprites/Habilidades/TableroFinal.png`, `Sprites/Habilidades/HabilidadBloqueada.png`, `Audio/Caminar.wav`,
-     `Sprites/Plataformero/LlaveFaltante.png`, `Sprites/Tileset1.png`, `Herramientas/fuentes/duende_hoja.jpg`,
-     `Escenas/Hud y Menus/MenuLampara/FilaStat.tscn` (lo reemplazó el menú hecho por código).
-4. **Créditos del README**: pedir al usuario los nombres del equipo y el origen de los sonidos y la música.
-5. **README vs. combate**: el README dice que la Fuerza y la espada suben el daño en combate. Si Tomás no lo conectó, aclararlo.
-6. Opcional: imágenes de Slix (sección "Slix: imágenes pendientes") y "Detalle técnico" del resumen para el equipo.
+**Diagnóstico de la unión (2026-12-14)**: recorrido automático por el juego, con capturas y sin errores en consola.
+- Mundo: carga bien.
+- Combate con el zombi:
+  - La vida es compartida en los dos sentidos (entra con 70/100 y vuelve con la del final).
+  - Los turnos avanzan.
+  - La pausa congela todo y al cerrarla vuelve a la normalidad.
+  - Las pociones se usan desde las ranuras y se descuentan del inventario.
+  - La pregunta de posesión muestra las habilidades.
+- Gracia: al volver dura 2 s.
+- Malakor: arranca con el escudo. Por debajo de la mitad levanta el muro de 5 esqueletos y entra en furia. Al vencerlo vuelve al mundo.
+- Tienda de Slix: abre bien con la ruta nueva.
+- Pruebas: 122 OK.
+- Arreglado en el diagnóstico: la pregunta de posesión mostraba "[1] [2] [3]", teclas que ya no existen.
+
+**Pendientes, en orden:**
+1. **Pasar `union-tomas` a `main` y subir**: cuando el usuario lo apruebe, después de probarlo jugando.
+2. **Avisarle a Tomás** qué se cambió en su combate (entrada 2026-12-14 del registro). Además, reportarle:
+   - Malakor dice "siente el cuerpo muerto que poseés" aunque no poseas ningún cuerpo (`jefe_malakor.gd:61`;
+     falta chequear `EstadoJuego.poseido`). Es código de Tomás: no lo tocamos.
+   - Equilibrio: si no usás habilidades, el zombi te saca 50 de vida en 3 turnos y vos le sacás 16. Malakor con
+     escudo no recibe daño del básico. Ajustar jugando (lo ve Tomás).
+3. **Lista para el usuario**: las actualizaciones que hicimos a partir de los mensajes de Tomás que el usuario adjuntó
+   en sesiones anteriores. Buscarlas en este registro: entradas que mencionan a Tomás y pendientes "lo ve Tomás".
+4. **Limpieza del repo**:
+   - Los `.tmp` ya los borró Tomás, y `*.tmp` está en `.gitignore`.
+   - Archivos viejos sin uso, a borrar **solo si el usuario confirma**:
+     - `Sprites/Enemigos/EnemigosSprites.png` (Tomás lo movió ahí).
+     - `Sprites/Habilidades/TableroFinal.png`, `Sprites/Habilidades/HabilidadBloqueada.png`.
+     - `Audio/Caminar.wav`, `Sprites/Plataformero/LlaveFaltante.png`, `Sprites/Tileset/Tileset1.png`.
+     - `Herramientas/fuentes/duende_hoja.jpg`.
+     - `Escenas/Hud y Menus/MenuLampara/FilaStat.tscn`.
+   - Revisar antes con grep que nadie los use.
+5. **Créditos del README**: pedirle al usuario los nombres del equipo y el origen de los sonidos y la música.
+6. **Música de combate** (pendiente también en la lista de Tomás).
+7. **Sala de Malakor en el mapa**: hoy sólo se llega con F3 o con el menú de trucos, que funcionan sólo en el editor.
+   Sin sala, el jefe no aparece en el juego exportado. Preguntarle a Tomás si la arma él.
+8. Opcional:
+   - Imágenes de Slix (ver la sección "Slix: imágenes pendientes").
+   - "Detalle técnico" del resumen para el equipo.
+   - Retratos dibujados para las placas de combate.
 
 Forma de trabajo acordada:
 - Preguntar ante cualquier duda.
