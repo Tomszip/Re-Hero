@@ -8,16 +8,28 @@ Final de la materia Desarrollo de Videojuegos.
 Estado: rama `enemigos-y-menu` subida a `mio/main` (último commit `ecaf1a9`). Las 123 pruebas automáticas pasan.
 No commitear `project.godot` (modificado antes, no es nuestro) ni `Herramientas/fuentes/catacumbas/jefe/` (de Tomás).
 
-1. **Versión de Tomás (PRIMERO)**: el usuario adjunta una carpeta zipeada con la versión de Tomás.
-   - Descomprimirla en una carpeta aparte, fuera del proyecto, y **analizarla antes de juntar nada**:
-     qué archivos cambió respecto de nuestra versión, con foco en `combate.gd`, `hud_combate.gd`, `kits_combate.gd`,
-     `estado_juego.gd`, el jefe Malakor y las escenas de la Necrópolis.
-   - Listar los conflictos con lo nuestro: efectos de estado, preguntar_posesion con habilidades, tregua, pausa con
-     `time_scale` 0.00001, inventario/objetos, estadísticas.
-   - Mostrarle el análisis al usuario y **preguntar** cómo juntar. Lo del jefe y el combate de jefe es de Tomás: se respeta su versión.
-   - Después de juntar, correr las pruebas (comando en el README) y revisar los ganchos de combate que dejamos para Tomás:
-     vida compartida, herrero y fuerza en combate, pantalla de objetos en combate (`EstadoJuego.usar_objeto`
-     + `estados.aplicar_efecto_objeto`).
+1. **Unión con la versión de Tomás (v9) — EN CURSO en la rama `union-tomas`**
+   - El zip está en `versiones/Re-Hero-v9.zip` (dentro del proyecto: ignorarlo en git y ponerle `.gdignore`).
+     Se descomprime en el scratchpad para trabajar.
+   - Base común: nuestro commit `639301f`. Tomás cambió 187 archivos (casi todos nuevos o movidos: una carpeta por
+     enemigo en `Escenas/Combate/<Enemigo>/` y `Sprites/Enemigos/<Enemigo>/`, Malakor, `trucos.gd` (F10, autoload
+     "Trucos"), `eventos_combate.gd`, `jefe_combate.gd`, `inspiracion.gdshader`, CONTEXTO.md, DISENO_COMBATE.md).
+     Nosotros cambiamos 95. Los dos tocamos 10: combate.gd, hud_combate.gd, kits_combate.gd, jugador.gd, enemigo.gd,
+     main.gd, armar_enemigos.py, estado_juego.gd, project.godot, STATUS.md (`git merge-file`: 13 conflictos en 6 archivos).
+   - Única ruta nuestra rota por los movimientos: `tienda_slix.gd` → `Escenas/Combate/Duende/duende_combate_frames.tres`.
+   - **Decisiones del usuario (2026-12-14):**
+     - Efectos de estado: queda el sistema de Tomás (`estados` en combate.gd: aturdido, expuesto, furia, anclado,
+       veneno) y se le **suman** sangrado, quemadura, protegido y los íconos de `estados_combate.gd`; después se borra
+       `estados_combate.gd`. La clave `"aplica"` de nuestros kits se pasa al formato de Tomás (`"aturde"`, `"veneno"`...).
+     - Tregua: queda la **gracia de Tomás** (`puede_iniciar_combate`, `_dar_gracia`, `iniciar_parpadeo_gracia`).
+       Borrar nuestra `tregua`/`en_tregua`/`_avanzar_tregua`/`_revisar_contacto` y ajustar `prueba_enemigos.gd`.
+     - Objetos en combate: conectar las ranuras de Tomás (`_usar_consumible`, `hud.consumible(...)`) con
+       `EstadoJuego.inventario`/`usar_objeto`. Documentarlo para Tomás.
+     - Posesión: queda **la nuestra** (`preguntar_posesion(nombre, kit)` con habilidades) + su regla `poseible`.
+   - Otros ajustes: Tomás sacó las acciones `habilidad_1..3` (ahora clic) y agregó `critico` (Espacio) y
+     `defensa_perfecta` (Shift): cambiar la lista de controles en `estado_juego.gd`. Guardar `flags` y
+     `eventos_vistos` en el guardado. Unir README/STATUS con CONTEXTO.md y DISENO_COMBATE.md de Tomás.
+   - Al terminar: correr pruebas, sacar capturas (combate, Malakor, tienda), mostrar al usuario y recién ahí pasar a main.
 2. **Lista para el usuario**: las actualizaciones que hicimos a partir de los mensajes de Tomás que el usuario adjuntó
    en la sesión anterior. Buscarlas en este registro de cambios: entradas que mencionan a Tomás, y los pendientes "lo ve Tomás".
 3. **Limpieza del repo**:
