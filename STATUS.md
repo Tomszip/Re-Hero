@@ -114,6 +114,15 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-15 (6) — Herrero animado
+- El herrero ya no es parte del dibujo de la herrería: es un `AnimatedSprite2D` ("Herrero", hijo de `Sprite2D` en
+  `herrero.tscn`) que martilla el yunque en loop (6 frames, 8 fps). Tira hecha con Gemini en
+  `Herramientas/fuentes/herrero/herrero.webp`; se arma con `python Herramientas/armar_enemigos.py herrero` →
+  `Sprites/Plataformero/Herrero_martillo.png` + `herrero_frames.tres` (22 px de alto, limpieza "npc").
+- Del fondo `Sprites/Plataformero/Herrero.png` se borró el herrero pintado (x 40–54, y 70–90), rellenando con la
+  pared de al lado. El golpe del martillo cae sobre el yunque.
+- Probado en la Pantalla 2 con el caballero al lado. Pruebas: 122 OK.
+
 ### 2026-12-15 (5) — Introducción quieta y cartel de turno más chico
 - Introducción: se sacó el acercamiento (se notaba como un temblor) y el fundido cruzado. Ahora las imágenes
   quedan quietas y en cada cambio la anterior se va a negro (0,8 s) y la siguiente aparece desde negro (0,9 s).

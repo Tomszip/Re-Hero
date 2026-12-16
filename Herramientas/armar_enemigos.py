@@ -235,6 +235,18 @@ ENEMIGOS = {
             ("Sprites/Slix_mundo.png", "Escenas/Plataformero/Interactivos/Slix/slix_frames.tres", 25, None, 24, "npc"),
         ],
     },
+    "herrero": {
+        "tiras": {
+            # Tira de Gemini (6 frames martillando, mira a la izquierda). La altura de referencia son
+            # los frames con el martillo abajo (0 y 5): así los que lo levantan no achican al herrero.
+            "Martillar": ("herrero/herrero.webp", 8, True, [0, 5]),
+        },
+        "provisorias": {},
+        "salidas": [
+            # Un poco más bajo que el héroe (23): entra en la herrería y el martillo cae sobre el yunque.
+            ("Sprites/Plataformero/Herrero_martillo.png", "Escenas/Plataformero/Interactivos/Herrero/herrero_frames.tres", 22, None, 24, "npc"),
+        ],
+    },
 }
 
 # Limpieza para sprites muy chicos: suavizado leve del original (menos ruido),
