@@ -3,7 +3,7 @@ extends Control
 # Introducción de la historia: se ve al tocar NUEVA PARTIDA, antes del juego.
 # Primero el logo del equipo (en silencio) y después las 5 escenas de la historia
 # con la música y el narrador del video original (Videos/Introduccion.ogg).
-# Entre imagen e imagen hay un fundido cruzado. Cualquier tecla o clic la salta.
+# Entre imagen e imagen hay un fundido a negro. Cualquier tecla o clic la salta.
 #
 # Los tiempos de cada escena salen del video original (en segundos del audio):
 # así cada imagen cae justo con lo que va contando el narrador.
@@ -15,8 +15,9 @@ const LOGO := preload("res://Videos/Imagenes/img1.png")
 const LOGO_DURACION := 4.2          # segundos en pantalla (con sus fundidos)
 const PAUSA_TRAS_LOGO := 0.5        # negro entre el logo y la historia
 
-# [imagen, desde, hasta] en segundos del audio. El cambio de imagen (fundido cruzado)
-# queda centrado en "hasta" de una = "desde" de la siguiente.
+# [imagen, desde, hasta] en segundos del audio. Las imágenes quedan quietas; en cada
+# cambio la anterior se va a negro justo antes de "hasta" y la siguiente aparece desde
+# negro a partir de su "desde" (el negro cae justo en el cambio).
 const ESCENAS := [
 	[preload("res://Videos/Imagenes/img2.jpg"), 0.0, 7.7],    # La Partida del Héroe
 	[preload("res://Videos/Imagenes/img3.jpg"), 7.7, 10.9],   # La Primera Noche
@@ -24,14 +25,14 @@ const ESCENAS := [
 	[preload("res://Videos/Imagenes/img5.png"), 15.0, 19.8],  # La Muerte del Héroe
 	[preload("res://Videos/Imagenes/img6.png"), 19.8, 24.8],  # El Nacimiento de la Leyenda
 ]
-const FUNDIDO := 1.6                # duración del fundido cruzado entre escenas
+const FUNDIDO_SALE := 0.8           # cambio de escena: la imagen se va a negro...
+const FUNDIDO_ENTRA := 0.9          # ...y la siguiente aparece desde negro
 const FUNDIDO_INICIO := 1.4         # aparición desde negro (logo y primera escena)
 const FUNDIDO_FINAL := 2.0          # la última imagen se va a negro
 # Después de la última imagen, la última frase del narrador ("El nacimiento de una
 # leyenda", 25,8–29,5) se escucha a oscuras; recién después se apaga el audio.
 const FIN_AUDIO := 29.7
 const FUNDIDO_AUDIO := 1.2
-const ACERCAMIENTO := 0.035         # cada imagen se acerca un 3,5 % mientras está (movimiento suave)
 
 const ESPERA_PARA_SALTAR := 0.6     # que el ENTER de NUEVA PARTIDA no la salte de una
 const MOSTRAR_AVISO := 4.0          # segundos que queda visible el aviso de saltar
@@ -112,19 +113,10 @@ func _actualizar() -> void:
 	for i in ESCENAS.size():
 		var desde: float = ESCENAS[i][1]
 		var hasta: float = ESCENAS[i][2]
-		var cuadro := _cuadros[i + 1]
-		if i == 0:
-			cuadro.modulate.a = _opacidad(t, desde, hasta + FUNDIDO / 2, FUNDIDO_INICIO, 0.001)
-		elif i == ultima:
-			cuadro.modulate.a = _opacidad(t, desde - FUNDIDO / 2, hasta, FUNDIDO, FUNDIDO_FINAL)
-		else:
-			# Fundido cruzado centrado en el cambio: la siguiente (dibujada encima) aparece
-			# sobre ésta, que sigue entera debajo hasta que la otra se ve del todo.
-			cuadro.modulate.a = _opacidad(t, desde - FUNDIDO / 2, hasta + FUNDIDO / 2, FUNDIDO, 0.001)
-		# Acercamiento lento desde que aparece hasta que se va.
-		var avance := clampf((t - desde + FUNDIDO / 2) / (hasta - desde + FUNDIDO), 0.0, 1.0)
-		cuadro.pivot_offset = cuadro.size / 2
-		cuadro.scale = Vector2.ONE * (1.0 + ACERCAMIENTO * avance)
+		var entra := FUNDIDO_INICIO if i == 0 else FUNDIDO_ENTRA
+		var sale := FUNDIDO_FINAL if i == ultima else FUNDIDO_SALE
+		var fin_visible := hasta if i == ultima else hasta - FUNDIDO_SALE
+		_cuadros[i + 1].modulate.a = _opacidad(t, desde, fin_visible, entra, sale)
 	# El audio sigue a oscuras hasta FIN_AUDIO y ahí se apaga.
 	if t > FIN_AUDIO:
 		_audio.volume_db = linear_to_db(clampf(1.0 - (t - FIN_AUDIO) / FUNDIDO_AUDIO, 0.0001, 1.0))

@@ -161,24 +161,25 @@ func _placa(es_jugador: bool, nombre: String, retrato: Texture2D) -> void:
 	_placas[es_jugador] = {"barra": barra, "texto": texto, "estado": estado, "estados": estados_l, "efectos": efectos, "firma": ""}
 
 # Cronómetro de turnos: abajo, justo encima de la barra de habilidades.
+# Chico (2026-12-15): así no tapa los proyectiles que vuelan a ras del piso (telaraña).
 func _armar_turno() -> void:
 	var caja := PanelContainer.new()
-	caja.add_theme_stylebox_override("panel", _caja(PERGAMINO, MARCO, 3, 10, 3, 2))
+	caja.add_theme_stylebox_override("panel", _caja(PERGAMINO, MARCO, 2, 7, 1, 1))
 	caja.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	caja.offset_left = -80
-	caja.offset_right = 80
-	caja.offset_bottom = -82
-	caja.offset_top = -82
+	caja.offset_left = -55
+	caja.offset_right = 55
+	caja.offset_bottom = -80
+	caja.offset_top = -80
 	caja.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	caja.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(caja)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 2)
+	v.add_theme_constant_override("separation", 0)
 	caja.add_child(v)
-	_turno_texto = _label("", f_titulo, 20, TINTA)
+	_turno_texto = _label("", f_titulo, 14, TINTA)
 	v.add_child(_turno_texto)
 	_turno_barra = ProgressBar.new()
-	_turno_barra.custom_minimum_size = Vector2(130, 6)
+	_turno_barra.custom_minimum_size = Vector2(90, 3)
 	_turno_barra.show_percentage = false
 	_turno_barra.max_value = 1.0
 	_turno_barra.step = 0.0

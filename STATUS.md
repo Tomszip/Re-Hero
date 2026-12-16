@@ -114,6 +114,14 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-15 (5) — Introducción quieta y cartel de turno más chico
+- Introducción: se sacó el acercamiento (se notaba como un temblor) y el fundido cruzado. Ahora las imágenes
+  quedan quietas y en cada cambio la anterior se va a negro (0,8 s) y la siguiente aparece desde negro (0,9 s).
+  El final (última imagen a negro a los 24,8 s y la última frase a oscuras) no cambió.
+- Combate (`hud_combate.gd` → `_armar_turno`, código de Tomás): el cartel "Tu turno / Turno enemigo" es más chico
+  (letra 14 en vez de 20, barra de 90x3, 110 px de ancho) y queda apoyado sobre la barra de habilidades, así la
+  telaraña de la araña (que vuela a ras del piso) se ve entera. **Avisarle a Tomás.**
+
 ### 2026-12-15 (4) — Introducción más fluida y retrato de Slix
 - Introducción: fundidos cruzados más largos (1,6 s, centrados en el cambio y con curva suave) y un acercamiento
   lento (3,5 %) en cada imagen. La última imagen se va a negro a los 24,8 s: la última frase del narrador
@@ -715,6 +723,7 @@ Los hace Tomás:
 - [ ] Sala de Malakor en el mapa.
 - [ ] Mensaje de Malakor "el cuerpo muerto que poseés" sin chequear `EstadoJuego.poseido` (`jefe_malakor.gd:61`).
 - [ ] Equilibrio del combate (vida, daño y enfriamientos en `kits_combate.gd`; ritmo del bot en `combate.gd`).
+- [ ] Contarle que el cartel de turno quedó más chico (2026-12-15 (5)) para que se vea la telaraña.
 
 Zona 2 — La Ciénaga Negra (en evaluación, en una rama aparte para no tocar la demo):
 - GDD: verdes pantanosos y marrones, árboles negros, raíces, charcos de fango venenoso, faroles goblin.
