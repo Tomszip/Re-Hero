@@ -114,14 +114,20 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
-### 2026-12-15 (3) — Introducción de la historia (video)
-- NUEVA PARTIDA ahora pasa por `Escenas/Menus/Introduccion.tscn` antes del juego: reproduce el video del equipo
-  (`Videos/Introduccion.ogv`, 39 s, con música y narrador). Escenas: La Partida del Héroe, La Primera Noche, La
-  Emboscada, La Muerte del Héroe, El Nacimiento de la Leyenda, "STF Presenta" y el título RE-HERO.
-- Convertido del `video trailer.mp4` original a Ogg Theora (el único formato de video que lee Godot), 30 fps.
-- Cualquier tecla o clic lo salta (no en los primeros 0,6 s, para que el ENTER de NUEVA PARTIDA no lo saltee).
-  Aviso "Cualquier tecla para saltar" abajo a la derecha los primeros segundos. El sonido va al bus Música.
-- Probado en el editor y en el `.exe`: se ve, suena, se salta y el juego arranca con su música. Pruebas: 122 OK.
+### 2026-12-15 (3) — Introducción de la historia
+- NUEVA PARTIDA pasa por `Escenas/Menus/Introduccion.tscn` antes del juego. Primero el logo del equipo
+  (`Videos/Imagenes/img1.png`, 3,6 s, en silencio) y después las 5 escenas de la historia con la música y el narrador
+  del video original (`Videos/Introduccion.ogg`, sacado de `Versiones/video trailer.mp4`).
+- Las escenas son capturas en buena calidad hechas por el usuario (`img2`..`img6`). Tiempos medidos en el video
+  original, en segundos del audio: Partida del Héroe 0–7,7 · Primera Noche 7,7–10,9 · Emboscada 10,9–15 ·
+  Muerte del Héroe 15–19,8 · Nacimiento de la Leyenda 19,8–30,5 (el narrador termina a los 29,5). Se ajustan en
+  `ESCENAS` de `introduccion.gd`.
+- Fundido cruzado de 0,9 s entre escenas (la nueva aparece encima de la anterior, sin oscurecer); al final la
+  imagen y el audio se apagan juntos (1,6 s). El reloj lo marca el audio, así no se desincroniza.
+- Cualquier tecla o clic la salta (no en los primeros 0,6 s). Aviso "Cualquier tecla para saltar" los primeros
+  segundos. El sonido va al bus Música.
+- Se descartó la primera versión con el video tal cual (`.ogv`): se veía con poca calidad.
+- Probado en el editor (capturas de cada escena y de los fundidos) y exportado sin errores. Pruebas: 122 OK.
 
 ### 2026-12-15 (2) — Exportación a Windows
 - `export_presets.cfg` con el preset **Windows** (x86_64, un solo `.exe` con el juego adentro, sin consola).
