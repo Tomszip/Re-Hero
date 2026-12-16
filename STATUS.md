@@ -224,6 +224,11 @@ Para entregar (nosotros):
 - [ ] **Sonidos propios de cada enemigo** (atacar, recibir daño, morir): en pausa. El código y unos sonidos CC0 de
       prueba están en la rama `sonidos-enemigos` (commit `43e268d`), pero al usuario no le gustaron. Falta que elija
       los sonidos (páginas: opengameart.org/content/80-cc0-creature-sfx y /skeletonsfxshortpack).
+- [ ] **Rompibles de las catacumbas (ataúd y pilar de huesos)**: en pausa, el usuario prefirió esperar. Hechos y
+      probados en la rama `rompibles-catacumbas` (commit `ad474ae`): ataúd 2 golpes / 2 esquirlas, pilar 3 golpes /
+      3 esquirlas, sólido (tapa pasillos de techo bajo). Lugares propuestos en el mensaje del commit. Para usarlos:
+      `git merge rompibles-catacumbas` y ponerlos en las pantallas.
+- [ ] **Zonas de telaraña** y **pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
 - [ ] **Ejecutable (.exe)**: configurado y probado (2026-12-15). Falta sólo la exportación final, el 17, con lo de
       Tomás unido. Ver "Cómo exportar" en el registro del 2026-12-15 (2).
 - [ ] **Final de la demo** (después de la zona 2): al vencer a Malakor hoy se vuelve al mundo y no pasa nada.
