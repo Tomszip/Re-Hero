@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://dvg23ts2vd54q" path="res://Escenas/Plataformero/Trampas/trampa.tscn" id="5_3m1sc"]
 [ext_resource type="PackedScene" uid="uid://ca2xcwbc3pjbe" path="res://Escenas/Plataformero/salida.tscn" id="6_3m1sc"]
 [ext_resource type="PackedScene" path="res://Escenas/Plataformero/Interactivos/Slix/slix.tscn" id="90_slix"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Decoracion/decoracion.tscn" id="96_deco"]
 [node name="Pantalla3" type="Node2D" unique_id=458890401]
 
 [node name="Fondo" type="TileMapLayer" parent="." unique_id=934251946]
@@ -27,6 +28,22 @@ tile_set = ExtResource("1_kl5iw")
 z_index = 4
 tile_map_data = PackedByteArray("AAD+//b/BAACAAIAAAD///b/BAACAAIAAAAAAPb/BAACAAIAAAA=")
 tile_set = ExtResource("1_kl5iw")
+
+[node name="Decoracion" type="Node2D" parent="."]
+
+[node name="Sarcofago1" parent="Decoracion" instance=ExtResource("96_deco")]
+position = Vector2(32, 144)
+tipo = 1
+
+[node name="Antorcha1" parent="Decoracion" instance=ExtResource("96_deco")]
+position = Vector2(-104, -88)
+
+[node name="Antorcha2" parent="Decoracion" instance=ExtResource("96_deco")]
+position = Vector2(72, -88)
+
+[node name="Telarana1" parent="Decoracion" instance=ExtResource("96_deco")]
+position = Vector2(160, -144)
+tipo = 3
 
 [node name="Trampas" type="Node2D" parent="." unique_id=1665505278]
 

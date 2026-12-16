@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://Escenas/Plataformero/Enemigos/arana.tscn" id="90_arana"]
 [ext_resource type="PackedScene" path="res://Escenas/Plataformero/Enemigos/esqueleto.tscn" id="90_esqueleto"]
 [ext_resource type="PackedScene" path="res://Escenas/Plataformero/Trampas/pinchos.tscn" id="95_pinchos"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Decoracion/decoracion.tscn" id="96_deco"]
 
 [node name="Pantalla5" type="Node2D" unique_id=458890401]
 
@@ -25,6 +26,16 @@ tile_set = ExtResource("1_u06c1")
 [node name="Interactivos" type="TileMapLayer" parent="." unique_id=2064489702]
 tile_map_data = PackedByteArray("AAABAAAAAQAAAAAACwD///v/AQAAAAAACwAFAPv/AQAAAAAACwD1//j/AQAAAAAADgA=")
 tile_set = ExtResource("1_u06c1")
+
+[node name="Decoracion" type="Node2D" parent="."]
+
+[node name="Telarana1" parent="Decoracion" instance=ExtResource("96_deco")]
+position = Vector2(192, -144)
+tipo = 3
+
+[node name="Telarana2" parent="Decoracion" instance=ExtResource("96_deco")]
+position = Vector2(-64, -144)
+tipo = 3
 
 [node name="Trampas" type="Node2D" parent="." unique_id=1962102710]
 

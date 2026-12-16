@@ -83,6 +83,17 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-16 — Decoración de las catacumbas (GDD): antorchas azules, sarcófagos y telarañas
+- `Escenas/Plataformero/Decoracion/decoracion.tscn` + `decoracion.gd` (@tool, no choca con nada). Campo `tipo`:
+  ANTORCHA (llama cian animada + halo que parpadea, no hay luces reales en el juego), SARCOFAGO (acostado),
+  SARCOFAGO_PARADO (contra la pared) y TELARANA (hilos colgantes con una arañita). `voltear` lo espeja.
+  El comentario del script dice dónde va el origen de cada tipo.
+- Dibujos: `python Herramientas/armar_decoracion.py` → `AntorchaAzul.png`, `Sarcofago.png`, `Telarana.png`.
+  Las telarañas de rincón siguen siendo las del tileset (quedaban mejor que una nueva).
+- 36 puestas en un nodo `Decoracion` de cada pantalla (1–6, 8, 9, S2–S4), ubicado antes de los enemigos para que
+  queden detrás. Lugares elegidos lejos de puertas, cofres, enemigos, trampas, Slix y el herrero, y sin pisar jaulas,
+  cadenas ni rejas. La pantalla 7 quedó sin nada (ya está cargada).
+
 ### 2026-12-16 — Pinchos retráctiles ubicados
 - Pantalla 2: `PinchosA` (3 baldosas, pasillo de abajo después de la escalera de la herrería) y `PinchosC`
   (2 baldosas, cornisa de arriba entre el cofre y la puerta). Pantalla 5: `PinchosI` (3 baldosas, cornisa del
