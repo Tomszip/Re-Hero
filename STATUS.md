@@ -83,6 +83,15 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-16 — Pinchos retráctiles (GDD, Necrópolis) — todavía sin ubicar en el mapa
+- `Escenas/Plataformero/Trampas/pinchos.tscn` + `pinchos.gd` (@tool: el ancho en baldosas se ve en el editor).
+  Al pisar la placa asoman 0,35 s (aviso), salen, hacen el daño de siempre (15) y empujan al jugador hacia el borde
+  más cercano lo justo para sacarlo (mínimo ~1,5 baldosas), quedan 0,9 s afuera, se guardan y esperan 0,8 s.
+  Si el jugador se queda parado encima, vuelven a salir. Origen = esquina de arriba a la izquierda de la baldosa
+  de piso sobre la que se apoya.
+- Hoja `Sprites/Plataformero/Pinchos.png` (4 cuadros) dibujada por `python Herramientas/armar_pinchos.py`, con el
+  estilo de los pinchos del tileset (agujas grises con la punta manchada de sangre).
+
 ### 2026-12-15 (8) — Herrero según el cuerpo poseído
 - `herrero_menu.gd`: si poseés un cuerpo, las dos mejoras toman su nombre e ícono (araña: Colmillos / Caparazón;
   zombi: Garras / Carne curtida; esqueleto: Espadas curvas / Huesos reforzados; guerrero, duende y arquero también)
