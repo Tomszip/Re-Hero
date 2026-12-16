@@ -12,20 +12,26 @@ const AUDIO := preload("res://Videos/Introduccion.ogg")
 const ESTILO := preload("res://Escenas/Menus/Comun/estilo_menu.gd")
 
 const LOGO := preload("res://Videos/Imagenes/img1.png")
-const LOGO_DURACION := 3.6          # segundos en pantalla (con sus fundidos)
-const PAUSA_TRAS_LOGO := 0.4        # negro entre el logo y la historia
+const LOGO_DURACION := 4.2          # segundos en pantalla (con sus fundidos)
+const PAUSA_TRAS_LOGO := 0.5        # negro entre el logo y la historia
 
-# [imagen, desde, hasta] en segundos del audio.
+# [imagen, desde, hasta] en segundos del audio. El cambio de imagen (fundido cruzado)
+# queda centrado en "hasta" de una = "desde" de la siguiente.
 const ESCENAS := [
 	[preload("res://Videos/Imagenes/img2.jpg"), 0.0, 7.7],    # La Partida del Héroe
 	[preload("res://Videos/Imagenes/img3.jpg"), 7.7, 10.9],   # La Primera Noche
 	[preload("res://Videos/Imagenes/img4.jpg"), 10.9, 15.0],  # La Emboscada
 	[preload("res://Videos/Imagenes/img5.png"), 15.0, 19.8],  # La Muerte del Héroe
-	[preload("res://Videos/Imagenes/img6.png"), 19.8, 30.5],  # El Nacimiento de la Leyenda (el narrador termina a los 29,5)
+	[preload("res://Videos/Imagenes/img6.png"), 19.8, 24.8],  # El Nacimiento de la Leyenda
 ]
-const FUNDIDO := 0.9                # duración del fundido cruzado entre escenas
-const FUNDIDO_INICIO := 1.0         # aparición desde negro (logo y primera escena)
-const FUNDIDO_FINAL := 1.6          # la última escena y el audio se apagan juntos
+const FUNDIDO := 1.6                # duración del fundido cruzado entre escenas
+const FUNDIDO_INICIO := 1.4         # aparición desde negro (logo y primera escena)
+const FUNDIDO_FINAL := 2.0          # la última imagen se va a negro
+# Después de la última imagen, la última frase del narrador ("El nacimiento de una
+# leyenda", 25,8–29,5) se escucha a oscuras; recién después se apaga el audio.
+const FIN_AUDIO := 29.7
+const FUNDIDO_AUDIO := 1.2
+const ACERCAMIENTO := 0.035         # cada imagen se acerca un 3,5 % mientras está (movimiento suave)
 
 const ESPERA_PARA_SALTAR := 0.6     # que el ENTER de NUEVA PARTIDA no la salte de una
 const MOSTRAR_AVISO := 4.0          # segundos que queda visible el aviso de saltar
@@ -93,7 +99,7 @@ func _process(delta: float) -> void:
 		_audio_empezo = true
 		_audio.play()
 	_actualizar()
-	var fin: float = _inicio_historia + ESCENAS[-1][2] + FUNDIDO_FINAL
+	var fin: float = _inicio_historia + FIN_AUDIO + FUNDIDO_AUDIO + 0.3
 	if _tiempo >= fin:
 		_terminar()
 
@@ -102,20 +108,26 @@ func _actualizar() -> void:
 	# El logo termina de apagarse justo en LOGO_DURACION; después, negro hasta la historia.
 	_cuadros[0].modulate.a = _opacidad(_tiempo, 0.0, LOGO_DURACION - FUNDIDO_INICIO, FUNDIDO_INICIO, FUNDIDO_INICIO)
 	var t := _tiempo - _inicio_historia
+	var ultima := ESCENAS.size() - 1
 	for i in ESCENAS.size():
 		var desde: float = ESCENAS[i][1]
 		var hasta: float = ESCENAS[i][2]
-		var entra := FUNDIDO_INICIO if i == 0 else FUNDIDO
-		if i == ESCENAS.size() - 1:
-			_cuadros[i + 1].modulate.a = _opacidad(t, desde, hasta, entra, FUNDIDO_FINAL)
+		var cuadro := _cuadros[i + 1]
+		if i == 0:
+			cuadro.modulate.a = _opacidad(t, desde, hasta + FUNDIDO / 2, FUNDIDO_INICIO, 0.001)
+		elif i == ultima:
+			cuadro.modulate.a = _opacidad(t, desde - FUNDIDO / 2, hasta, FUNDIDO, FUNDIDO_FINAL)
 		else:
-			# Fundido cruzado: la siguiente (que se dibuja encima) aparece sobre ésta,
-			# que sigue entera debajo hasta que la otra se ve del todo. Así no oscurece.
-			_cuadros[i + 1].modulate.a = _opacidad(t, desde, hasta + FUNDIDO, entra, 0.001)
-	# El audio se apaga junto con la última escena.
-	var hasta_final: float = ESCENAS[-1][2]
-	if t > hasta_final:
-		_audio.volume_db = linear_to_db(clampf(1.0 - (t - hasta_final) / FUNDIDO_FINAL, 0.0001, 1.0))
+			# Fundido cruzado centrado en el cambio: la siguiente (dibujada encima) aparece
+			# sobre ésta, que sigue entera debajo hasta que la otra se ve del todo.
+			cuadro.modulate.a = _opacidad(t, desde - FUNDIDO / 2, hasta + FUNDIDO / 2, FUNDIDO, 0.001)
+		# Acercamiento lento desde que aparece hasta que se va.
+		var avance := clampf((t - desde + FUNDIDO / 2) / (hasta - desde + FUNDIDO), 0.0, 1.0)
+		cuadro.pivot_offset = cuadro.size / 2
+		cuadro.scale = Vector2.ONE * (1.0 + ACERCAMIENTO * avance)
+	# El audio sigue a oscuras hasta FIN_AUDIO y ahí se apaga.
+	if t > FIN_AUDIO:
+		_audio.volume_db = linear_to_db(clampf(1.0 - (t - FIN_AUDIO) / FUNDIDO_AUDIO, 0.0001, 1.0))
 
 # 0..1: aparece en [desde, desde+entra] y desaparece en [hasta, hasta+sale].
 func _opacidad(t: float, desde: float, hasta: float, entra: float, sale: float) -> float:
@@ -124,7 +136,7 @@ func _opacidad(t: float, desde: float, hasta: float, entra: float, sale: float) 
 	var a := clampf((t - desde) / entra, 0.0, 1.0)
 	if t > hasta:
 		a = minf(a, 1.0 - (t - hasta) / sale)
-	return smoothstep(0.0, 1.0, a)
+	return 0.5 - 0.5 * cos(PI * a)      # curva suave: arranca y termina despacio
 
 func _input(event: InputEvent) -> void:
 	var tecla: bool = event is InputEventKey and event.pressed and not event.echo

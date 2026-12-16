@@ -114,6 +114,14 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-15 (4) — Introducción más fluida y retrato de Slix
+- Introducción: fundidos cruzados más largos (1,6 s, centrados en el cambio y con curva suave) y un acercamiento
+  lento (3,5 %) en cada imagen. La última imagen se va a negro a los 24,8 s: la última frase del narrador
+  ("El nacimiento de una leyenda") se escucha a oscuras y el audio se apaga a los 29,7 s; después arranca el juego.
+  Logo 4,2 s.
+- Tienda de Slix: el retrato ya es Slix (`Sprites/Slix_retrato.png`, armado del dibujo `slix_base.webp` sin el
+  fondo magenta) en vez del duende guerrero. Asignado en `slix.tscn` → `retrato`.
+
 ### 2026-12-15 (3) — Introducción de la historia
 - NUEVA PARTIDA pasa por `Escenas/Menus/Introduccion.tscn` antes del juego. Primero el logo del equipo
   (`Videos/Imagenes/img1.png`, 3,6 s, en silencio) y después las 5 escenas de la historia con la música y el narrador
@@ -721,8 +729,7 @@ Notas:
   llave juntada podría volver al cargar.
 
 Opcionales (si sobra tiempo):
-- [ ] Imágenes de Slix (sección de abajo): hoy la tienda usa la cara del duende y los íconos de los objetos se
-      dibujan por código.
+- [ ] Íconos de los objetos de Slix (sección de abajo): hoy se dibujan por código. El retrato ya está.
 - [ ] Retratos dibujados para las placas de combate (hoy recortes del sprite).
 - [ ] Pestaña **Crónica** del menú principal con las estadísticas reales del héroe.
 - [ ] Tira de **Correr** del héroe con más movimiento de piernas; tiras de Escudo, Salto y Descanso.
@@ -734,7 +741,7 @@ jefes, los 3 finales morales, Extras, modo demo automático.
 
 ## Slix: imágenes pendientes (ChatGPT, adjuntar `Herramientas/fuentes/slix/slix_base.webp`)
 - [ ] **Hablar** (4 cuadros): editar `slix_base.webp` cambiando sólo la boca y una mano que gesticula; se usaría al abrir la tienda.
-- [ ] **Retrato** para la tienda (busto, 128x96, fondo #1b1424): hoy usa la cara del duende. Asignarlo en `slix.tscn` → `retrato`.
+- [x] **Retrato** para la tienda: `Sprites/Slix_retrato.png` (64x84), sacado de `slix_base.webp` (2026-12-15 (4)).
 - [ ] **Íconos de los 6 objetos** (32x32, fila sobre magenta, sin marco; estilo de `fuentes/iconos/icons_duende.jpg`):
   poción de vida (rojo), vida mayor (carmesí), antídoto (verde), pergamino de fuego, de trueno y de protección.
   Cortarlos en `Sprites/Objetos/<id>.png` (ids en `objetos.gd`): el juego los toma solo.
