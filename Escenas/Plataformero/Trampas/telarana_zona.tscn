@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Escenas/Plataformero/Trampas/telarana_zona.gd" id="1_tela"]
+
+[node name="TelaranaZona" type="RigidBody2D"]
+collision_layer = 0
+collision_mask = 0
+freeze = true
+script = ExtResource("1_tela")

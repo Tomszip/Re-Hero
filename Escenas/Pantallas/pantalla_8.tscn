@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://cydfx40xmdktm" path="res://Escenas/Plataformero/Interactivos/Palanca/palanca.tscn" id="7_x4emm"]
 [ext_resource type="PackedScene" uid="uid://c0p64tsgxti48" path="res://Escenas/Plataformero/Solidos, Bordes y Fondos/Estructuras Activables/estructuraP9.tscn" id="8_fx6il"]
 [ext_resource type="PackedScene" path="res://Escenas/Plataformero/Decoracion/decoracion.tscn" id="96_deco"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Trampas/telarana_zona.tscn" id="97_tela"]
 
 [node name="Pantalla8" type="Node2D" unique_id=458890401]
 
@@ -147,3 +148,8 @@ position = Vector2(120, -112)
 objetivo = NodePath("../EstructuraP9")
 
 [node name="EstructuraP9" parent="." unique_id=110194716 instance=ExtResource("8_fx6il")]
+
+[node name="TelaranaZona" parent="." instance=ExtResource("97_tela")]
+position = Vector2(-144, 96)
+ancho = 3
+alto = 3

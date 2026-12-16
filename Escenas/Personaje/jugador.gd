@@ -54,6 +54,7 @@ const TIEMPO_COYOTE := 0.12
 var hp_maximo: int
 var hp_actual: int
 var mod_gravedad := 0.5 
+var lentitud := 1.0            # 1 = normal; las zonas de telaraña la bajan mientras estás adentro (telarana_zona.gd)
 var estado_atacando := false 
 var estado_herido := false
 var estado_muerto := false
@@ -344,7 +345,7 @@ func _manejar_icono_interaccion(delta: float) -> void:
 
 # Agilidad: cada punto sobre 1 suma 3% de velocidad al caminar (máximo +27%).
 func velocidad_movimiento() -> float:
-	return VELOCIDAD * (1.0 + 0.03 * (agilidad - 1))
+	return VELOCIDAD * (1.0 + 0.03 * (agilidad - 1)) * lentitud
 
 func recolectar_esquirla(valor_base: int) -> void:
 	var bonus = suerte * 0.025
@@ -428,7 +429,7 @@ func _manejar_salto() -> void:
 		return
 		
 	if (Input.is_action_just_pressed("saltar") or Input.is_action_just_pressed("arriba")) and _tiempo_coyote_restante > 0.0:
-		velocity.y = SALTO
+		velocity.y = SALTO * (0.65 if lentitud < 1.0 else 1.0)   # enredado en telaraña: salto corto
 		_tiempo_coyote_restante = 0.0
 		
 	if (Input.is_action_just_released("saltar") or Input.is_action_just_released("arriba")) and velocity.y < 0:

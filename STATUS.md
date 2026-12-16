@@ -83,6 +83,15 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-16 — Zonas de telaraña (GDD, Necrópolis)
+- `Escenas/Plataformero/Trampas/telarana_zona.tscn` + `telarana_zona.gd` (@tool; `ancho` y `alto` en baldosas, el
+  dibujo se teje solo). Adentro: velocidad x0,35, salto corto (x0,65 → ~23 px) y veneno -3 de vida cada 1,2 s con
+  número verde (nunca mata, deja en 1). Se corta con 2 espadazos o flechas, sin botín. Con el cuerpo de la araña
+  se cruza libre. Origen = esquina de arriba a la izquierda.
+- `jugador.gd` (3 líneas): variable `lentitud` (1 = normal) que multiplica `velocidad_movimiento()` y acorta el salto.
+- Puestas 3×3 en: pantalla 8 (piso de abajo a la izquierda), S2 (pasillo de arriba) y S3 (sala del sarcófago).
+  Descartado el pasillo de la pantalla 2: queda pegado a los pinchos.
+
 ### 2026-12-16 — Decoración de las catacumbas (GDD): antorchas azules, sarcófagos y telarañas
 - `Escenas/Plataformero/Decoracion/decoracion.tscn` + `decoracion.gd` (@tool, no choca con nada). Campo `tipo`:
   ANTORCHA (llama cian animada + halo que parpadea, no hay luces reales en el juego), SARCOFAGO (acostado),
@@ -228,7 +237,7 @@ Para entregar (nosotros):
       probados en la rama `rompibles-catacumbas` (commit `ad474ae`): ataúd 2 golpes / 2 esquirlas, pilar 3 golpes /
       3 esquirlas, sólido (tapa pasillos de techo bajo). Lugares propuestos en el mensaje del commit. Para usarlos:
       `git merge rompibles-catacumbas` y ponerlos en las pantallas.
-- [ ] **Zonas de telaraña** y **pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
+- [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar. (Las zonas de telaraña ya están.)
 - [ ] **Ejecutable (.exe)**: configurado y probado (2026-12-15). Falta sólo la exportación final, el 17, con lo de
       Tomás unido. Ver "Cómo exportar" en el registro del 2026-12-15 (2).
 - [ ] **Final de la demo** (después de la zona 2): al vencer a Malakor hoy se vuelve al mundo y no pasa nada.
