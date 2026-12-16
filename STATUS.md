@@ -190,10 +190,15 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 ## Pendientes del juego (ordenado el 2026-12-15)
 
 Para entregar (nosotros):
+- [ ] **Zona 2 — La Ciénaga Negra** (se hace ahora, antes del final de la demo; ver más abajo). Arte: el tileset
+      sale de recolorear el de las catacumbas; Grimgor y decorados importantes los genera el usuario con Gemini.
+- [ ] **Sonidos propios de cada enemigo** (atacar, recibir daño, morir): en pausa. El código y unos sonidos CC0 de
+      prueba están en la rama `sonidos-enemigos` (commit `43e268d`), pero al usuario no le gustaron. Falta que elija
+      los sonidos (páginas: opengameart.org/content/80-cc0-creature-sfx y /skeletonsfxshortpack).
 - [ ] **Ejecutable (.exe)**: configurado y probado (2026-12-15). Falta sólo la exportación final, el 17, con lo de
       Tomás unido. Ver "Cómo exportar" en el registro del 2026-12-15 (2).
-- [ ] **Final de la demo**: al vencer a Malakor hoy se vuelve al mundo y no pasa nada. Falta pantalla de cierre
-      (y/o paso a la zona 2, ver abajo).
+- [ ] **Final de la demo** (después de la zona 2): al vencer a Malakor hoy se vuelve al mundo y no pasa nada.
+      Falta pantalla de cierre y/o el paso a la zona 2.
 - [ ] **Créditos** (README y en el juego): el equipo se los divide.
 - [ ] **Partida completa de prueba** de punta a punta: al final, con todo unido.
 - [ ] Sacar los `print(...)` de depuración (`main.gd`, `cofre.gd`, `puerta.gd`, `llave.gd`, `trampa.gd`,
@@ -206,7 +211,7 @@ Los hace Tomás:
 - [ ] Equilibrio del combate (vida, daño y enfriamientos en `kits_combate.gd`; ritmo del bot en `combate.gd`).
 - [ ] Contarle que el cartel de turno quedó más chico (2026-12-15 (5)) para que se vea la telaraña.
 
-Zona 2 — La Ciénaga Negra (en evaluación, en una rama aparte para no tocar la demo):
+Zona 2 — La Ciénaga Negra (decidido hacerla el 2026-12-15, en una rama aparte para no tocar la demo):
 - GDD: verdes pantanosos y marrones, árboles negros, raíces, charcos de fango venenoso, faroles goblin.
   Enemigos: goblin guerrero, arquero y chamán, lobo, orco. Jefe: Grimgor, el ogro (2 fases).
 - Ya hechos y en el juego: duende guerrero (kit `duende`) y duende arquero (kit `arquero`). Chamán a medias
