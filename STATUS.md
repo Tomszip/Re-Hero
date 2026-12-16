@@ -83,7 +83,16 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
-### 2026-12-16 — Pinchos retráctiles (GDD, Necrópolis) — todavía sin ubicar en el mapa
+### 2026-12-16 — Pinchos retráctiles ubicados
+- Pantalla 2: `PinchosA` (3 baldosas, pasillo de abajo después de la escalera de la herrería) y `PinchosC`
+  (2 baldosas, cornisa de arriba entre el cofre y la puerta). Pantalla 5: `PinchosI` (3 baldosas, cornisa del
+  esqueleto antes de la subida; las calaveras de decoración se corrieron una baldosa a la izquierda para que entren).
+- Descartados: al lado de Slix y del herrero (no se podría hablar con ellos), la cornisa de la pantalla 3 y la de
+  abajo de la pantalla 4 (al saltarlos te clavás en pinchos del techo).
+- Probado con el caballero en cada uno: caminando te pinchan una vez y te sacan; saltándolos desde cualquier lado no
+  pasa nada. Ojo: de 1 baldosa no sirven, porque cruzarlos caminando tarda menos que el aviso.
+
+### 2026-12-16 — Pinchos retráctiles (GDD, Necrópolis)
 - `Escenas/Plataformero/Trampas/pinchos.tscn` + `pinchos.gd` (@tool: el ancho en baldosas se ve en el editor).
   Al pisar la placa asoman 0,35 s (aviso), salen, hacen el daño de siempre (15) y empujan al jugador hacia el borde
   más cercano lo justo para sacarlo (mínimo ~1,5 baldosas), quedan 0,9 s afuera, se guardan y esperan 0,8 s.
