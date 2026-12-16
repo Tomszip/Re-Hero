@@ -1,6 +1,9 @@
 extends CanvasLayer
 
-# Menú del herrero: mejora la espada y la armadura con esquirlas.
+# Menú del herrero: mejora el arma y la defensa con esquirlas.
+# Si el jugador posee un cuerpo, las dos mejoras se llaman y se ven como las de ese
+# cuerpo (CUERPOS), pero suben las mismas variables (bonus_arma / bonus_armadura):
+# lo que se mejora vale también para el caballero.
 # Se arma al abrir (abrir(jugador), lo llama herrero.gd) y se borra al cerrar.
 # El precio sale del nivel actual (así no se pierde al cargar partida) y
 # baja con el Carisma (EstadoJuego.descuento_carisma).
@@ -23,6 +26,28 @@ const ARTICULOS := {
 		"icono": preload("res://Sprites/Habilidades/HabilidadMuroHierro.png"), "color": Color("b07a2a"),
 	},
 }
+const H := "res://Sprites/Habilidades/"
+# kit -> [nombre del arma, ícono, nombre de la defensa, ícono, saludo, frases al forjar]
+const CUERPOS := {
+	"duende": ["Espada dentada", "HabilidadTajo.png", "Escudo de madera", "HabilidadMuroEscudo.png",
+		"\"Un duende en mi fragua... bueno, el acero no pregunta.\"",
+		["Ahora esa espada dentada muerde de verdad.", "Tablas nuevas y clavos firmes."]],
+	"arquero": ["Arco", "HabilidadFlecha.png", "Jubón de cuero", "HabilidadPasoAtras.png",
+		"\"¿Un arquero? Te tenso la cuerda y te refuerzo el cuero.\"",
+		["Cuerda nueva: la flecha va a volar más lejos.", "Cuero doble. Aguanta un buen golpe."]],
+	"zombi": ["Garras", "HabilidadZarpazo.png", "Carne curtida", "HabilidadEmbestida.png",
+		"\"Puaj. Bueno, unas garras también se afilan.\"",
+		["Garras afiladas... y que no se te caigan.", "Te cosí la carne con alambre. De nada."]],
+	"esqueleto": ["Espadas curvas", "HabilidadDobleTajo.png", "Huesos reforzados", "HabilidadEspadasCruzadas.png",
+		"\"Huesos con espadas. Ya vi cosas peores en esta cripta.\"",
+		["Las dos espadas, con filo nuevo.", "Te até los huesos con hierro. Ni se mueven."]],
+	"guerrero": ["Espada oxidada", "HabilidadEstocada.png", "Escudo de hierro", "HabilidadMuroHierro.png",
+		"\"Ese escudo pide a gritos un martillo.\"",
+		["Le saqué el óxido: ahora corta.", "Escudo enderezado. Como de fábrica."]],
+	"arana": ["Colmillos", "HabilidadMordisco.png", "Caparazón", "HabilidadTelarana.png",
+		"\"¡Una araña en mi herrería! ...Te afilo los colmillos, pero quieta.\"",
+		["Colmillos afilados. No me muerdas a mí.", "Caparazón con placas de hierro. Brilla."]],
+}
 const FRASES := [
 	"¡Clang! Quedó como nueva.",
 	"El acero canta cuando se lo trata bien.",
@@ -36,6 +61,17 @@ var _esquirlas: Label
 var _desc: Label
 var _dicho: Label
 var _abierto := false
+var _frases: Array = FRASES
+
+# Nombre e ícono de cada mejora según el cuerpo que se esté usando.
+func _articulo(item: String) -> Dictionary:
+	var d: Dictionary = ARTICULOS[item].duplicate()
+	var c: Array = CUERPOS.get(EstadoJuego.kit_poseido, []) if EstadoJuego.poseido else []
+	if not c.is_empty():
+		var i := 0 if item == "arma" else 2
+		d.nombre = c[i]
+		d.icono = load(H + c[i + 1])
+	return d
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -89,7 +125,7 @@ func _construir() -> void:
 	v.add_child(E.separador())
 
 	for item in ARTICULOS:
-		var d: Dictionary = ARTICULOS[item]
+		var d := _articulo(item)
 		var b := C.fila_mejora(d.icono, d.nombre, NIVEL_MAXIMO, d.color)
 		b.focus_entered.connect(_mostrar_desc.bind(item))
 		b.mouse_entered.connect(_mostrar_desc.bind(item))
@@ -112,6 +148,10 @@ func _construir() -> void:
 	v.add_child(ayuda)
 
 	_dicho.text = "El herrero aviva el fuego. \"¿Qué forjamos hoy?\""
+	_frases = FRASES
+	if EstadoJuego.poseido and CUERPOS.has(EstadoJuego.kit_poseido):
+		_dicho.text = CUERPOS[EstadoJuego.kit_poseido][4]
+		_frases = CUERPOS[EstadoJuego.kit_poseido][5]
 	_refrescar()
 	_filas["arma"].grab_focus.call_deferred()
 
@@ -141,11 +181,11 @@ func _mostrar_desc(item: String) -> void:
 	var al_maximo := nivel(item) >= NIVEL_MAXIMO
 	var texto := ""
 	if item == "arma":
-		texto = "Daño base de tus golpes en combate: %d" % valor
+		texto = "%s — daño base de tus golpes en combate: %d" % [_articulo(item).nombre, valor]
 		if not al_maximo:
 			texto += "  →  %d" % (valor + 1)
 	else:
-		texto = "Reduce el daño que recibís: %d%%" % _reduccion(valor)
+		texto = "%s — reduce el daño que recibís: %d%%" % [_articulo(item).nombre, _reduccion(valor)]
 		if not al_maximo:
 			texto += "  →  %d%%" % _reduccion(valor + 1)
 		texto += "  (la Resistencia la potencia)"
@@ -169,7 +209,7 @@ func _mejorar(item: String) -> void:
 	jugador_actual.esquirlas_alma -= costo
 	jugador_actual.set(variable, int(jugador_actual.get(variable)) + 1)
 	jugador_actual.notificar_inventario_hud()
-	_dicho.text = "\"%s\"" % FRASES.pick_random()
+	_dicho.text = "\"%s\"" % _frases.pick_random()
 	_refrescar()
 	_mostrar_desc(item)
 	# ¡Clang!: chispas desde la fila, destello y el punto nuevo salta.

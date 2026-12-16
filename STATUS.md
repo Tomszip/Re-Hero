@@ -83,6 +83,12 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-15 (8) — Herrero según el cuerpo poseído
+- `herrero_menu.gd`: si poseés un cuerpo, las dos mejoras toman su nombre e ícono (araña: Colmillos / Caparazón;
+  zombi: Garras / Carne curtida; esqueleto: Espadas curvas / Huesos reforzados; guerrero, duende y arquero también)
+  y el herrero saluda y comenta distinto (`CUERPOS`). Suben las mismas variables de siempre, así que lo mejorado
+  vale también para el caballero.
+
 ### 2026-12-15 (7) — Sonido del yunque
 - `herrero.gd`: en el cuadro del golpe (4) suena `Audio/Escudo.wav` (bus Efectos), más fuerte cuanto más cerca está
   el jugador (-9 dB al lado, nada a más de 220 px) y con un tono que varía un poco en cada golpe.
