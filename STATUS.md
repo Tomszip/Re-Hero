@@ -114,6 +114,15 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-15 (3) — Introducción de la historia (video)
+- NUEVA PARTIDA ahora pasa por `Escenas/Menus/Introduccion.tscn` antes del juego: reproduce el video del equipo
+  (`Videos/Introduccion.ogv`, 39 s, con música y narrador). Escenas: La Partida del Héroe, La Primera Noche, La
+  Emboscada, La Muerte del Héroe, El Nacimiento de la Leyenda, "STF Presenta" y el título RE-HERO.
+- Convertido del `video trailer.mp4` original a Ogg Theora (el único formato de video que lee Godot), 30 fps.
+- Cualquier tecla o clic lo salta (no en los primeros 0,6 s, para que el ENTER de NUEVA PARTIDA no lo saltee).
+  Aviso "Cualquier tecla para saltar" abajo a la derecha los primeros segundos. El sonido va al bus Música.
+- Probado en el editor y en el `.exe`: se ve, suena, se salta y el juego arranca con su música. Pruebas: 122 OK.
+
 ### 2026-12-15 (2) — Exportación a Windows
 - `export_presets.cfg` con el preset **Windows** (x86_64, un solo `.exe` con el juego adentro, sin consola).
   Deja afuera `Pruebas/` y `Versiones/` (`Herramientas/` ya tiene `.gdignore`). Sale en `Exportar/`, ignorada en git.
@@ -681,7 +690,7 @@ Para entregar (nosotros):
       Tomás unido. Ver "Cómo exportar" en el registro del 2026-12-15 (2).
 - [ ] **Final de la demo**: al vencer a Malakor hoy se vuelve al mundo y no pasa nada. Falta pantalla de cierre
       (y/o paso a la zona 2, ver abajo).
-- [ ] **Introducción de la historia** al empezar una partida nueva (el equipo tiene un video para basarse).
+- [x] **Introducción de la historia**: el video del equipo al tocar NUEVA PARTIDA (2026-12-15 (3)).
 - [ ] **Créditos** (README y en el juego): el equipo se los divide.
 - [ ] **Partida completa de prueba** de punta a punta: al final, con todo unido.
 - [ ] Sacar los `print(...)` de depuración (`main.gd`, `cofre.gd`, `puerta.gd`, `llave.gd`, `trampa.gd`,

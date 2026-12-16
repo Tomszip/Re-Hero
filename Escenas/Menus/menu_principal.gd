@@ -8,6 +8,7 @@ extends Control
 # vaivenes con pocos cuadros, nada de movimientos suaves salvo el aura.
 
 const MUSICA := preload("res://Audio/DungeonBG.mp3")
+const ESCENA_INTRODUCCION := "res://Escenas/Menus/Introduccion.tscn"
 const VENTANA := preload("res://Escenas/Menus/menu_pausa.gd")   # opciones y carga de partidas
 
 const VELOCIDAD_ESCRITURA := 0.024     # segundos por letra
@@ -142,7 +143,7 @@ func _activar(i: int) -> void:
 		"nueva":
 			set_process_unhandled_input(false)
 			EstadoJuego.nueva_partida()
-			EstadoJuego.cambiar_escena_con_fundido(EstadoJuego.ESCENA_JUEGO)
+			EstadoJuego.cambiar_escena_con_fundido(ESCENA_INTRODUCCION)   # el video y después el juego
 		"continuar":
 			_abrir_ventana("cargar")
 		"opciones":
