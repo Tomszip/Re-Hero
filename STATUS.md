@@ -183,6 +183,16 @@ Para entregar (nosotros):
       `destruible_base.gd`).
 - [ ] **Partida completa de prueba** de punta a punta y **exportación final** del `.exe`, con lo de Tomás unido.
 - [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
+- [ ] **Pociones y pergaminos en el combate se ven feos** (revisado el 2026-12-17, sin arreglar):
+      - Al pasar el mouse por una ranura sale el cartelito gris por defecto de Godot ("Pergamino de fuego x2"):
+        `hud_combate.gd` → `consumible()` usa `tooltip_text`. Lo mismo pasa con las habilidades (`_armar_habilidades`)
+        y los íconos de estados de las placas. Hacer un cartel propio con el estilo del HUD (cuero y pergamino, letra
+        Pixelify) que muestre nombre, efecto y cantidad, y usarlo en los tres lados.
+      - Al usar un pergamino sobre el enemigo sólo aparece el número suelto y un texto arriba; el mensaje
+        "El pergamino estalla: N de daño." se pisa enseguida con el del estado y queda "Guerrero Esqueleto queda
+        quemadura." (mal escrito: `_poner_estado` en `combate.gd`). Falta un efecto propio (fuego, rayo o escudo
+        según el pergamino), el número con el color del pergamino y un cartel corto con el nombre del objeto.
+      - Las pociones curan sin ningún efecto visible además del número. El combate es de Tomás: avisarle.
 
 En pausa (en ramas aparte, no están en el juego):
 - **Zona 2 — La Ciénaga Negra** (`zona2-cienaga`): tileset recoloreado, 4 pantallas C1–C4 armadas por
