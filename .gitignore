@@ -21,3 +21,6 @@ Versiones/
 
 # Ejecutables exportados (se generan con export_presets.cfg)
 Exportar/
+
+# Caché de Python de los scripts de Herramientas/
+__pycache__/

@@ -3,13 +3,15 @@
 Plataformero 2D pixel art con combate por turnos (Godot 4.7, GL Compatibility).
 Final de la materia Desarrollo de Videojuegos.
 
-## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-15, entrega 2026-12-18)
+## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-16, entrega 2026-12-18)
 
 - Rama de trabajo: `union-tomas`. Se sube con `git push mio union-tomas:main` (`mio` = Tomszip/Re-Hero, Tomás es
-  colaborador). `origin` (CalIBack/Re-Hero) quedó viejo y no se toca. Subido hasta `8a68b31`; lo de después
-  (introducción, retrato de Slix, cartel de turno, herrero animado) está commiteado pero **sin subir**.
+  colaborador). `origin` (CalIBack/Re-Hero) quedó viejo y no se toca. Subido hasta `c355ecc` (decoración);
+  las zonas de telaraña (`2ce6907`) están commiteadas **sin subir**.
+- Ramas en pausa (no están en el juego): `zona2-cienaga`, `sonidos-enemigos`, `rompibles-catacumbas`.
 - No commitear `Herramientas/fuentes/catacumbas/jefe/` (arte del jefe de Tomás). `Versiones/` y `Exportar/` están ignoradas.
 - Pruebas: `Godot_console --headless --path . -s res://Pruebas/correr_pruebas.gd` → 122 casos OK.
+- **En curso**: jefe final (Caballero Corrupto) y las versiones oscuras de los enemigos. Ver "Jefe final" en pendientes.
 - Lo que falta está en "Pendientes del juego" (abajo).
 
 Forma de trabajo acordada:
@@ -35,9 +37,10 @@ Forma de trabajo acordada:
 | Menú principal | `Escenas/Menus/MenuPrincipal.tscn` + `menu_principal.gd` (escena inicial del juego) |
 | Objetos y Slix | `Escenas/Objetos/objetos.gd` (catálogo de pociones y pergaminos), `Escenas/Menus/menu_inventario.gd` (TAB), `Escenas/Plataformero/Interactivos/Slix/` (NPC `slix.tscn` + `tienda_slix.gd`). Cantidades y confianza en `EstadoJuego.inventario` / `confianza_slix` |
 | Pausa, opciones y partidas | `Escenas/Menus/menu_pausa.gd` (ventana de pausa, también la usa el menú principal) + `Menus/Comun/` (`panel_opciones.gd`, `panel_ranuras.gd`, `estilo_menu.gd`). Lógica en `estado_juego.gd` |
-| Menús | Herrero (mejoras), Lámpara (subir stats con esquirlas), HUD |
-| Sprites | `Heroe.png` (grilla 91x64). Enemigos: `Duende_mundo/combate.png`, `Arquero_mundo/combate.png` |
-| Herramientas | `Herramientas/armar_enemigos.py`, `Herramientas/construir_menu.gd` + fuentes en `Herramientas/fuentes/` (carpeta ignorada por Godot) |
+| Menús | Herrero (mejoras, cambian según el cuerpo poseído), Lámpara (subir stats con esquirlas), HUD |
+| Trampas y decoración | `Escenas/Plataformero/Trampas/` (dardos con placa, `pinchos`, `telarana_zona`) y `Escenas/Plataformero/Decoracion/decoracion.tscn` (antorchas, sarcófagos, telarañas colgantes) |
+| Sprites | `Sprites/Personaje/Heroe.png` (grilla 91x64). Enemigos: `Sprites/Enemigos/<Enemigo>/<Enemigo>_mundo.png` y `_combate.png` (ver tabla de abajo) |
+| Herramientas | `Herramientas/armar_enemigos.py` (hojas de enemigos), `armar_pinchos.py`, `armar_decoracion.py`, `construir_menu.gd` + fuentes en `Herramientas/fuentes/` (carpeta ignorada por Godot) |
 | Tipografías | `Tipografias/`: Jacquard 24 y Pixelify Sans (Google Fonts, licencia SIL OFL 1.1, archivos OFL incluidos) |
 
 ### Hoja del héroe (`Heroe.png`)
@@ -121,100 +124,28 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 - Hoja `Sprites/Plataformero/Pinchos.png` (4 cuadros) dibujada por `python Herramientas/armar_pinchos.py`, con el
   estilo de los pinchos del tileset (agujas grises con la punta manchada de sangre).
 
-### 2026-12-15 (8) — Herrero según el cuerpo poseído
-- `herrero_menu.gd`: si poseés un cuerpo, las dos mejoras toman su nombre e ícono (araña: Colmillos / Caparazón;
-  zombi: Garras / Carne curtida; esqueleto: Espadas curvas / Huesos reforzados; guerrero, duende y arquero también)
-  y el herrero saluda y comenta distinto (`CUERPOS`). Suben las mismas variables de siempre, así que lo mejorado
-  vale también para el caballero.
-
-### 2026-12-15 (7) — Sonido del yunque
-- `herrero.gd`: en el cuadro del golpe (4) suena `Audio/Escudo.wav` (bus Efectos), más fuerte cuanto más cerca está
-  el jugador (-9 dB al lado, nada a más de 220 px) y con un tono que varía un poco en cada golpe.
-
-### 2026-12-15 (6) — Herrero animado
-- El herrero ya no es parte del dibujo de la herrería: es un `AnimatedSprite2D` ("Herrero", hijo de `Sprite2D` en
-  `herrero.tscn`) que martilla el yunque en loop (6 frames, 8 fps). Tira hecha con Gemini en
-  `Herramientas/fuentes/herrero/herrero.webp`; se arma con `python Herramientas/armar_enemigos.py herrero` →
-  `Sprites/Plataformero/Herrero_martillo.png` + `herrero_frames.tres` (22 px de alto, limpieza "npc").
-- Del fondo `Sprites/Plataformero/Herrero.png` se borró el herrero pintado (x 40–54, y 70–90), rellenando con la
-  pared de al lado. El golpe del martillo cae sobre el yunque.
-- Probado en la Pantalla 2 con el caballero al lado. Pruebas: 122 OK.
-
-### 2026-12-15 (5) — Introducción quieta y cartel de turno más chico
-- Introducción: se sacó el acercamiento (se notaba como un temblor) y el fundido cruzado. Ahora las imágenes
-  quedan quietas y en cada cambio la anterior se va a negro (0,8 s) y la siguiente aparece desde negro (0,9 s).
-  El final (última imagen a negro a los 24,8 s y la última frase a oscuras) no cambió.
-- Combate (`hud_combate.gd` → `_armar_turno`, código de Tomás): el cartel "Tu turno / Turno enemigo" es más chico
-  (letra 14 en vez de 20, barra de 90x3, 110 px de ancho) y queda apoyado sobre la barra de habilidades, así la
-  telaraña de la araña (que vuela a ras del piso) se ve entera. **Avisarle a Tomás.**
-
-### 2026-12-15 (4) — Introducción más fluida y retrato de Slix
-- Introducción: fundidos cruzados más largos (1,6 s, centrados en el cambio y con curva suave) y un acercamiento
-  lento (3,5 %) en cada imagen. La última imagen se va a negro a los 24,8 s: la última frase del narrador
-  ("El nacimiento de una leyenda") se escucha a oscuras y el audio se apaga a los 29,7 s; después arranca el juego.
-  Logo 4,2 s.
-- Tienda de Slix: el retrato ya es Slix (`Sprites/Slix_retrato.png`, armado del dibujo `slix_base.webp` sin el
-  fondo magenta) en vez del duende guerrero. Asignado en `slix.tscn` → `retrato`.
-
-### 2026-12-15 (3) — Introducción de la historia
-- NUEVA PARTIDA pasa por `Escenas/Menus/Introduccion.tscn` antes del juego. Primero el logo del equipo
-  (`Videos/Imagenes/img1.png`, 3,6 s, en silencio) y después las 5 escenas de la historia con la música y el narrador
-  del video original (`Videos/Introduccion.ogg`, sacado de `Versiones/video trailer.mp4`).
-- Las escenas son capturas en buena calidad hechas por el usuario (`img2`..`img6`). Tiempos medidos en el video
-  original, en segundos del audio: Partida del Héroe 0–7,7 · Primera Noche 7,7–10,9 · Emboscada 10,9–15 ·
-  Muerte del Héroe 15–19,8 · Nacimiento de la Leyenda 19,8–30,5 (el narrador termina a los 29,5). Se ajustan en
-  `ESCENAS` de `introduccion.gd`.
-- Fundido cruzado de 0,9 s entre escenas (la nueva aparece encima de la anterior, sin oscurecer); al final la
-  imagen y el audio se apagan juntos (1,6 s). El reloj lo marca el audio, así no se desincroniza.
-- Cualquier tecla o clic la salta (no en los primeros 0,6 s). Aviso "Cualquier tecla para saltar" los primeros
-  segundos. El sonido va al bus Música.
-- Se descartó la primera versión con el video tal cual (`.ogv`): se veía con poca calidad.
-- Probado en el editor (capturas de cada escena y de los fundidos) y exportado sin errores. Pruebas: 122 OK.
-
-### 2026-12-15 (2) — Exportación a Windows
-- `export_presets.cfg` con el preset **Windows** (x86_64, un solo `.exe` con el juego adentro, sin consola).
-  Deja afuera `Pruebas/` y `Versiones/` (`Herramientas/` ya tiene `.gdignore`). Sale en `Exportar/`, ignorada en git.
-- Plantillas de exportación de Godot 4.7.1 instaladas en `%APPDATA%\Godot\export_templates\4.7.1.stable`.
-- **Cómo exportar**: en el editor, Proyecto › Exportar › Windows › Exportar proyecto (sin "modo depuración"), o:
-  `Godot_v4.7.1-stable_win64_console.exe --headless --path . --export-release "Windows" Exportar/ReHero.exe`
-- Probado: exporta sin errores ni avisos (`ReHero.exe`, 140 MB); el menú abre, NUEVA PARTIDA carga el mundo y la
-  consola no muestra errores. F1, F2, F3 y F10 (trucos) no andan en el `.exe` (sólo en el editor), como debe ser.
-
-### 2026-12-15 — Limpieza del repo
-- Borrados (nadie los usaba, revisado por nombre y por uid): `Sprites/Habilidades/TableroFinal.png`,
-  `Sprites/Habilidades/HabilidadBloqueada.png`, `Sprites/Enemigos/EnemigosSprites.png`,
-  `Sprites/Plataformero/LlaveFaltante.png` (con sus `.import`), `Escenas/Hud y Menus/FilaStat.tscn` y las capturas
-  de prueba `Herramientas/ubicacion_arquero.png`, `vista_previa_arquero.png`, `vista_previa_duende.png`.
-- Se quedan `Audio/Caminar.wav` y `Sprites/Tileset/Tileset1.png` (decisión del usuario).
-  `duende_hoja.jpg` ya no estaba.
-- Pruebas: 122 OK.
-
-### 2026-12-14 — Unión con la versión v9 de Tomás (rama `union-tomas`)
-- Se trajo todo lo de Tomás (base común `639301f`):
-  - El combate nuevo: ventana de 2,5 s, combos, Inspiración, eventos con rombo.
-  - El jefe Malakor (beta), el menú de trucos (F10), vida compartida y stats en combate.
-  - Carpetas por enemigo y filtro Nearest.
-  - CONTEXTO.md y DISENO_COMBATE.md.
-  - Sus entradas de registro, marcadas "Entrada de Tomás".
-- Efectos de estado: quedó el sistema de Tomás (`estados` en combate.gd) y se le sumó lo nuestro:
-  - **Quemadura**: 6% de la vida por turno.
-  - **Protegido**: los golpes hacen la mitad (`REDUCCION_PROTEGIDO`).
-  - Clave genérica en los kits: `"veneno"/"sangrado"/"quemadura": turnos` + `"prob"` (lista `ESTADOS_DE_GOLPE`).
-  - Íconos 12x12 en las placas (`iconos_estados.gd` + `hud.iconos_estados`). El texto muestra sólo los estados sin
-    ícono (expuesto, furia, anclado).
-  - Se borró `estados_combate.gd`. Danza de Huesos: sangrado 3 (60%). Escudazo y Red Venenosa quedan como los dejó
-    Tomás, con nuestros íconos.
-- Objetos en combate: las ranuras de Tomás muestran el inventario (`_actualizar_consumibles`). Un clic gasta el objeto
-  (`_usar_consumible` → `EstadoJuego.usar_objeto` → `_aplicar_objeto`): cura, antídoto (saca los estados negativos),
-  daño + estado de los pergaminos y protegido. No gasta la ventana. Se corrigió la posición del número de cantidad.
-- Tregua: quedó la **gracia de Tomás**. Se borró nuestra `tregua`.
-  `enemigo._revisar_contacto()` ahora no consulta un área con el monitoreo apagado.
-- Posesión: queda nuestra pregunta con las habilidades, más la regla `poseible` de Tomás (los jefes no se poseen).
-- Controles: Opciones › Controles ahora lista Crítico (Espacio) y Defensa perfecta (Shift). Tomás sacó las
-  acciones habilidad_1..3: las habilidades se usan con clic.
-- Guardado: ahora también guarda `flags` y `eventos_vistos`, los datos de historia de los eventos de Tomás.
-- Pruebas: `prueba_estados_combate.gd` usa el Combate real. Resultado: 122 OK, sin errores en consola.
-- `Versiones/` (zips de otros integrantes) va en `.gitignore` y tiene `.gdignore`.
+### 2026-12-13 al 2026-12-15 (resumido; el detalle está en el historial de git)
+- **Unión con la v9 de Tomás** (rama `union-tomas`, base `639301f`): combate nuevo (ventana de 2,5 s, combos,
+  Inspiración, eventos con rombo), Malakor (beta), menú de trucos F10, vida compartida, CONTEXTO.md y
+  DISENO_COMBATE.md. Efectos de estado: el sistema de Tomás (`estados` en combate.gd) + Quemadura (6%/turno),
+  Protegido (mitad de daño) e íconos 12x12 (`iconos_estados.gd`). Objetos en combate desde el inventario. Quedó la
+  gracia de Tomás (se borró nuestra tregua) y su regla `poseible` (los jefes no se poseen). El guardado incluye
+  `flags` y `eventos_vistos`.
+- **Limpieza del repo**: se borraron sprites y escenas que nadie usaba. Se quedan `Audio/Caminar.wav` y
+  `Sprites/Tileset/Tileset1.png` (decisión del usuario).
+- **Exportación a Windows**: preset "Windows" en `export_presets.cfg` (un solo `.exe`, sin `Pruebas/` ni `Versiones/`),
+  plantillas 4.7.1 instaladas. Exportar: Proyecto › Exportar › Windows (sin depuración) o
+  `Godot_v4.7.1-stable_win64_console.exe --headless --path . --export-release "Windows" Exportar/ReHero.exe`.
+  Los trucos (F1, F2, F3, F10) no andan en el `.exe`.
+- **Introducción** (`Escenas/Menus/Introduccion.tscn`, al tocar NUEVA PARTIDA): logo del equipo y 5 imágenes
+  quietas (`Videos/Imagenes/img1..img6`) con la música y el narrador del video original (`Videos/Introduccion.ogg`).
+  Cada cambio pasa por negro (sale 0,8 s, entra 0,9 s); los tiempos están en `ESCENAS` de `introduccion.gd` y el
+  reloj lo marca el audio. Se salta con cualquier tecla.
+- **Retrato de Slix** en su tienda (`Sprites/Slix_retrato.png`).
+- **Cartel de turno más chico** (`hud_combate.gd` → `_armar_turno`, código de Tomás) para que se vea la telaraña.
+- **Herrero**: animado martillando (`Herrero_martillo.png`, `herrero.tscn`), con sonido de yunque en cada golpe
+  según la distancia, y su menú usa nombre e ícono del cuerpo poseído (`CUERPOS` en `herrero_menu.gd`; suben las
+  mismas variables).
 
 ### Antes del 2026-12-13 (resumido; el detalle está en el historial de git)
 - 10/2026: duende guerrero y arquero con tiras de IA, detección y persecución, territorio, posesión, memoria del
@@ -225,27 +156,34 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
   sólo en el editor); pausa, opciones y partidas guardadas; inventario y Slix; menús del herrero y la lámpara;
   carpetas ordenadas; revisión de enemigos y tregua; efectos de estado; pruebas automáticas y README.
 
-## Pendientes del juego (ordenado el 2026-12-15)
+## Pendientes del juego (actualizado el 2026-12-16)
 
 Para entregar (nosotros):
-- [ ] **Zona 2 — La Ciénaga Negra** (se hace ahora, antes del final de la demo; ver más abajo). Arte: el tileset
-      sale de recolorear el de las catacumbas; Grimgor y decorados importantes los genera el usuario con Gemini.
-- [ ] **Sonidos propios de cada enemigo** (atacar, recibir daño, morir): en pausa. El código y unos sonidos CC0 de
-      prueba están en la rama `sonidos-enemigos` (commit `43e268d`), pero al usuario no le gustaron. Falta que elija
-      los sonidos (páginas: opengameart.org/content/80-cc0-creature-sfx y /skeletonsfxshortpack).
-- [ ] **Rompibles de las catacumbas (ataúd y pilar de huesos)**: en pausa, el usuario prefirió esperar. Hechos y
-      probados en la rama `rompibles-catacumbas` (commit `ad474ae`): ataúd 2 golpes / 2 esquirlas, pilar 3 golpes /
-      3 esquirlas, sólido (tapa pasillos de techo bajo). Lugares propuestos en el mensaje del commit. Para usarlos:
-      `git merge rompibles-catacumbas` y ponerlos en las pantallas.
-- [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar. (Las zonas de telaraña ya están.)
-- [ ] **Ejecutable (.exe)**: configurado y probado (2026-12-15). Falta sólo la exportación final, el 17, con lo de
-      Tomás unido. Ver "Cómo exportar" en el registro del 2026-12-15 (2).
-- [ ] **Final de la demo** (después de la zona 2): al vencer a Malakor hoy se vuelve al mundo y no pasa nada.
-      Falta pantalla de cierre y/o el paso a la zona 2.
-- [ ] **Créditos** (README y en el juego): el equipo se los divide.
-- [ ] **Partida completa de prueba** de punta a punta: al final, con todo unido.
+- [ ] **Jefe final: el Caballero Corrupto** (en curso). Es el caballero consumido por la oscuridad y puede poseer a
+      los enemigos que poseyó el jugador, en versión oscura.
+      - Tiras hechas con Gemini en `Herramientas/fuentes/jefe final y posesiones/` (sin commitear todavía):
+        `Caballero_corrupto/` (las 10 animaciones del héroe, fondo blanco) y `Arana_corrupta/`, `Esqueleto_corrupto/`,
+        `Guerrero_corrupto/`, `Zombie_corrupto/` (las mismas tiras que el original, fondo magenta).
+      - Faltan las 4 tiras de **transformación** (caballero → enemigo, 8 cuadros, se guardan como
+        `transformacion.jpeg` en cada carpeta); las están haciendo Fabri y Sofía. Al revés se reproduce por código.
+      - Después: armar las hojas con `armar_enemigos.py` (ojo: el guerrero corrupto trae un halo violeta que hay
+        que limpiar) y lo que falte del jefe (el usuario tiene que contar "el punto importante a futuro").
+      - Paleta del corrupto: #0D0C12, #181621, #262433, #383644, #575566, #8A889C y blanco #E8E8EE sólo en los ojos.
+- [ ] **Final de la demo** y **créditos** (README y en el juego): al vencer a Malakor hoy se vuelve al mundo y no
+      pasa nada.
 - [ ] Sacar los `print(...)` de depuración (`main.gd`, `cofre.gd`, `puerta.gd`, `llave.gd`, `trampa.gd`,
-      `destruible_base.gd`) cuando se termine de testear.
+      `destruible_base.gd`).
+- [ ] **Partida completa de prueba** de punta a punta y **exportación final** del `.exe`, con lo de Tomás unido.
+- [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
+
+En pausa (en ramas aparte, no están en el juego):
+- **Zona 2 — La Ciénaga Negra** (`zona2-cienaga`): tileset recoloreado, 4 pantallas C1–C4 armadas por
+  `armar_pantallas_cienaga.py` y revisadas. Falta: fondo de combate del pantano y Grimgor (arte con Gemini), la
+  entrada desde las catacumbas y el combate de Grimgor. Duende chamán a medias (sólo Idle y Hechizo).
+- **Sonidos propios de cada enemigo** (`sonidos-enemigos`, `43e268d`): el código anda; al usuario no le gustaron los
+  sonidos CC0 de prueba. Falta elegir otros.
+- **Ataúd y pilar de huesos rompibles** (`rompibles-catacumbas`, `ad474ae`): hechos y probados; lugares propuestos
+  en el mensaje del commit. Para usarlos: `git merge rompibles-catacumbas` y ponerlos en las pantallas.
 
 Los hace Tomás:
 - [ ] Música de combate y del jefe.
@@ -253,12 +191,6 @@ Los hace Tomás:
 - [ ] Mensaje de Malakor "el cuerpo muerto que poseés" sin chequear `EstadoJuego.poseido` (`jefe_malakor.gd:61`).
 - [ ] Equilibrio del combate (vida, daño y enfriamientos en `kits_combate.gd`; ritmo del bot en `combate.gd`).
 - [ ] Contarle que el cartel de turno quedó más chico (2026-12-15 (5)) para que se vea la telaraña.
-
-Zona 2 — La Ciénaga Negra (decidido hacerla el 2026-12-15, en una rama aparte para no tocar la demo):
-- GDD: verdes pantanosos y marrones, árboles negros, raíces, charcos de fango venenoso, faroles goblin.
-  Enemigos: goblin guerrero, arquero y chamán, lobo, orco. Jefe: Grimgor, el ogro (2 fases).
-- Ya hechos y en el juego: duende guerrero (kit `duende`) y duende arquero (kit `arquero`). Chamán a medias
-  (sólo Idle y Hechizo). Falta: tileset pantano, salas, jefe (arte + script con la base `jefe_combate.gd`).
 
 Notas:
 - Pantallas 3, 7 y 8 sin enemigos **a propósito**: son salas de trampas (dardos con placas) y en la 3 está Slix.
@@ -282,16 +214,8 @@ jefes, los 3 finales morales, Extras, modo demo automático.
 antídoto, pergamino de fuego, de trueno y de protección. Cortarlos en `Sprites/Objetos/<id>.png` (ids en
 `objetos.gd`): el juego los toma solo.
 
-## Prompt para las tiras (IA de imágenes)
-Adjuntar: imagen del duende (`fuentes/duende_referencia.webp`) + la fila del héroe de esa animación.
-Pedir: pixel art, una fila de N frames, **todos mirando a la izquierda**, mismo tamaño y misma línea
-de pies, sin antialias, contorno oscuro de 1 px, **fondo magenta plano #FF00FF**, sin texto ni grilla.
-Guardar en PNG (no jpg) en `Herramientas/fuentes/`.
-
-## Duende chamán (a medias, sirve para la zona 2)
-- Referencia: `Herramientas/fuentes/chaman_referencia.webp` (mira a la DERECHA: pedir que lo espejen).
-- Hechas: `chaman_idle.png` (5) y `chaman_hechizo.png` (6, el orbe se forma en la mano y se lanza).
-- [ ] **Rehacer Correr**: `chaman_correr_FONDO_NEGRO_rehacer.png` salió con fondo NEGRO (el script sólo saca el magenta;
-      con fondo negro se borraría también el contorno) y casi sin movimiento de piernas. Pedir 8 frames, fondo #FF00FF.
-- [ ] `chaman_herido.png` (4) · [ ] `chaman_muerte.png` (8) · [ ] `chaman_orbe.png` (4, proyectil aparte)
-- [ ] Implementarlo (kit de combate, comportamiento en el plataformero) cuando estén al menos Idle, Hechizo, Orbe y Muerte.
+## Tiras con IA (Gemini): reglas que funcionaron
+- Una fila de N cuadros iguales, **todos mirando a la izquierda**, misma línea de pies, sin texto ni grilla.
+- Fondo plano **magenta #FF00FF** (el script lo saca; un fondo negro borraría también el contorno).
+- Adjuntar la tira de referencia de esa animación y decir la cantidad exacta de cuadros.
+- Guardar en `Herramientas/fuentes/<zona>/<enemigo>/` y sumar la tira en `ENEMIGOS` de `armar_enemigos.py`.
