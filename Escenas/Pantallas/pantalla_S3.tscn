@@ -12,14 +12,6 @@ tile_map_data = PackedByteArray("AAD2//v/BAAFAAIAADD2/wMABAAFAAIAABD3//v/BAACAAM
 
 [node name="Decoracion" type="Node2D" parent="."]
 
-[node name="SarcofagoParado1" parent="Decoracion" instance=ExtResource("96_deco")]
-position = Vector2(-144, 48)
-tipo = 2
-
-[node name="Sarcofago1" parent="Decoracion" instance=ExtResource("96_deco")]
-position = Vector2(-16, 48)
-tipo = 1
-
 [node name="Antorcha1" parent="Decoracion" instance=ExtResource("96_deco")]
 position = Vector2(104, 8)
 

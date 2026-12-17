@@ -28,10 +28,6 @@ tile_set = ExtResource("1_em1ac")
 
 [node name="Decoracion" type="Node2D" parent="."]
 
-[node name="Sarcofago1" parent="Decoracion" instance=ExtResource("96_deco")]
-position = Vector2(-48, 80)
-tipo = 1
-
 [node name="Antorcha1" parent="Decoracion" instance=ExtResource("96_deco")]
 position = Vector2(72, 24)
 

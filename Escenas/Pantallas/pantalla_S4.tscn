@@ -24,10 +24,6 @@ tile_map_data = PackedByteArray("AAAFAPv/AQAAAAAADgD5////AQAAAAAADgACAAQAAQAAAAA
 
 [node name="Decoracion" type="Node2D" parent="."]
 
-[node name="Sarcofago1" parent="Decoracion" instance=ExtResource("96_deco")]
-position = Vector2(-224, 0)
-tipo = 1
-
 [node name="Camara" type="Marker2D" parent="." unique_id=1709169705]
 
 [node name="Salida1" parent="." unique_id=62743793 instance=ExtResource("2_o8nvg")]

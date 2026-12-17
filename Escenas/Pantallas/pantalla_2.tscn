@@ -29,10 +29,6 @@ tile_set = ExtResource("1_m6uol")
 
 [node name="Decoracion" type="Node2D" parent="."]
 
-[node name="Sarcofago1" parent="Decoracion" instance=ExtResource("96_deco")]
-position = Vector2(48, 144)
-tipo = 1
-
 [node name="Camara" type="Marker2D" parent="." unique_id=415852321]
 
 [node name="Salidas" type="Node2D" parent="." unique_id=2019231219]
