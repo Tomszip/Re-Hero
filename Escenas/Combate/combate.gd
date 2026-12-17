@@ -1002,15 +1002,44 @@ func _actualizar_hud() -> void:
 	var maximos: Array = kit_jugador["habilidades"].map(func(h): return h["cooldown"])
 	hud.habilidades(enfriamiento[true], maximos, puede_actuar and not ocupado and not combate_terminado)
 
-# Retrato para la placa: la cabeza del primer frame de "Idle".
+# Retrato para la placa: cabeza y hombros del primer frame de "Idle". La cabeza se busca como la franja de
+# columnas con más píxeles en la parte de arriba, así una espada o un brazo estirado no corren el recorte.
+# Los bichos anchos y macizos (la araña) muestran el frente entero (miran a la izquierda).
 func _retrato(frames: SpriteFrames) -> Texture2D:
 	var img: Image = frames.get_frame_texture("Idle", 0).get_image()
-	var usado := img.get_used_rect()
-	var lado := int(usado.size.y * 0.42)
-	var arriba := img.get_region(Rect2i(usado.position.x, usado.position.y, usado.size.x, maxi(lado / 3, 1))).get_used_rect()
-	var cx := usado.position.x + arriba.position.x + arriba.size.x / 2
-	var caja := Rect2i(cx - lado / 2, usado.position.y - 2, lado, lado).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
-	return ImageTexture.create_from_image(img.get_region(caja))
+	img.convert(Image.FORMAT_RGBA8)
+	var u := img.get_used_rect()
+	var alto := u.size.y
+	var lleno := 0
+	for y in range(u.position.y, u.end.y):
+		for x in range(u.position.x, u.end.x):
+			if img.get_pixel(x, y).a > 0.5:
+				lleno += 1
+	var ancho_y_macizo: bool = float(lleno) / alto > alto * 0.9
+	var lado: int = alto if ancho_y_macizo else int(alto * 0.55)
+	var cx: int = u.position.x + lado / 2
+	if not ancho_y_macizo:
+		var filas := int(lado * 0.6)
+		var ventana := maxi(int(lado * 0.6), 1)
+		var cols := PackedInt32Array()
+		cols.resize(img.get_width())
+		for x in range(u.position.x, u.end.x):
+			for y in range(u.position.y, mini(u.position.y + filas, u.end.y)):
+				if img.get_pixel(x, y).a > 0.5:
+					cols[x] += 1
+		var mejor := -1
+		for x0 in range(u.position.x, maxi(u.end.x - ventana + 1, u.position.x + 1)):
+			var suma := 0
+			for x in range(x0, mini(x0 + ventana, img.get_width())):
+				suma += cols[x]
+			if suma > mejor:
+				mejor = suma
+				cx = x0 + ventana / 2
+	var caja := Rect2i(cx - lado / 2, u.position.y - 2, lado, lado)
+	var lienzo := Image.create(lado, lado, false, Image.FORMAT_RGBA8)
+	var dentro := caja.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	lienzo.blit_rect(img, dentro, dentro.position - caja.position)
+	return ImageTexture.create_from_image(lienzo)
 
 func _revisar_fin_combate() -> void:
 	if jugador_hp <= 0 and not combate_terminado:
