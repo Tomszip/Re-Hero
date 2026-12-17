@@ -86,6 +86,14 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-16 — Arreglos: sarcófagos fuera, retratos del combate y cuerpo abandonado
+- Se sacaron los 7 sarcófagos de la decoración (quedaban mal y en lugares imprecisos). El tipo sigue existiendo en
+  `decoracion.gd` pero no hay ninguno puesto.
+- Retratos de las placas de combate (`combate.gd` → `_retrato`): cabeza y hombros centrados en la cabeza (la
+  franja de columnas con más píxeles arriba, así las espadas no corren el recorte); la araña muestra el frente.
+- Cuerpo que queda tirado al poseer (`estado_juego.gd` → `_dejar_cuerpo_tirado`): tenía `z_index -1` y la pared
+  del fondo lo tapaba a medias. Ahora va justo después de las capas de baldosas de la pantalla.
+
 ### 2026-12-16 — Zonas de telaraña (GDD, Necrópolis)
 - `Escenas/Plataformero/Trampas/telarana_zona.tscn` + `telarana_zona.gd` (@tool; `ancho` y `alto` en baldosas, el
   dibujo se teje solo). Adentro: velocidad x0,35, salto corto (x0,65 → ~23 px) y veneno -3 de vida cada 1,2 s con

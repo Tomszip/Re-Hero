@@ -281,9 +281,18 @@ func _dejar_cuerpo_tirado(jugador: Node2D, enemigo: Node2D) -> void:
 	cuerpo.frame = anim_jugador.sprite_frames.get_frame_count("Muerte") - 1
 	cuerpo.offset = anim_jugador.offset
 	cuerpo.flip_h = anim_jugador.flip_h
-	cuerpo.z_index = -1
-	# Lo colgamos de la misma pantalla que el enemigo, así se oculta con ella.
-	enemigo.get_parent().add_child(cuerpo)
+	# Lo colgamos de la misma pantalla que el enemigo, así se oculta con ella. Va justo después de las capas de
+	# baldosas (delante de la pared del fondo, detrás de enemigos y objetos). Antes tenía z_index -1 y la pared
+	# del fondo lo tapaba: se veía cortado a la mitad.
+	var pantalla := enemigo.get_parent()
+	if pantalla.name == "Enemigos":
+		pantalla = pantalla.get_parent()
+	var indice := 0
+	for hijo in pantalla.get_children():
+		if hijo is TileMapLayer or hijo.name == "Decoracion":
+			indice = hijo.get_index() + 1
+	pantalla.add_child(cuerpo)
+	pantalla.move_child(cuerpo, indice)
 	cuerpo.global_transform = anim_jugador.global_transform   # misma posición, tamaño y lado al que mira
 
 func _fundido(alfa: float) -> void:
