@@ -73,7 +73,7 @@ const NOMBRE_REGION := "Necrópolis"   # se muestra en la pausa y en las ranuras
 const MENU_PAUSA := preload("res://Escenas/Menus/menu_pausa.gd")
 var tiempo_jugado := 0.0                 # segundos de la partida actual
 var _partida_a_restaurar: Dictionary = {}
-var _nodos_iniciales: Array[NodePath] = []   # lo que había en Region al cargar el mundo
+var _nodos_iniciales: Array[String] = []     # claves (_clave_mundo) de lo que había en Region al cargar el mundo
 var _menu_pausa: CanvasLayer = null
 
 # --- Inventario del espíritu (consumibles) y el vendedor Slix ---
@@ -896,17 +896,18 @@ func _posiciones_de_cadaveres(mundo: Node) -> Dictionary:
 # Qué cambió en el mundo desde que se cargó: objetos que ya no están (llaves
 # juntadas, cajas y paredes rotas...) y puertas, cofres y palancas abiertos.
 func _estado_del_mundo(mundo: Node) -> Dictionary:
+	var actuales := _nodos_por_clave(mundo)
 	var quitados: Array[String] = []
-	for ruta in _nodos_iniciales:
-		if not mundo.has_node(ruta):
-			var padre := NodePath(String(ruta).get_base_dir())
-			if mundo.has_node(padre) or String(padre) == "":
-				quitados.append(String(ruta))
+	for clave in _nodos_iniciales:
+		if not actuales.has(clave):
+			var padre := _padre_de_clave(clave)
+			if actuales.has(padre) or mundo.has_node(NodePath(padre)) or padre == "":
+				quitados.append(clave)
 	var objetos := {}
 	var region := mundo.get_node_or_null("Region")
 	if region:
 		for n in region.find_children("*", "", true, false):
-			var ruta := String(mundo.get_path_to(n))
+			var ruta := _clave_mundo(mundo, n)
 			if "esta_bloqueada" in n and not n.esta_bloqueada:
 				objetos[ruta] = "abierta"
 			elif "esta_bloqueado" in n and not n.esta_bloqueado:
@@ -914,6 +915,37 @@ func _estado_del_mundo(mundo: Node) -> Dictionary:
 			elif "esta_activada" in n and n.esta_activada:
 				objetos[ruta] = "activada"
 	return {"quitados": quitados, "objetos": objetos}
+
+# Clave estable de un nodo del mundo para el guardado. Los objetos pintados como
+# escenas en un TileMapLayer (llaves, cofres, puertas, urnas...) reciben nombres
+# automáticos (@Area2D@148) que cambian cada vez que se arma el mundo: a esos se los
+# reconoce por su capa y su celda ("Region/Pantalla1/Interactivos#12,5"). El resto,
+# por su ruta.
+func _clave_mundo(mundo: Node, n: Node) -> String:
+	var padre := n.get_parent()
+	if padre is TileMapLayer and String(n.name).begins_with("@"):
+		var celda: Vector2i = (padre as TileMapLayer).local_to_map(n.position)
+		return "%s#%d,%d" % [mundo.get_path_to(padre), celda.x, celda.y]
+	return String(mundo.get_path_to(n))
+
+func _padre_de_clave(clave: String) -> String:
+	return clave.get_slice("#", 0) if "#" in clave else clave.get_base_dir()
+
+# Clave -> nodo de todo lo que hay ahora en Region.
+func _nodos_por_clave(mundo: Node) -> Dictionary:
+	var d := {}
+	var region := mundo.get_node_or_null("Region")
+	if region:
+		d[String(mundo.get_path_to(region))] = region
+		for n in region.find_children("*", "", true, false):
+			d[_clave_mundo(mundo, n)] = n
+	return d
+
+# Nodo de una clave guardada (también acepta rutas de partidas viejas).
+func _nodo_de_clave(mundo: Node, nodos: Dictionary, clave: String) -> Node:
+	if nodos.has(clave):
+		return nodos[clave]
+	return null if "#" in clave else mundo.get_node_or_null(NodePath(clave))
 
 # Carga la ranura: deja el estado global listo y abre el mundo; al terminar de
 # armarse, Main llama a mundo_listo() y ahí se acomodan el jugador y los objetos.
@@ -987,10 +1019,8 @@ func mundo_listo(mundo: Node) -> void:
 	if not is_instance_valid(mundo):
 		return
 	_nodos_iniciales.clear()
-	var region := mundo.get_node_or_null("Region")
-	if region:
-		for n in region.find_children("*", "", true, false):
-			_nodos_iniciales.append(mundo.get_path_to(n))
+	for clave in _nodos_por_clave(mundo):
+		_nodos_iniciales.append(clave)
 	if not d.is_empty():
 		_restaurar_objetos(mundo, d.get("mundo", {}))
 	# Los cuerpos que el jugador fue dejando tirados vuelven a su lugar.
@@ -1004,13 +1034,14 @@ func posicion_cadaver(id_enemigo: String) -> Vector2:
 	return Vector2.INF
 
 func _restaurar_objetos(mundo: Node, m: Dictionary) -> void:
+	var nodos := _nodos_por_clave(mundo)
 	for ruta in m.get("quitados", []):
-		var n := mundo.get_node_or_null(NodePath(ruta))
+		var n := _nodo_de_clave(mundo, nodos, str(ruta))
 		if n:
 			n.queue_free()
 	var objetos: Dictionary = m.get("objetos", {})
 	for ruta in objetos:
-		var n := mundo.get_node_or_null(NodePath(ruta))
+		var n := _nodo_de_clave(mundo, nodos, str(ruta))
 		if n == null:
 			continue
 		match objetos[ruta]:

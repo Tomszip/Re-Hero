@@ -49,6 +49,48 @@ func correr(t) -> void:
 	var zombi2 = t.enemigos(cargado).filter(func(e): return e.kit_combate == "zombi")[0]
 	t.iguales(zombi2.estado, ESTADO_DERROTADO, "un enemigo vencido sigue vencido")
 
+	await _objetos_con_nombre_automatico(t, ej)
+
 	DirAccess.remove_absolute(ej.ruta_partida(RANURA))
 	DirAccess.remove_absolute(ej.ruta_miniatura(RANURA))
 	t.afirmar(ej.info_partida(RANURA).is_empty(), "la ranura de prueba se borra al terminar")
+
+# Los objetos pintados como escenas en un TileMapLayer tienen nombres automáticos
+# (@Area2D@148) que cambian en cada carga: el mundo tiene que acordarse igual de ellos.
+# Se guarda y se carga dos veces seguidas (lo mismo pasa al descansar en una lámpara).
+func _objetos_con_nombre_automatico(t, ej) -> void:
+	var mundo = t.current_scene
+	var j = mundo.get_node("Jugador")
+	var de_capa := func(script: String) -> Node:
+		for n in mundo.get_node("Region").find_children("@*", "", true, false):
+			if n.get_parent() is TileMapLayer and n.get_script() and String(n.get_script().resource_path).ends_with(script):
+				return n
+		return null
+	var llave: Node = de_capa.call("llave.gd")
+	var puerta: Node = de_capa.call("puerta.gd")
+	var cofre: Node = de_capa.call("cofre.gd")
+	var urna: Node = de_capa.call("destruible_base.gd")
+	t.afirmar(llave and puerta and cofre and urna, "hay llave, puerta, cofre y urna con nombre automático")
+	if not (llave and puerta and cofre and urna):
+		return
+	var c_llave: String = ej._clave_mundo(mundo, llave)
+	var c_puerta: String = ej._clave_mundo(mundo, puerta)
+	var c_cofre: String = ej._clave_mundo(mundo, cofre)
+	var c_urna: String = ej._clave_mundo(mundo, urna)
+	t.afirmar("#" in c_llave, "se los reconoce por capa y celda, no por el nombre")
+	j.llaves = 5
+	llave._al_entrar(j)
+	puerta.desbloquear(j)
+	cofre.interactuar(j)
+	urna._destruir()
+	await t.esperar(5)
+
+	for vuelta in [1, 2]:
+		t.afirmar(ej.guardar_partida(RANURA), "guardar con los objetos usados (vuelta %d)" % vuelta)
+		ej.cargar_partida(RANURA)
+		await t.esperar(150)
+		var nodos: Dictionary = ej._nodos_por_clave(t.current_scene)
+		t.afirmar(not nodos.has(c_llave), "la llave juntada no vuelve (vuelta %d)" % vuelta)
+		t.afirmar(not nodos.has(c_urna), "la urna rota no vuelve (vuelta %d)" % vuelta)
+		t.afirmar(nodos.has(c_puerta) and not nodos[c_puerta].esta_bloqueada, "la puerta sigue abierta (vuelta %d)" % vuelta)
+		t.afirmar(nodos.has(c_cofre) and not nodos[c_cofre].esta_bloqueado, "el cofre sigue abierto (vuelta %d)" % vuelta)

@@ -25,7 +25,7 @@ Repo y ramas:
 - `Versiones/` (zips de otros integrantes) y `Exportar/` (ejecutables) están ignoradas: no viajan con git.
 
 Probar:
-- Pruebas: `<Godot_console> --headless --path . -s res://Pruebas/correr_pruebas.gd` → **244 casos OK**
+- Pruebas: `<Godot_console> --headless --path . -s res://Pruebas/correr_pruebas.gd` → **256 casos OK**
   (una suite sola: agregar `-- prueba_tutorial`). Reimportar: `<Godot_console> --headless --path . --import`.
 - Capturas para revisar cambios: script SceneTree en una carpeta temporal (fuera del proyecto) que llama
   `EstadoJuego.nueva_partida()`, cambia a `res://Escenas/Main.tscn`, espera con `create_timer(s, true, false, true)`
@@ -109,6 +109,18 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 (3) escena heredada de `enemigo.tscn` cambiando `Sprite2D.sprite_frames` y `frames_combate` (ver `arquero.tscn`).
 
 ## Registro de cambios
+
+### 2026-12-18 — Memoria del mundo: llaves, puertas, cofres y urnas no vuelven al descansar, cargar o morir
+- Problema: al descansar en la lámpara (que rearma el mundo, `revivir_enemigos`) o al cargar una partida volvían
+  llaves juntadas, puertas y cofres cerrados y urnas o cajas rotas. Eran los objetos pintados como escenas en un
+  TileMapLayer: Godot les pone nombres automáticos (`@Area2D@148`) que cambian cada vez que se arma el mundo, y el
+  guardado los buscaba por ruta. Eran 9 de 18 llaves, 9 de 18 cofres, 4 de 10 puertas y 41 de 53 rompibles.
+- Arreglo en `estado_juego.gd`: `_clave_mundo` identifica a esos objetos por capa y celda
+  (`Region/Pantalla1/Interactivos#12,5`); el resto sigue por ruta. Lo usan `_estado_del_mundo`, `mundo_listo` y
+  `_restaurar_objetos`. Las rutas de partidas viejas se siguen leyendo.
+- Prueba nueva en `prueba_guardado.gd`: llave, puerta, cofre y urna con nombre automático, guardar y cargar dos
+  veces seguidas. 256 casos OK.
+- Los enemigos vencidos siguen reviviendo al descansar en la lámpara (regla de Tomás del 2026-12-18); no se tocó.
 
 ### 2026-12-18 — Fuera los `print` de depuración
 - Borrados los que contaban cosas normales del juego: llave recogida (`llave.gd`), puerta y cofre cerrados
@@ -436,8 +448,8 @@ Los hace Tomás:
 Notas:
 - Pantallas 3, 7 y 8 sin enemigos **a propósito**: son salas de trampas (dardos con placas) y Slix estaba en la 3 y ahora está en la S2.
   Ya eran así en el diseño original del equipo; los duendes se agregaron el 17/10 y se sacaron el 20/11.
-- Guardado: si un TileMap tiene dos escenas iguales (ej. dos llaves), sus nombres automáticos pueden variar y una
-  llave juntada podría volver al cargar.
+- Guardado: los objetos pintados como escenas en un TileMapLayer se guardan por capa y celda
+  (`_clave_mundo` en `estado_juego.gd`). Si se mueve uno de lugar en el editor, en las partidas viejas vuelve a aparecer.
 
 Opcionales (si sobra tiempo):
 - [ ] Íconos de los objetos de Slix (sección de abajo): hoy se dibujan por código.
