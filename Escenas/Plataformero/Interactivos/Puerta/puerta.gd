@@ -22,8 +22,6 @@ func desbloquear(jugador: Node2D) -> void:
 		if jugador.has_method("usar_llave") and jugador.usar_llave():
 			esta_bloqueada = false
 			_actualizar_estado()
-		else:
-			print("[PUERTA] Está cerrada con llave. Necesitas una.")
 
 func _actualizar_estado() -> void:
 	sprite_candado.visible = esta_bloqueada

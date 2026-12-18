@@ -26,12 +26,10 @@ func interactuar(jugador: Node2D) -> void:
 			esta_bloqueado = false
 			_actualizar_visual()
 			_soltar_recompensas()
-		else:
-			print("[COFRE] Está cerrado. Necesitas una llave.")
-			
+
 func _soltar_recompensas() -> void:
 	if esquirla_escena == null or spawn_punto == null:
-		print("[COFRE] Faltan nodos de recompensa por configurar en el editor.")
+		push_warning("[COFRE] Faltan nodos de recompensa por configurar en el editor: %s" % name)
 		return
 		
 	randomize()

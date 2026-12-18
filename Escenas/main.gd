@@ -83,7 +83,7 @@ func _ready() -> void:
 			camara.global_position = centro.global_position
 		EstadoJuego.registrar_inicio(pantalla_inicial, jugador.global_position)
 	else:
-		print("[MAIN] Error: La pantalla '", pantalla_inicial, "' no está dentro del nodo Region.")
+		push_warning("[MAIN] La pantalla '%s' no está dentro del nodo Region." % pantalla_inicial)
 
 	# Si se está cargando una partida guardada, acá se acomodan el jugador y el mundo.
 	EstadoJuego.mundo_listo(self)
@@ -117,14 +117,14 @@ func mostrar_pantalla(nombre: String) -> void:
 # Cambio de sala directo (lo usan los trucos y el paso completo por una Salida).
 func cambiar_camara_a_pantalla(nombre_destino: String, _salida: Area2D = null) -> void:
 	if not region.has_node(nombre_destino):
-		print("[MAIN] Error: No se encontró la pantalla destino en Region: ", nombre_destino)
+		push_warning("[MAIN] No se encontró la pantalla destino en Region: %s" % nombre_destino)
 		return
 	var nivel_nuevo: Node2D = region.get_node(nombre_destino)
 	if nivel_nuevo == _pantalla_actual_nodo:
 		return
 	var centro := nivel_nuevo.find_child("Camara", true, false) as Marker2D
 	if centro == null:
-		print("[MAIN] Error: La pantalla ", nombre_destino, " no tiene un Marker2D llamado 'Camara'.")
+		push_warning("[MAIN] La pantalla %s no tiene un Marker2D llamado 'Camara'." % nombre_destino)
 		return
 	_debug("CAMBIA %s -> %s" % [_pantalla_actual_nodo.name if _pantalla_actual_nodo else "-", nombre_destino])
 	_transicion_suave_camara(_pantalla_actual_nodo, nivel_nuevo, centro)

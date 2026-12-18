@@ -6,9 +6,10 @@ Final de la materia Desarrollo de Videojuegos.
 ## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-18, día de la entrega)
 
 **Dónde quedamos:** unida en `union-tomas` la versión final de Tomás ("señor de las tinieblas": jefe final,
-finales, espejo, corona, HUD de combate y menús en cartas) y F3 limitado al editor. **Sin subir todavía.**
-Lo siguiente, por orden: **textos de los finales + créditos** → **sacar `print` de depuración** → **partida
-completa + exportación final**. Detalle en "Pendientes del juego".
+finales, espejo, corona, HUD de combate y menús en cartas), F3 limitado al editor y `print` de depuración
+sacados. **Sin subir todavía.**
+Lo siguiente, por orden: **textos de los finales + créditos** → **partida completa + exportación final**.
+Detalle en "Pendientes del juego".
 
 Quién es quién (equipo STTF):
 - El usuario que trabaja con Claude es **Tomás Lucero** (GitHub `Tomszip`): plataformero y sistemas.
@@ -108,6 +109,14 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 (3) escena heredada de `enemigo.tscn` cambiando `Sprite2D.sprite_frames` y `frames_combate` (ver `arquero.tscn`).
 
 ## Registro de cambios
+
+### 2026-12-18 — Fuera los `print` de depuración
+- Borrados los que contaban cosas normales del juego: llave recogida (`llave.gd`), puerta y cofre cerrados
+  (`puerta.gd`, `cofre.gd`; el `else` quedó vacío y se sacó).
+- Los que avisan de una escena mal armada pasan a `push_warning` (salen en el depurador de Godot, con el nombre
+  del nodo): pantallas y cámara en `main.gd`, recompensas del cofre y de `destruible_base.gd`, dardo de
+  `trampa.gd`. En una partida normal no sale ninguno.
+- Quedan sólo los `[SALAS]` de `main.gd`, que salen con F3 en el editor. 244 casos OK, consola limpia.
 
 ### 2026-12-18 — F3 (debug de salas) sólo en el editor
 - `main.gd` → `_unhandled_input`: sale si `not OS.is_debug_build()`, igual que los trucos (F9, F10). En el `.exe`
@@ -392,8 +401,7 @@ Para entregar (nosotros):
 - [ ] **Textos de los finales** y **créditos** (README y en el juego): la pantalla ya existe
       (`PantallaFinal.tscn`, de Tomás) con 3 finales (bueno, malo y Falso Héroe) y textos provisorios en
       `pantalla_final.gd`. Faltan los textos definitivos y los créditos del equipo.
-- [ ] Sacar los `print(...)` de depuración (`main.gd`, `cofre.gd`, `puerta.gd`, `llave.gd`, `trampa.gd`,
-      `destruible_base.gd`). Los `[SALAS]` de `main.gd` sólo salen con F3 (editor).
+- [x] Sacar los `print(...)` de depuración (2026-12-18).
 - [ ] **Partida completa de prueba** de punta a punta y **exportación final** del `.exe`, con lo de Tomás unido.
 - [x] **Unir la versión final de Tomás** (2026-12-18).
 - [x] **Tutorial del plataformero y del combate** (2026-12-17).

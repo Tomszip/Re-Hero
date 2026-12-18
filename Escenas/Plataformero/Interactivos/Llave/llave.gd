@@ -19,5 +19,4 @@ func _al_entrar(body: Node2D) -> void:
 	if body.name == "Jugador" or body.is_in_group("jugador"):
 		if body.has_method("recolectar_llave"):
 			body.recolectar_llave()
-			print("[LLAVE] ¡Llave recogida! Total de llaves: ", body.llaves)
 			queue_free()

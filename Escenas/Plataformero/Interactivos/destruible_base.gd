@@ -58,7 +58,7 @@ func _destruir() -> void:
 
 func soltar_loot() -> void:
 	if esquirla_escena == null or spawn_punto == null:
-		print("[DESTRUIBLE] Faltan configurar nodos de recompensa en: ", name)
+		push_warning("[DESTRUIBLE] Faltan configurar nodos de recompensa en: %s" % name)
 		return
 
 	randomize()

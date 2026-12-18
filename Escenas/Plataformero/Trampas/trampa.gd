@@ -18,7 +18,7 @@ func _ready() -> void:
 
 func disparar() -> void:
 	if escena_dardo == null:
-		print("[TRAMPA] Error: No se asignó la escena del dardo.")
+		push_warning("[TRAMPA] No se asignó la escena del dardo: %s" % name)
 		return
 		
 	var nuevo_dardo = escena_dardo.instantiate()
