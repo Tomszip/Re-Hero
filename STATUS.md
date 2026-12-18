@@ -3,25 +3,44 @@
 Plataformero 2D pixel art con combate por turnos (Godot 4.7, GL Compatibility).
 Final de la materia Desarrollo de Videojuegos.
 
-## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-16, entrega 2026-12-18)
+## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-18, día de la entrega)
 
-- Rama de trabajo: `union-tomas` (ya incluye la v12 de Tomás, 2026-12-17). Se sube con `git push mio union-tomas:main` (`mio` = Tomszip/Re-Hero, Tomás es
-  colaborador). `origin` (CalIBack/Re-Hero) quedó viejo y no se toca. Subido hasta `e03b9cc` (unión con la v12).
+**Dónde quedamos:** versión final subida a `Tomszip/Re-Hero` (`main`). Hecho y probado: tutorial del plataformero y
+del combate, tooltips con estilo, unión con la v12 de Tomás y la presentación (`Herramientas/presentacion/`).
+Lo siguiente, por orden: **unir la próxima versión de Tomás** → **final de la demo + créditos** → **sacar `print`
+de depuración** → **partida completa + exportación final**. Detalle en "Pendientes del juego".
 
+Quién es quién (equipo STTF):
+- El usuario que trabaja con Claude es **Tomás Lucero** (GitHub `Tomszip`): plataformero y sistemas.
+- "**Tomás**" en este archivo = el compañero **Thomas Fernandez**: jefes, combate, música de combate/jefe y sala de
+  Malakor. **No tocar su parte**; si hace falta, cambio mínimo y anotado para él.
+- Arte y sonido: Sofía Acosta y Fabrizio Lasas.
+
+Repo y ramas:
+- Rama de trabajo: `union-tomas` (incluye la v12 de Tomás). Se sube con `git push mio union-tomas:main`
+  (`mio` = https://github.com/Tomszip/Re-Hero.git). `origin` (CalIBack/Re-Hero) quedó viejo y no se toca.
 - Ramas en pausa (no están en el juego): `zona2-cienaga`, `sonidos-enemigos`, `rompibles-catacumbas`.
-- No commitear `Herramientas/fuentes/catacumbas/jefe/` (arte del jefe de Tomás). `Versiones/` y `Exportar/` están ignoradas.
-- Pruebas: `Godot_console --headless --path . -s res://Pruebas/correr_pruebas.gd` → 122 casos OK.
-- **En curso**: jefe final (Caballero Corrupto) y las versiones oscuras de los enemigos. Ver "Jefe final" en pendientes.
-- Lo que falta está en "Pendientes del juego" (abajo).
+- **Nunca commitear** `Herramientas/fuentes/catacumbas/jefe/` (arte del jefe de Tomás, se copia a mano entre PCs).
+- `Versiones/` (zips de otros integrantes) y `Exportar/` (ejecutables) están ignoradas: no viajan con git.
+
+Probar:
+- Pruebas: `<Godot_console> --headless --path . -s res://Pruebas/correr_pruebas.gd` → **147 casos OK**
+  (una suite sola: agregar `-- prueba_tutorial`). Reimportar: `<Godot_console> --headless --path . --import`.
+- Capturas para revisar cambios: script SceneTree en una carpeta temporal (fuera del proyecto) que llama
+  `EstadoJuego.nueva_partida()`, cambia a `res://Escenas/Main.tscn`, espera con `create_timer(s, true, false, true)`
+  y guarda `root.get_texture().get_image()` después de `await RenderingServer.frame_post_draw`. Correrlo sin
+  `--headless` (con ventana) para que dibuje.
+- Godot en la PC de siempre: `C:/Users/Usuario/Downloads/Godot_v4.7.1-stable_win64.exe/Godot_v4.7.1-stable_win64_console.exe`.
+  En otra PC: bajar **Godot 4.7.1 estándar** (no .NET) y usar el `_console.exe`.
 
 Forma de trabajo acordada:
-- Preguntar ante cualquier duda.
+- Hablar en español; los prompts para IAs de imágenes, en inglés.
+- Preguntar ante cualquier duda; mostrar (captura) antes de ubicar cosas en el mapa.
 - Sacar captura después de implementar y analizarla.
-- Un commit por funcionalidad.
+- Respetar las posiciones de enemigos y objetos puestas a mano.
+- Un commit por funcionalidad, con STATUS.md al día.
 - Subir (push) solo cuando el usuario lo pida.
-- Archivos temporales en el scratchpad, nunca en el proyecto.
-- El jefe, su combate, la música de combate/jefe y la sala de Malakor son de Tomás: no tocarlos (y si hace falta,
-  cambio mínimo y anotado para él).
+- Archivos temporales en una carpeta temporal, nunca en el proyecto.
 
 ## Estructura
 
@@ -40,7 +59,7 @@ Forma de trabajo acordada:
 | Menús | Herrero (mejoras, cambian según el cuerpo poseído), Lámpara (subir stats con esquirlas), HUD |
 | Trampas y decoración | `Escenas/Plataformero/Trampas/` (dardos con placa, `pinchos`, `telarana_zona`) y `Escenas/Plataformero/Decoracion/decoracion.tscn` (antorchas, sarcófagos, telarañas colgantes) |
 | Sprites | `Sprites/Personaje/Heroe.png` (grilla 91x64). Enemigos: `Sprites/Enemigos/<Enemigo>/<Enemigo>_mundo.png` y `_combate.png` (ver tabla de abajo) |
-| Herramientas | `Herramientas/armar_enemigos.py` (hojas de enemigos), `armar_pinchos.py`, `armar_decoracion.py`, `construir_menu.gd` + fuentes en `Herramientas/fuentes/` (carpeta ignorada por Godot) |
+| Herramientas | `Herramientas/armar_enemigos.py` (hojas de enemigos), `armar_pinchos.py`, `armar_decoracion.py`, `construir_menu.gd` + fuentes en `Herramientas/fuentes/` y la presentación en `Herramientas/presentacion/` (carpeta ignorada por Godot) |
 | Tipografías | `Tipografias/`: Jacquard 24 y Pixelify Sans (Google Fonts, licencia SIL OFL 1.1, archivos OFL incluidos) |
 
 ### Hoja del héroe (`Heroe.png`)
@@ -85,6 +104,13 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 (3) escena heredada de `enemigo.tscn` cambiando `Sprite2D.sprite_frames` y `frames_combate` (ver `arquero.tscn`).
 
 ## Registro de cambios
+
+### 2026-12-18 — Presentación y resúmenes del equipo
+- `Herramientas/presentacion/ReHero_Presentacion.pptx`: 8 diapositivas con la estética del juego (portada, historia,
+  cómo se juega, números, división del trabajo, arte y sonido, programación y "¡Juguemos!" con los controles).
+  Se regenera con `build.js` (ver `LEEME.md`); los números salen del repo con `datos.sh`.
+- `Resumen_Tomas_Lucero.md` (resumen del proyecto y de su parte) y `Prompts_Arte_y_Sonido.md` (prompts para que
+  Sofía y Fabrizio pidan el suyo a una IA adjuntando el repo). Faltan los de Thomas, si los pide.
 
 ### 2026-12-17 — Tutorial del plataformero (Pantalla 1), rehecho con Tomás: carteles que siguen al jugador
 - Al terminar la introducción (sólo partida nueva) un cartel ofrece **HACER EL TUTORIAL** o **SALTEARLO**
@@ -222,7 +248,7 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
   sólo en el editor); pausa, opciones y partidas guardadas; inventario y Slix; menús del herrero y la lámpara;
   carpetas ordenadas; revisión de enemigos y tregua; efectos de estado; pruebas automáticas y README.
 
-## Pendientes del juego (actualizado el 2026-12-16)
+## Pendientes del juego (actualizado el 2026-12-18)
 
 Para entregar (nosotros):
 - [x] ~~Jefe final: el Caballero Corrupto~~ → lo hace Tomás como **Señor de las Tinieblas** (`DISENO_TINIEBLAS.md`).
@@ -235,7 +261,7 @@ Para entregar (nosotros):
 - [ ] **Unir la próxima versión de Tomás** (la que está haciendo ahora), igual que la v12: base = lo que él tenía
       de nuestro repo, unión de tres vías por archivo y decidir juntos los choques.
 - [x] **Tutorial del plataformero y del combate** (2026-12-17).
-- [ ] **Diapositiva corta** con la división de lo que hizo cada integrante.
+- [x] **Presentación** con la división del trabajo (2026-12-18): `Herramientas/presentacion/`.
 - [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
 - [ ] **Pociones y pergaminos en el combate** (tooltips ya con estilo el 2026-12-17; falta lo demás):
       - ~~Tooltips grises de Godot~~: arreglado con `tema_tooltips()`. Queda opcional sumarles el efecto del objeto
