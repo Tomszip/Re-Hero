@@ -69,6 +69,76 @@ static func fila_mejora(icono: Texture2D, nombre: String, maximo: int, color: Co
 	b.set_meta("pintar", pintar)
 	return b
 
+# Carta: ícono grande arriba, nombre, puntos de nivel (si maximo > 0) y precio abajo.
+# La usan la fragua (2 cartas), la lámpara (8) y Slix (6, con "extra" = cuántos tenés).
+# Guarda los mismos meta que fila_mejora, así actualizar_fila sirve para las dos.
+static func carta_mejora(icono: Texture2D, nombre: String, maximo: int, color: Color,
+		tam := Vector2(104, 104), lado_icono := 40) -> Button:
+	var b := E.boton("", int(tam.y))
+	b.custom_minimum_size = tam
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_FULL_RECT)
+	col.offset_left = 4
+	col.offset_right = -4
+	col.offset_top = 5
+	col.offset_bottom = -5
+	col.add_theme_constant_override("separation", 3)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(col)
+	var ico := TextureRect.new()
+	ico.texture = icono
+	ico.custom_minimum_size = Vector2(lado_icono, lado_icono)
+	ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ico.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	ico.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ico.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(ico)
+	var l_nombre := E.etiqueta(nombre, 13, E.TINTA, E.FUENTE_NEGRITA)
+	l_nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l_nombre.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l_nombre.clip_text = true
+	col.add_child(l_nombre)
+	var puntos := HBoxContainer.new()
+	puntos.add_theme_constant_override("separation", 2)
+	puntos.alignment = BoxContainer.ALIGNMENT_CENTER
+	puntos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in maximo:
+		var p := Panel.new()
+		p.custom_minimum_size = Vector2(6, 8)
+		p.pivot_offset = Vector2(3, 4)
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_theme_stylebox_override("panel", E.caja(PUNTO_VACIO, PUNTO_BORDE, 1))
+		puntos.add_child(p)
+	if maximo > 0:
+		col.add_child(puntos)
+	var l_extra := E.etiqueta("", 11, E.TINTA_SUAVE, E.FUENTE_NEGRITA)
+	l_extra.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l_extra.visible = false
+	col.add_child(l_extra)
+	var l_precio := E.etiqueta("", 13, E.ROJO, E.FUENTE_NEGRITA)
+	l_precio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(l_precio)
+	for l in [l_nombre, l_precio, l_extra]:
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.set_meta("puntos", puntos)
+	b.set_meta("precio", l_precio)
+	b.set_meta("nombre", l_nombre)
+	b.set_meta("extra", l_extra)
+	b.set_meta("color", color)
+	b.set_meta("apagada", false)
+	var pintar := func(foco: bool):
+		var apagada: bool = b.get_meta("apagada")
+		var tinta: Color = E.CREMA if foco else (Color("8a7a5c") if apagada else E.TINTA)
+		l_nombre.add_theme_color_override("font_color", tinta)
+		l_extra.add_theme_color_override("font_color", E.CREMA if foco else E.TINTA_SUAVE)
+		l_precio.add_theme_color_override("font_color", E.CREMA if foco else (Color("8a7a5c") if apagada else E.ROJO))
+	b.focus_entered.connect(pintar.bind(true))
+	b.focus_exited.connect(pintar.bind(false))
+	b.set_meta("pintar", pintar)
+	return b
+
 # Pinta los puntos llenos hasta "nivel" y el precio (o "MÁX.").
 static func actualizar_fila(b: Button, nivel: int, precio: int, alcanza: bool, al_maximo: bool) -> void:
 	var color: Color = b.get_meta("color")

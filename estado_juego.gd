@@ -7,6 +7,7 @@ var enemigos_derrotados: Array[String] = []
 # --- Cadáveres: se quedan donde cayeron (también al cargar la partida) ---
 var posiciones_cadaveres := {}          # id_enemigo -> [x, y] (posición global del enemigo vencido)
 var cuerpos_abandonados: Array = []     # cuerpos que el jugador dejó al poseer otro (ver _dejar_cuerpo_tirado)
+var cadaveres_tomados: Array[String] = []   # enemigos cuyo cuerpo poseyó el jugador: ya no quedan en el mapa
 var id_enemigo_en_combate: String = ""
 
 # --- Tipo de enemigo con el que se pelea (lo carga el enemigo al tocar al jugador) ---
@@ -35,6 +36,10 @@ const ESCENA_COMBATE := "res://Escenas/Combate/Combate.tscn"
 const ESCENA_JUEGO := "res://Escenas/Main.tscn"
 const ESCENA_MENU := "res://Escenas/Menus/MenuPrincipal.tscn"
 const ESCENA_DERROTA := "res://Escenas/Menus/PantallaDerrota.tscn"
+const ESCENA_FINAL := "res://Escenas/Menus/PantallaFinal.tscn"
+# Finales (los decide el Señor de las Tinieblas): "bueno", "malo" o "falso_heroe".
+var final_pendiente := ""          # lo deja el jefe al morir: terminar_combate muestra el final
+var final_actual := ""             # el que muestra PantallaFinal
 const PERDIDA_ESQUIRLAS := 0.5      # al caer se pierde esta fracción de las esquirlas
 const GRACIA_AL_VOLVER := 2.0       # segundos sin que otro enemigo pueda iniciar un combate al volver
 
@@ -168,8 +173,25 @@ func jugador_en_combate() -> Node2D:
 	return _jugador if is_instance_valid(_jugador) else null
 
 # Vida extra (o de menos) del cuerpo poseído respecto del caballero.
-func bonus_vida_cuerpo() -> int:
-	return KitsCombate.diferencia_con_caballero(kit_poseido, "vida") if poseido else 0
+func bonus_vida_cuerpo(jugador: Node = null) -> int:
+	if jugador == null:
+		jugador = _jugador
+	if not poseido:
+		return 0
+	var extra := KitsCombate.diferencia_con_caballero(kit_poseido, "vida")
+	# Zombi: cada nivel de armadura del herrero le da vida (potenciada por la Resistencia)
+	# en vez de reducirle el daño.
+	if armadura_da_vida() and is_instance_valid(jugador):
+		extra += vida_por_armadura(int(jugador.bonus_armadura), int(jugador.resistencia))
+	return extra
+
+const VIDA_POR_ARMADURA := 5
+
+func armadura_da_vida() -> bool:
+	return poseido and KitsCombate.kit(kit_poseido).get("armadura_da_vida", false)
+
+func vida_por_armadura(armadura: int, resistencia: int) -> int:
+	return roundi(armadura * VIDA_POR_ARMADURA * (1.0 + resistencia * 0.10))
 
 # Un par de segundos de invulnerabilidad frente a nuevos combates (al volver de
 # uno o al revivir), para que otro enemigo que te está tocando no arranque otro al instante.
@@ -184,8 +206,13 @@ func _dar_gracia() -> void:
 #            tirado el cuerpo que tenía antes.
 #  "derrota" el enemigo vuelve a su puesto y aparece la pantalla "HAS CAÍDO".
 #  "perdonar" (evento "duda") el enemigo se va del mapa sin dejar cuerpo.
+#  "retirada" (Señor de las Tinieblas, final neutral) el jefe vuelve a su puesto y el
+#            jugador a la última lámpara: la pelea empieza de cero la próxima vez.
 # vida_restante: la vida con la que terminó el jugador (vuelve al plataformero).
 func terminar_combate(resultado: String, vida_restante: int = -1) -> void:
+	if final_pendiente != "":
+		await mostrar_final(final_pendiente)
+		return
 	if _mundo == null or not is_instance_valid(_mundo):
 		# Combate abierto suelto (por ejemplo, para probarlo): no hay mundo al que volver.
 		cambiar_escena_con_fundido(ESCENA_MENU if resultado == "derrota" else ESCENA_JUEGO)
@@ -209,7 +236,7 @@ func terminar_combate(resultado: String, vida_restante: int = -1) -> void:
 	if vida_restante >= 0 and is_instance_valid(_jugador):
 		_jugador.fijar_vida(vida_restante)
 	if is_instance_valid(_enemigo):
-		if resultado == "derrota":
+		if resultado == "derrota" or resultado == "retirada":
 			_enemigo.reiniciar()
 		elif resultado == "perdonar":
 			_enemigo.queue_free()          # lo dejaste ir: se va y no vuelve (quedó marcado)
@@ -222,10 +249,16 @@ func terminar_combate(resultado: String, vida_restante: int = -1) -> void:
 			kit_poseido = kit_enemigo
 			registrar_posesion(kit_enemigo)
 			_jugador.global_position.x = _enemigo.global_position.x   # el jugador "entra" al cuerpo del enemigo
-			_enemigo.queue_free()
+			_quitar_cuerpo(_enemigo)
 			_jugador.aplicar_cuerpo()
 		else:
 			_enemigo.mostrar_derrotado()
+	if resultado == "retirada" and is_instance_valid(_jugador) and reaparicion_pantalla != "":
+		# Volver y poseer más: el jugador aparece en la última lámpara (sin perder nada).
+		_jugador.global_position = reaparicion_posicion
+		_jugador.velocity = Vector2.ZERO
+		if _mundo.has_method("mostrar_pantalla"):
+			_mundo.mostrar_pantalla(reaparicion_pantalla)
 	_jugador.set_physics_process(true)
 	_enemigo = null
 	if resultado == "derrota":
@@ -233,6 +266,27 @@ func terminar_combate(resultado: String, vida_restante: int = -1) -> void:
 		mostrar_derrota()
 	else:
 		_dar_gracia()
+	await _fundido(0.0)
+	_cambiando_escena = false
+
+# ------------------------------------------------------------------ finales
+# Termina la partida con uno de los finales: se cierran el combate y el mundo y se
+# muestra PantallaFinal (que lee final_actual).
+func mostrar_final(id: String) -> void:
+	final_pendiente = ""
+	final_actual = id
+	_cambiando_escena = true
+	await _fundido(1.0)
+	if reproductor_musica:
+		reproductor_musica.stop()
+	if is_instance_valid(_mundo):
+		_mundo.queue_free()
+	_mundo = null
+	_combate = null
+	_enemigo = null
+	get_tree().change_scene_to_file(ESCENA_FINAL)
+	await get_tree().process_frame
+	await get_tree().process_frame
 	await _fundido(0.0)
 	_cambiando_escena = false
 
@@ -316,6 +370,7 @@ func _crear_cuerpo_tirado(padre: Node, datos: Dictionary, frames: SpriteFrames =
 		return
 	var cuerpo := Node2D.new()
 	cuerpo.name = "CuerpoAbandonado"
+	cuerpo.set_meta("datos", datos)     # para sacarlo de cuerpos_abandonados si se lo vuelve a poseer
 	# Justo después de las capas de baldosas de la pantalla: delante de la pared del fondo y detrás de enemigos y
 	# objetos (con z_index -1 la pared del fondo lo tapaba y se veía cortado a la mitad).
 	var pantalla := padre.get_parent() if padre.name == "Enemigos" else padre
@@ -345,6 +400,127 @@ func _crear_cuerpo_tirado(padre: Node, datos: Dictionary, frames: SpriteFrames =
 	cad.frames_combate = _cargar_frames(str(datos.get("frames_combate", "")))
 	cad.a_distancia = bool(datos.get("a_distancia", false))
 	cuerpo.add_child(cad)
+
+# ------------------------------------------------------------------ reposeer un cuerpo del mapa
+var _preguntando_posesion := false
+
+# Lo llama el Cadaver al apretar I (interactuar) al lado de un cuerpo tirado: el mismo
+# cartel de posesión que al ganar un combate y, si acepta, el jugador deja su cuerpo
+# actual tirado ahí y toma ese (un enemigo vencido o un cuerpo que dejó antes,
+# también el caballero).
+func poseer_cadaver(cad: Cadaver, jugador: Node2D) -> void:
+	if _preguntando_posesion or _cambiando_escena or _combate != null:
+		return
+	var actual := kit_poseido if poseido else "caballero"
+	if cad.kit == actual:
+		return            # ya estás en un cuerpo igual
+	_preguntando_posesion = true
+	get_tree().paused = true
+	var capa := CanvasLayer.new()
+	capa.layer = 60
+	capa.process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().root.add_child(capa)
+	var hud := HudCombate.new()
+	capa.add_child(hud)
+	var si: bool = await hud.preguntar_posesion(KitsCombate.kit(cad.kit))
+	capa.queue_free()
+	get_tree().paused = false
+	_preguntando_posesion = false
+	if not si or not is_instance_valid(cad) or not is_instance_valid(jugador):
+		return
+	_cambiando_escena = true
+	await _fundido(1.0)
+	var cuerpo := cad.get_parent() as Node2D     # el enemigo vencido o el CuerpoAbandonado
+	_dejar_cuerpo_tirado(jugador, cuerpo)
+	poseido = cad.kit != "caballero"
+	frames_poseido = cad.frames_mundo if poseido else null
+	frames_combate_poseido = cad.frames_combate if poseido else null
+	poseido_a_distancia = cad.a_distancia if poseido else false
+	kit_poseido = cad.kit
+	registrar_posesion(cad.kit)
+	jugador.global_position.x = cad.global_position.x
+	jugador.interactivo_cercano = null
+	_quitar_cuerpo(cuerpo)
+	jugador.aplicar_cuerpo()
+	_dar_gracia()
+	await _fundido(0.0)
+	_cambiando_escena = false
+
+# Pregunta de sí o no en el mapa (el juego queda en pausa mientras tanto).
+var _preguntando := false
+func preguntar_en_mapa(titulo: String, texto: String, si_texto: String, no_texto: String) -> bool:
+	if _preguntando or _cambiando_escena or _combate != null:
+		return false
+	_preguntando = true
+	get_tree().paused = true
+	var capa := CanvasLayer.new()
+	capa.layer = 60
+	capa.process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().root.add_child(capa)
+	var hud := HudCombate.new()
+	capa.add_child(hud)
+	var si: bool = await hud.preguntar(titulo, texto, si_texto, no_texto)
+	capa.queue_free()
+	get_tree().paused = false
+	_preguntando = false
+	return si
+
+# Saca del mapa un cuerpo que el jugador acaba de tomar (y lo anota para la partida).
+func _quitar_cuerpo(cuerpo: Node) -> void:
+	if cuerpo == null:
+		return
+	if cuerpo.has_meta("datos"):
+		cuerpos_abandonados.erase(cuerpo.get_meta("datos"))
+	elif "id_enemigo" in cuerpo and str(cuerpo.id_enemigo) != "":
+		if not cadaveres_tomados.has(str(cuerpo.id_enemigo)):
+			cadaveres_tomados.append(str(cuerpo.id_enemigo))
+		posiciones_cadaveres.erase(str(cuerpo.id_enemigo))
+	cuerpo.queue_free()
+
+func cadaver_tomado(id_enemigo: String) -> bool:
+	return cadaveres_tomados.has(id_enemigo)
+
+# ------------------------------------------------------------------ lámparas
+# Al pasar por una lámpara reviven los enemigos vencidos (también los cuerpos que
+# poseíste): el mundo se vuelve a armar con un fundido, como al cargar la partida.
+# No reviven los jefes, ni los que dejaste ir; el cuerpo del caballero sigue tirado
+# y los cuerpos de enemigos que abandonaste desaparecen (su dueño revivió).
+func revivir_enemigos() -> void:
+	if _cambiando_escena or _combate != null or _preguntando_posesion:
+		return
+	var mundo := _mundo_actual()
+	if mundo == null or mundo.get_node_or_null("Jugador") == null:
+		return
+	var quedan: Array[String] = []          # jefes: siguen muertos
+	for id in enemigos_derrotados:
+		var n := get_node_or_null(NodePath(id))
+		if n and ("kit_combate" in n) and KitsCombate.kit(n.kit_combate).has("jefe"):
+			quedan.append(id)
+		elif n == null and not cadaveres_tomados.has(id):
+			quedan.append(id)               # no se sabe qué era: mejor no tocarlo
+	var revive := enemigos_derrotados.size() > quedan.size() or not cadaveres_tomados.is_empty()
+	if not revive:
+		return
+	var d := _datos_partida(mundo, mundo.get_node("Jugador"))
+	d["enemigos_derrotados"] = quedan
+	var pos: Dictionary = d.get("posiciones_cadaveres", {})
+	for id in pos.keys():
+		if not quedan.has(id):
+			pos.erase(id)
+	d["cuerpos_abandonados"] = cuerpos_abandonados.filter(func(c): return str(c.get("kit", "")) == "caballero")
+	# Los cuerpos que poseíste vuelven a estar en el mapa.
+	var rutas: Array = []
+	for id in cadaveres_tomados:
+		rutas.append(String(mundo.get_path_to(get_node(NodePath(id)))) if has_node(NodePath(id)) else id.trim_prefix(String(mundo.get_path()) + "/"))
+	d["cadaveres_tomados"] = []
+	var mundo_d: Dictionary = d.get("mundo", {})
+	mundo_d["quitados"] = (mundo_d.get("quitados", []) as Array).filter(func(r):
+		for base in rutas:
+			if r == base or str(r).begins_with(base + "/"):
+				return false
+		return true)
+	await _abrir_partida(d)
+	_fin_gracia_ms = Time.get_ticks_msec() + int(GRACIA_AL_VOLVER * 1000.0)   # que no arranque un combate al aparecer
 
 func _fundido(alfa: float) -> void:
 	var tween := create_tween()
@@ -425,7 +601,9 @@ func nueva_partida() -> void:
 	enemigos_derrotados.clear()
 	posiciones_cadaveres.clear()
 	cuerpos_abandonados.clear()
+	cadaveres_tomados.clear()
 	cuerpos_poseidos.clear()
+	final_pendiente = ""
 	flags.clear()
 	eventos_vistos.clear()
 	id_enemigo_en_combate = ""
@@ -659,6 +837,20 @@ func guardar_partida(ranura: int, miniatura: Image = null) -> bool:
 	var jugador := mundo.get_node_or_null("Jugador")
 	if jugador == null:
 		return false
+	var datos := _datos_partida(mundo, jugador)
+	var archivo := FileAccess.open(ruta_partida(ranura), FileAccess.WRITE)
+	if archivo == null:
+		return false
+	archivo.store_string(JSON.stringify(datos, "\t"))
+	archivo.close()
+	if miniatura:
+		miniatura.save_png(ruta_miniatura(ranura))
+	elif FileAccess.file_exists(ruta_miniatura(ranura)):
+		DirAccess.remove_absolute(ruta_miniatura(ranura))
+	return true
+
+# Todo lo que se guarda de la partida (lo usan guardar_partida y revivir_enemigos).
+func _datos_partida(mundo: Node, jugador: Node) -> Dictionary:
 	var fecha := Time.get_datetime_dict_from_system()
 	var datos := {
 		"version": 1,
@@ -681,6 +873,7 @@ func guardar_partida(ranura: int, miniatura: Image = null) -> bool:
 		"enemigos_derrotados": enemigos_derrotados.duplicate(),
 		"posiciones_cadaveres": _posiciones_de_cadaveres(mundo),
 		"cuerpos_abandonados": cuerpos_abandonados.duplicate(true),
+		"cadaveres_tomados": cadaveres_tomados.duplicate(),
 		"inventario": inventario.duplicate(),
 		"confianza_slix": confianza_slix,
 		"flags": flags.duplicate(),
@@ -689,16 +882,7 @@ func guardar_partida(ranura: int, miniatura: Image = null) -> bool:
 	}
 	for stat in STATS_GUARDADOS:
 		datos.jugador[stat] = jugador.get(stat)
-	var archivo := FileAccess.open(ruta_partida(ranura), FileAccess.WRITE)
-	if archivo == null:
-		return false
-	archivo.store_string(JSON.stringify(datos, "\t"))
-	archivo.close()
-	if miniatura:
-		miniatura.save_png(ruta_miniatura(ranura))
-	elif FileAccess.file_exists(ruta_miniatura(ranura)):
-		DirAccess.remove_absolute(ruta_miniatura(ranura))
-	return true
+	return datos
 
 # Dónde quedó cada enemigo vencido (cae hasta el piso después del combate).
 func _posiciones_de_cadaveres(mundo: Node) -> Dictionary:
@@ -743,6 +927,10 @@ func cargar_partida(ranura: int) -> void:
 	var pantalla_derrota := get_tree().root.get_node_or_null("PantallaDerrota")
 	if pantalla_derrota:
 		pantalla_derrota.queue_free()
+	await _abrir_partida(d)
+
+# Deja el estado global como dice "d" (una partida guardada) y abre el mundo.
+func _abrir_partida(d: Dictionary) -> void:
 	nueva_partida()
 	tiempo_jugado = float(d.get("tiempo", 0.0))
 	poseido = bool(d.get("poseido", false))
@@ -762,9 +950,9 @@ func cargar_partida(ranura: int) -> void:
 	for c in d.get("cuerpos_abandonados", []):
 		if c is Dictionary:
 			cuerpos_abandonados.append(c)
-	var inv: Dictionary = d.get("inventario", {})
-	for id in inv:
-		inventario[str(id)] = int(inv[id])
+	for id in d.get("cadaveres_tomados", []):
+		cadaveres_tomados.append(str(id))
+	_cargar_inventario(d.get("inventario", {}))
 	confianza_slix = int(d.get("confianza_slix", 0))
 	var f: Dictionary = d.get("flags", {})
 	for k in f:
@@ -872,6 +1060,12 @@ func marcar_enemigo_derrotado(id_enemigo: String) -> void:
 func enemigo_esta_derrotado(id_enemigo: String) -> bool:
 	return enemigos_derrotados.has(id_enemigo)
 
+# Los objetos que cambiaron de nombre (antídoto, poción mayor) pasan a los nuevos.
+func _cargar_inventario(inv: Dictionary) -> void:
+	for id in inv:
+		var nuevo: String = OBJETOS.REEMPLAZOS.get(str(id), str(id))
+		inventario[nuevo] = mini(int(inventario.get(nuevo, 0)) + int(inv[id]), OBJETOS.MAXIMO_POR_OBJETO)
+
 func sumar_flag(nombre: String, delta: int) -> void:
 	flags[nombre] = int(flags.get(nombre, 0)) + delta
 
@@ -906,10 +1100,11 @@ func descuento_slix() -> float:
 
 # ------------------------------------------------------------------ efectos de las stats
 # Todas suben de 1 a 10; los números para ajustar están acá.
-const DESCUENTO_POR_CARISMA := 0.04     # -4% por punto sobre 1: herrero y Slix (hasta -36%)
-const DESCUENTO_POR_SABIDURIA := 0.04   # -4% por punto sobre 1: subir de nivel en la lámpara
+const DESCUENTO_POR_CARISMA := 0.05     # -5% por punto sobre 1: herrero y Slix (hasta -45%)
+const DESCUENTO_POR_SABIDURIA := 0.05   # -5% por punto sobre 1: subir de nivel en la lámpara
+const VENTANA_POR_SABIDURIA := 0.1      # +0,1 s de turno en combate por punto sobre 1 (hasta +0,9 s)
 const INSPIRACION_POR_AGILIDAD := 0.02  # +2% de chance de Inspiración por punto sobre 1
-const POTENCIA_POR_INTELIGENCIA := 0.08 # +8% al efecto de pociones y pergaminos por punto sobre 1
+const POTENCIA_POR_INTELIGENCIA := 0.10 # +10% al efecto de pociones y pergaminos por punto sobre 1
 const AHORRO_POR_INTELIGENCIA := 0.05   # +5% de chance de no gastar el objeto por punto sobre 1
 
 # Valor de una stat del jugador (1 si no hay jugador, p. ej. un combate de prueba).
@@ -927,9 +1122,12 @@ func _puntos(nombre: String) -> int:
 func descuento_carisma() -> float:
 	return 1.0 - DESCUENTO_POR_CARISMA * _puntos("carisma")
 
-# Sabiduría: subir de nivel en la lámpara cuesta menos.
+# Sabiduría: subir de nivel en la lámpara cuesta menos y tu turno en combate dura un poco más.
 func descuento_sabiduria() -> float:
 	return 1.0 - DESCUENTO_POR_SABIDURIA * _puntos("sabiduria")
+
+func bonus_ventana() -> float:
+	return VENTANA_POR_SABIDURIA * _puntos("sabiduria")
 
 # Agilidad: más chance de que salga la Inspiración en combate.
 func bonus_inspiracion() -> float:

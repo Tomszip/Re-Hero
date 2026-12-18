@@ -28,7 +28,7 @@ tile_set = ExtResource("3_yjaqv")
 
 [node name="Salida1" parent="Salidas" unique_id=62743793 instance=ExtResource("4_dt54l")]
 position = Vector2(-252, 120)
-nombre_pantalla_destino = "Pantalla7"
+nombre_pantalla_destino = "Pantalla8"
 
 [node name="Salida2" parent="Salidas" unique_id=300737864 instance=ExtResource("4_dt54l")]
 position = Vector2(252, 120)

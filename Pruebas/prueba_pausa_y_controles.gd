@@ -33,7 +33,7 @@ func correr(t) -> void:
 	t.afirmar(inventario != null and t.paused, "Tab abre el inventario y pausa")
 	if inventario:
 		inventario._usar("pocion_vida")
-		t.iguales(j.hp_actual, 70, "beber una poción de vida fuera de combate cura 30")
+		t.iguales(j.hp_actual, 60, "beber una poción de vida fuera de combate cura 20")
 		t.iguales(ej.cantidad_objeto("pocion_vida"), 0, "y la gasta")
 		inventario._cerrar()
 		await t.esperar(3)

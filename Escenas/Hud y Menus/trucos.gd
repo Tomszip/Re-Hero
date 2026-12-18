@@ -13,6 +13,7 @@ extends CanvasLayer
 #   Vida al máximo, +100 / +1000 esquirlas, +3 de cada objeto de Slix, vaciar inventario
 #   En combate: ganar ya, enemigo al 50%, forzar evento, forzar Inspiración
 #   Enemigos: "Aparecer" lo pone al lado tuyo en el mapa; "Pelear" arranca el combate ya
+#   Señor de las Tinieblas: cuántos cuerpos poseíste (0, 2 o 4) para probar formas y finales
 #
 # Los demás scripts sólo leen las banderas de abajo.
 
@@ -31,7 +32,15 @@ const ENEMIGOS := {
 	"Duende Guerrero": "res://Escenas/Plataformero/Enemigos/enemigo.tscn",
 	"Duende Arquero": "res://Escenas/Plataformero/Enemigos/arquero.tscn",
 	"Malakor (jefe)": "res://Escenas/Plataformero/Enemigos/malakor.tscn",
+	"Señor de las Tinieblas": TINIEBLAS,
 }
+# El Señor de las Tinieblas todavía no tiene escena en el mapa: el truco usa la del
+# guerrero, oscurecida, con el kit "tinieblas".
+const TINIEBLAS := "tinieblas"
+const BASE_TINIEBLAS := "res://Escenas/Plataformero/Enemigos/guerrero.tscn"
+const FRAMES_TINIEBLAS := "res://Escenas/Combate/Tinieblas/caballero_corrupto_frames.tres"
+# Para probar sus formas y finales: qué cuerpos "poseíste" (0 = bueno, 1-3 = neutral, 4 = malo).
+const CORRUPCIONES := {"0": [], "2": ["zombi", "arana"], "4": ["zombi", "esqueleto", "guerrero", "arana"]}
 
 var _panel: PanelContainer
 var _aviso: Label
@@ -189,9 +198,17 @@ func _forzar(cual: String) -> void:
 
 # Devuelve un Enemigo o a Malakor (que tiene su propia escena y script).
 func _crear_enemigo(ruta: String) -> CharacterBody2D:
-	var e = load(ruta).instantiate()
+	var e = load(BASE_TINIEBLAS if ruta == TINIEBLAS else ruta).instantiate()
 	e.id_enemigo = "truco_%s_%d" % [ruta.get_file().get_basename(), Time.get_ticks_msec()]
+	if ruta == TINIEBLAS:
+		e.kit_combate = "tinieblas"
+		e.frames_combate = load(FRAMES_TINIEBLAS)
+		e.modulate = Color(0.45, 0.3, 0.65)
 	return e
+
+func _fijar_corrupcion(cual: String) -> void:
+	EstadoJuego.cuerpos_poseidos.assign(CORRUPCIONES[cual])
+	_aviso.text = "Cuerpos poseídos: %d (%s)" % [EstadoJuego.corrupcion(), ", ".join(EstadoJuego.cuerpos_poseidos)]
 
 func _aparecer(ruta: String) -> void:
 	var m := _mundo()
@@ -266,6 +283,11 @@ func _armar() -> void:
 	fila = _fila(v)
 	_botones_combate.append(_boton(fila, "Forzar evento", _forzar.bind("evento")))
 	_botones_combate.append(_boton(fila, "Forzar Inspiración", _forzar.bind("inspiracion")))
+
+	_titulo(v, "Señor de las Tinieblas: cuerpos poseídos")
+	fila = _fila(v)
+	for cual in CORRUPCIONES:
+		_botones_mapa.append(_boton(fila, cual, _fijar_corrupcion.bind(cual)))
 
 	var v2 := VBoxContainer.new()
 	v2.add_theme_constant_override("separation", 2)

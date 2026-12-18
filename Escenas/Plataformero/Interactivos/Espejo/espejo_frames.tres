@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/Plataformero/Espejo.png" id="1_hoja"]
+
+[sub_resource type="AtlasTexture" id="Atlas_Entero_0"]
+atlas = ExtResource("1_hoja")
+region = Rect2(0, 0, 48, 46)
+
+[sub_resource type="AtlasTexture" id="Atlas_Roto_0"]
+atlas = ExtResource("1_hoja")
+region = Rect2(0, 46, 48, 46)
+
+[sub_resource type="AtlasTexture" id="Atlas_Liberar_0"]
+atlas = ExtResource("1_hoja")
+region = Rect2(0, 92, 48, 46)
+
+[sub_resource type="AtlasTexture" id="Atlas_Liberar_1"]
+atlas = ExtResource("1_hoja")
+region = Rect2(48, 92, 48, 46)
+
+[sub_resource type="AtlasTexture" id="Atlas_Liberar_2"]
+atlas = ExtResource("1_hoja")
+region = Rect2(96, 92, 48, 46)
+
+[sub_resource type="AtlasTexture" id="Atlas_Liberar_3"]
+atlas = ExtResource("1_hoja")
+region = Rect2(144, 92, 48, 46)
+
+[sub_resource type="AtlasTexture" id="Atlas_Liberar_4"]
+atlas = ExtResource("1_hoja")
+region = Rect2(192, 92, 48, 46)
+
+[sub_resource type="AtlasTexture" id="Atlas_Liberar_5"]
+atlas = ExtResource("1_hoja")
+region = Rect2(240, 92, 48, 46)
+
+[sub_resource type="AtlasTexture" id="Atlas_Liberar_6"]
+atlas = ExtResource("1_hoja")
+region = Rect2(288, 92, 48, 46)
+
+[sub_resource type="AtlasTexture" id="Atlas_Liberar_7"]
+atlas = ExtResource("1_hoja")
+region = Rect2(336, 92, 48, 46)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_Entero_0")
+}],
+"loop": true,
+"name": &"Entero",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_Roto_0")
+}],
+"loop": true,
+"name": &"Roto",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_Liberar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_Liberar_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_Liberar_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_Liberar_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_Liberar_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_Liberar_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_Liberar_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_Liberar_7")
+}],
+"loop": false,
+"name": &"Liberar",
+"speed": 7.0
+}]

@@ -13,12 +13,14 @@ extends SceneTree
 const SUITES := [
 	"prueba_inventario",
 	"prueba_estados_combate",
+	"prueba_habilidades",
 	"prueba_estadisticas",
 	"prueba_mejoras",
 	"prueba_pausa_y_controles",
 	"prueba_enemigos",
 	"prueba_guardado",
 	"prueba_tutorial",
+	"prueba_tinieblas",
 ]
 const ESCENA_JUEGO := "res://Escenas/Main.tscn"
 

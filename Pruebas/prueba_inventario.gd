@@ -14,7 +14,7 @@ func correr(t) -> void:
 	t.iguales(ej.cantidad_objeto("pocion_vida"), 9, "se puede llevar hasta 9 de cada objeto")
 	t.iguales(ej.agregar_objeto("pocion_vida"), 0, "con el máximo lleno no entra ninguna más")
 
-	t.iguales(ej.usar_objeto("pocion_vida"), {"cura": 30}, "usar una poción de vida devuelve su efecto")
+	t.iguales(ej.usar_objeto("pocion_vida"), {"cura": 20, "limpia": ["veneno", "sangrado"]}, "usar una poción de vida devuelve su efecto")
 	t.iguales(ej.cantidad_objeto("pocion_vida"), 8, "usar un objeto lo descuenta")
 	t.iguales(ej.usar_objeto("antidoto"), {}, "usar un objeto que no se tiene devuelve {}")
 

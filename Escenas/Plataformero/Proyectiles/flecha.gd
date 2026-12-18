@@ -24,11 +24,26 @@ func _ready() -> void:
 	if de_jugador:
 		collision_layer = 0
 		collision_mask = 1 | 16 | 128          # sólidos, destruibles, enemigos
+		_agrandar_hitbox()
 	else:
 		collision_layer = 4                    # "Daño": la detectan las hitboxes del jugador
 		collision_mask = 1 | 32 | 64           # sólidos, jugador, escudo del jugador
 	body_entered.connect(_al_chocar_cuerpo)
 	area_entered.connect(_al_chocar_area)
+
+# El del jugador sale a la altura del pecho: se estira hacia abajo hasta los pies
+# para que también rompa las urnas y cajas bajas del piso.
+const HITBOX_JUGADOR := Vector2(10, 16)
+const HITBOX_JUGADOR_CENTRO_Y := 6.0
+
+func _agrandar_hitbox() -> void:
+	var forma := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if forma == null:
+		return
+	var rect := RectangleShape2D.new()
+	rect.size = HITBOX_JUGADOR
+	forma.shape = rect
+	forma.position.y = HITBOX_JUGADOR_CENTRO_Y
 
 func _physics_process(delta: float) -> void:
 	position.x += direccion * VELOCIDAD * delta

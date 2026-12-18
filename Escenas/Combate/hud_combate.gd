@@ -48,6 +48,16 @@ const CREMA := Color("f2e4c2")
 const VIDA_JUGADOR := Color("b8322b")
 const VIDA_ENEMIGO := Color("6f8a2c")
 
+const PANEL_VIDA := preload("res://Sprites/Combate/Hud/panel_vida.png")
+const BARRA_LADO := preload("res://Sprites/Combate/Hud/barra_izq.png")
+const BARRA_LADO_DER := preload("res://Sprites/Combate/Hud/barra_der.png")
+const BARRA_CENTRO := preload("res://Sprites/Combate/Hud/barra_centro.png")
+const TAM_PLACA := Vector2(216, 64)         # panel de vida (la textura está al doble)
+const ANCHO_MENSAJE := 168.0                # cartel de mensajes, entre los dos paneles
+const LADO_HABILIDAD := 40                  # íconos de habilidades
+const LADO_CONSUMIBLE := 20                 # ranuras de pociones y pergaminos
+const ALTO_BARRA := 84                      # alto de la barra de abajo (para ubicar el cartel de turno)
+
 var f_titulo: Font
 var f_negrita: Font
 var f_semi: Font
@@ -94,81 +104,110 @@ func configurar(kit_jugador: Dictionary, kit_enemigo: Dictionary, retrato_jugado
 	add_child(_cartel)
 
 func _placa(es_jugador: bool, nombre: String, retrato: Texture2D) -> void:
-	var placa := PanelContainer.new()
-	placa.add_theme_stylebox_override("panel", _caja(CUERO, CUERO_OSCURO, 3, 5, 4, 3))
+	# Panel de madera y hierro (Sprites/Combate/Hud/panel_vida.png, el del enemigo espejado):
+	# retrato en el cuadro chico y nombre, vida y defensa en el grande. Debajo, los
+	# cuadraditos de los efectos de estado con los turnos que les quedan.
+	var raiz := Control.new()
+	raiz.size = TAM_PLACA
+	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if es_jugador:
-		placa.position = Vector2(8, 8)
+		raiz.position = Vector2(6, 6)
 	else:
-		placa.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		placa.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		placa.offset_left = -8
-		placa.offset_right = -8
-		placa.offset_top = 8
-	add_child(placa)
-	var fila := HBoxContainer.new()
-	fila.add_theme_constant_override("separation", 6)
-	placa.add_child(fila)
-	# Retrato en un marco de pergamino.
-	var marco := PanelContainer.new()
-	marco.add_theme_stylebox_override("panel", _caja(Color("241c2e"), ORO, 2, 1, 1))
+		raiz.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		raiz.offset_left = -6 - TAM_PLACA.x
+		raiz.offset_right = -6
+		raiz.offset_top = 6
+		raiz.offset_bottom = 6 + TAM_PLACA.y
+	add_child(raiz)
+	var fondo := TextureRect.new()
+	fondo.texture = PANEL_VIDA
+	fondo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fondo.stretch_mode = TextureRect.STRETCH_SCALE
+	fondo.size = TAM_PLACA
+	fondo.flip_h = not es_jugador
+	fondo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(fondo)
+	# Cuadro chico (retrato) y grande (datos), en coordenadas del panel del jugador.
+	var chico := Rect2(12, 14, 30, 38)
+	var grande := Rect2(58, 13, 145, 40)
+	if not es_jugador:
+		chico.position.x = TAM_PLACA.x - chico.end.x
+		grande.position.x = TAM_PLACA.x - grande.end.x
 	var foto := TextureRect.new()
 	foto.texture = retrato
-	foto.custom_minimum_size = Vector2(34, 34)
+	foto.position = chico.position
+	foto.size = chico.size
 	foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	foto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	foto.flip_h = es_jugador          # el jugador mira a la derecha
-	marco.add_child(foto)
+	foto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(foto)
 	var datos := VBoxContainer.new()
-	datos.add_theme_constant_override("separation", 2)
-	var nombre_l := _label(nombre.to_upper(), f_negrita, 10, CREMA)
+	datos.position = grande.position
+	datos.size = grande.size
+	datos.add_theme_constant_override("separation", 1)
+	datos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(datos)
+	var nombre_l := _label(nombre.to_upper(), f_negrita, 11, CREMA)
 	nombre_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if es_jugador else HORIZONTAL_ALIGNMENT_RIGHT
+	nombre_l.add_theme_color_override("font_outline_color", CUERO_OSCURO)
+	nombre_l.add_theme_constant_override("outline_size", 3)
 	datos.add_child(nombre_l)
 	var barra := ProgressBar.new()
-	barra.custom_minimum_size = Vector2(150, 10)
+	barra.custom_minimum_size = Vector2(grande.size.x, 9)
 	barra.show_percentage = false
 	barra.fill_mode = ProgressBar.FILL_BEGIN_TO_END if es_jugador else ProgressBar.FILL_END_TO_BEGIN
-	barra.add_theme_stylebox_override("background", _caja(Color("2a1414"), MARCO, 2))
+	barra.add_theme_stylebox_override("background", _caja(Color("2a1414"), MARCO, 1))
 	var relleno := _caja(VIDA_JUGADOR if es_jugador else VIDA_ENEMIGO, Color(0, 0, 0, 0), 0)
 	relleno.border_width_top = 2
 	relleno.border_color = Color(1, 1, 1, 0.25)
 	barra.add_theme_stylebox_override("fill", relleno)
+	barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	datos.add_child(barra)
 	var abajo := HBoxContainer.new()
 	abajo.alignment = BoxContainer.ALIGNMENT_BEGIN if es_jugador else BoxContainer.ALIGNMENT_END
-	var texto := _label("", f_semi, 10, ORO)
-	var estado := TextureRect.new()
-	estado.custom_minimum_size = Vector2(14, 14)
+	abajo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var texto := _label("", f_negrita, 11, ORO)
+	texto.add_theme_color_override("font_outline_color", CUERO_OSCURO)
+	texto.add_theme_constant_override("outline_size", 3)
+	var estado := TextureRect.new()       # defensa activa (guardia, esquiva): ícono de la habilidad
+	estado.custom_minimum_size = Vector2(13, 13)
 	estado.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	estado.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	# Efectos de estado (veneno, aturdido...): íconos con los turnos que quedan.
-	var efectos := HBoxContainer.new()
-	efectos.add_theme_constant_override("separation", 2)
+	estado.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if es_jugador:
-		abajo.add_child(texto); abajo.add_child(estado); abajo.add_child(efectos)
+		abajo.add_child(texto); abajo.add_child(estado)
 	else:
-		abajo.add_child(efectos); abajo.add_child(estado); abajo.add_child(texto)
+		abajo.add_child(estado); abajo.add_child(texto)
 	datos.add_child(abajo)
-	if es_jugador:
-		fila.add_child(marco); fila.add_child(datos)
-	else:
-		fila.add_child(datos); fila.add_child(marco)
+	# Debajo del panel: cuadraditos de estados y el texto de los que no tienen ícono.
+	var bajo := VBoxContainer.new()
+	bajo.add_theme_constant_override("separation", 1)
+	bajo.position = Vector2(4, TAM_PLACA.y + 1)
+	bajo.size = Vector2(TAM_PLACA.x - 8, 0)
+	bajo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(bajo)
+	var efectos := HBoxContainer.new()
+	efectos.add_theme_constant_override("separation", 3)
+	efectos.alignment = BoxContainer.ALIGNMENT_BEGIN if es_jugador else BoxContainer.ALIGNMENT_END
+	bajo.add_child(efectos)
 	var estados_l := _label("", f_negrita, 10, Color("ffd27a"))
 	estados_l.add_theme_color_override("font_outline_color", Color.BLACK)
 	estados_l.add_theme_constant_override("outline_size", 3)
 	estados_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if es_jugador else HORIZONTAL_ALIGNMENT_RIGHT
-	datos.add_child(estados_l)
+	bajo.add_child(estados_l)
 	_placas[es_jugador] = {"barra": barra, "texto": texto, "estado": estado, "estados": estados_l, "efectos": efectos, "firma": ""}
 
-# Cronómetro de turnos: abajo, justo encima de la barra de habilidades.
-# Chico (2026-12-15): así no tapa los proyectiles que vuelan a ras del piso (telaraña).
+# Cronómetro de turnos: centrado, justo encima de la barra de habilidades.
 func _armar_turno() -> void:
 	var caja := PanelContainer.new()
 	caja.add_theme_stylebox_override("panel", _caja(PERGAMINO, MARCO, 2, 7, 1, 1))
 	caja.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	caja.offset_left = -55
 	caja.offset_right = 55
-	caja.offset_bottom = -80
-	caja.offset_top = -80
+	caja.offset_bottom = -ALTO_BARRA - 8
+	caja.offset_top = -ALTO_BARRA - 8
 	caja.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	caja.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(caja)
@@ -186,140 +225,149 @@ func _armar_turno() -> void:
 	_turno_barra.add_theme_stylebox_override("background", _caja(Color("c9a969"), MARCO, 1))
 	v.add_child(_turno_barra)
 
+# Mensajes arriba al centro, entre los dos paneles de vida (los largos bajan de renglón).
 func _armar_mensaje() -> void:
 	var caja := PanelContainer.new()
-	caja.add_theme_stylebox_override("panel", _caja(Color("dcc393"), MARCO, 2, 8, 3))
+	caja.add_theme_stylebox_override("panel", _caja(Color("dcc393"), MARCO, 2, 6, 3))
 	caja.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	caja.offset_left = -180
-	caja.offset_right = 180
-	caja.offset_top = 12
+	caja.offset_left = -ANCHO_MENSAJE / 2.0
+	caja.offset_right = ANCHO_MENSAJE / 2.0
+	caja.offset_top = 8
 	caja.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(caja)
 	_caja_mensaje = caja
-	_texto_mensaje = _label("", f_semi, 10, TINTA)
+	caja.hide()
+	_texto_mensaje = _label("", f_semi, 11, TINTA)
+	_texto_mensaje.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_texto_mensaje.custom_minimum_size = Vector2(ANCHO_MENSAJE - 16, 0)
 	caja.add_child(_texto_mensaje)
 
+# Barra de abajo (Sprites/Combate/Hud/barra_*.png): pociones a la izquierda, las 3
+# habilidades del cuerpo al centro y pergaminos a la derecha. El básico no va: sale solo.
 func _armar_habilidades(kit: Dictionary) -> void:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _caja(CUERO, CUERO_OSCURO, 3, 10, 5, 3))
-	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	panel.offset_bottom = -6
-	panel.offset_top = -6
-	add_child(panel)
 	var fila := HBoxContainer.new()
-	fila.add_theme_constant_override("separation", 10)
-	panel.add_child(fila)
-	for i in kit["habilidades"].size():
+	fila.add_theme_constant_override("separation", -3)
+	fila.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	fila.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	fila.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	fila.offset_bottom = -3
+	fila.offset_top = -3
+	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fila)
+	var pociones := MarcoTextura.new(BARRA_LADO, Vector4(10, 10, 10, 10))
+	pociones.size_flags_vertical = Control.SIZE_SHRINK_END
+	fila.add_child(pociones)
+	var centro := MarcoTextura.new(BARRA_CENTRO, Vector4(11, 10, 11, 12))
+	centro.size_flags_vertical = Control.SIZE_SHRINK_END
+	fila.add_child(centro)
+	var pergaminos := MarcoTextura.new(BARRA_LADO_DER, Vector4(10, 10, 10, 10))
+	pergaminos.size_flags_vertical = Control.SIZE_SHRINK_END
+	fila.add_child(pergaminos)
+	var habs := HBoxContainer.new()
+	habs.add_theme_constant_override("separation", 8)
+	centro.add_child(habs)
+	for i in range(1, kit["habilidades"].size()):
 		var h: Dictionary = kit["habilidades"][i]
 		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 2)
-		fila.add_child(col)
+		col.add_theme_constant_override("separation", 1)
+		habs.add_child(col)
 		var boton := TextureButton.new()
 		boton.texture_normal = KitsCombate.icono(h)
-		boton.custom_minimum_size = Vector2(40, 40)
+		boton.custom_minimum_size = Vector2(LADO_HABILIDAD, LADO_HABILIDAD)
 		boton.ignore_texture_size = true
 		boton.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		boton.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		boton.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		boton.tooltip_text = "%s\n%s" % [h["nombre"], h["desc"]]
-		if i == 0:
-			boton.tooltip_text += "\n(Cierra tu turno. Sale solo cuando se termina la ventana.)"
 		col.add_child(boton)
 		# Enfriamiento: un velo oscuro que se va retirando de arriba hacia abajo.
 		var velo := ColorRect.new()
 		velo.color = Color(0.05, 0.03, 0.06, 0.72)
 		velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		boton.add_child(velo)
-		var numero := _label("", f_negrita, 14, CREMA)
+		var numero := _label("", f_negrita, 16, CREMA)
 		numero.add_theme_color_override("font_outline_color", Color.BLACK)
 		numero.add_theme_constant_override("outline_size", 4)
 		numero.set_anchors_preset(Control.PRESET_FULL_RECT)
 		numero.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		boton.add_child(numero)
 		var nombre := _label(h["nombre"].to_upper(), f_negrita, 10, CREMA)
-		nombre.custom_minimum_size = Vector2(84, 0)
+		nombre.custom_minimum_size = Vector2(LADO_HABILIDAD + 22, 0)
+		nombre.add_theme_color_override("font_outline_color", CUERO_OSCURO)
+		nombre.add_theme_constant_override("outline_size", 3)
 		col.add_child(nombre)
 		_ranuras.append({"boton": boton, "velo": velo, "numero": numero})
 		boton.focus_mode = Control.FOCUS_NONE     # Espacio es el crítico: que no "apriete" el último botón clickeado
-	_armar_consumibles(fila)
+	_armar_consumibles(pociones, "pocion")
+	_armar_consumibles(pergaminos, "pergamino")
 
-# Consumibles: pociones arriba y pergaminos abajo, a la derecha de
-# las habilidades. Todavía no hay objetos en el juego: las ranuras quedan vacías y
-# listas (ver consumible()). Se usan con clic.
-func _armar_consumibles(fila: HBoxContainer) -> void:
-	var linea := ColorRect.new()
-	linea.color = CUERO_OSCURO
-	linea.custom_minimum_size = Vector2(2, 0)
-	fila.add_child(linea)
-	var grilla := GridContainer.new()
-	grilla.columns = 3
-	grilla.add_theme_constant_override("h_separation", 6)
-	grilla.add_theme_constant_override("v_separation", 6)
-	grilla.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	fila.add_child(grilla)
-	for tipo in TIPOS_CONSUMIBLE:
-		_consumibles[tipo] = []
-		for i in 3:
-			var b := TextureButton.new()
-			b.custom_minimum_size = Vector2(28, 28)
-			b.ignore_texture_size = true
-			b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-			b.focus_mode = Control.FOCUS_NONE
-			var fondo := Panel.new()
-			fondo.add_theme_stylebox_override("panel", _caja(CUERO_OSCURO.lerp(CUERO, 0.35), MARCO, 1))
-			fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-			fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			fondo.show_behind_parent = true
-			b.add_child(fondo)
-			var cantidad := _label("", f_negrita, 9, CREMA)
-			cantidad.add_theme_color_override("font_outline_color", Color.BLACK)
-			cantidad.add_theme_constant_override("outline_size", 3)
-			# Abajo a la derecha, dentro de la ranura de 28x28.
-			cantidad.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			cantidad.size = Vector2(26, 12)
-			cantidad.position = Vector2(0, 16)
-			b.add_child(cantidad)
-			var velo := ColorRect.new()           # enfriamiento, como en las habilidades
-			velo.color = Color(0.05, 0.03, 0.06, 0.72)
-			velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			velo.size = Vector2(28, 0)
-			b.add_child(velo)
-			var numero := _label("", f_negrita, 11, CREMA)
-			numero.add_theme_color_override("font_outline_color", Color.BLACK)
-			numero.add_theme_constant_override("outline_size", 3)
-			numero.size = Vector2(28, 28)
-			numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			numero.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			b.add_child(numero)
-			var marca := ColorRect.new()          # tira de color: rojo = poción, azul = pergamino
-			marca.color = COLOR_CONSUMIBLE[tipo]
-			marca.size = Vector2(28, 3)
-			marca.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			b.add_child(marca)
-			b.pressed.connect(func(): consumible_usado.emit(tipo, i))
-			grilla.add_child(b)
-			_consumibles[tipo].append({"boton": b, "cantidad": cantidad, "velo": velo, "numero": numero})
-			consumible(tipo, i, null, 0)
+# Una columna de 3 ranuras (pociones o pergaminos), dentro de su marco. Se usan con clic.
+func _armar_consumibles(marco: Control, tipo: String) -> void:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	marco.add_child(col)
+	_consumibles[tipo] = []
+	var s := LADO_CONSUMIBLE
+	for i in 3:
+		var b := TextureButton.new()
+		b.custom_minimum_size = Vector2(s, s)
+		b.ignore_texture_size = true
+		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		b.focus_mode = Control.FOCUS_NONE
+		var fondo := Panel.new()
+		fondo.add_theme_stylebox_override("panel", _caja(Color(0.08, 0.05, 0.04, 0.55), MARCO, 1))
+		fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fondo.show_behind_parent = true
+		b.add_child(fondo)
+		var cantidad := _label("", f_negrita, 10, CREMA)
+		cantidad.add_theme_color_override("font_outline_color", Color.BLACK)
+		cantidad.add_theme_constant_override("outline_size", 3)
+		cantidad.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		cantidad.size = Vector2(s - 1, 10)
+		cantidad.position = Vector2(0, s - 10)
+		b.add_child(cantidad)
+		var velo := ColorRect.new()           # enfriamiento, como en las habilidades
+		velo.color = Color(0.05, 0.03, 0.06, 0.72)
+		velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		velo.size = Vector2(s, 0)
+		b.add_child(velo)
+		var numero := _label("", f_negrita, 11, CREMA)
+		numero.add_theme_color_override("font_outline_color", Color.BLACK)
+		numero.add_theme_constant_override("outline_size", 3)
+		numero.size = Vector2(s, s)
+		numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		numero.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		b.add_child(numero)
+		b.pressed.connect(func(): consumible_usado.emit(tipo, i))
+		col.add_child(b)
+		_consumibles[tipo].append({"boton": b, "cantidad": cantidad, "velo": velo, "numero": numero})
+		consumible(tipo, i, null, 0)
 
 # Muestra lo que hay en una ranura de consumible (icono null o cantidad 0 = vacía).
-func consumible(tipo: String, i: int, icono: Texture2D, cantidad: int, nombre := "") -> void:
+# "detalle" = texto del cartelito (qué hace, el enfriamiento...), lo arma combate.gd.
+func consumible(tipo: String, i: int, icono: Texture2D, cantidad: int, nombre := "", detalle := "") -> void:
 	var r: Dictionary = _consumibles[tipo][i]
 	var b: TextureButton = r["boton"]
 	var vacia := icono == null or cantidad <= 0
-	b.texture_normal = null if vacia else icono
-	b.modulate = Color(1, 1, 1, 0.75) if vacia else Color.WHITE
-	r["cantidad"].text = "" if vacia or cantidad == 1 else str(cantidad)
+	b.texture_normal = icono
+	b.modulate = Color(1, 1, 1, 0.35) if vacia else Color.WHITE
+	r["cantidad"].text = "" if vacia else str(cantidad)
 	var que := "Poción" if tipo == "pocion" else "Pergamino"
-	b.tooltip_text = "%s: vacío" % que if vacia else "%s x%d" % [nombre, cantidad]
+	if nombre == "":
+		b.tooltip_text = "%s: vacío" % que
+	else:
+		b.tooltip_text = partir("%s (tenés %d)%s" % [nombre, cantidad, ("\n" + detalle) if detalle != "" else ""])
 
-# Enfriamiento de un tipo de consumible (todas sus ranuras): velo y segundos.
-func enfriamiento_consumible(tipo: String, resto: float, maximo: float) -> void:
+# Enfriamiento de una ranura de consumible (cada objeto tiene el suyo): velo y segundos.
+func enfriamiento_consumible(tipo: String, i: int, resto: float, maximo: float) -> void:
 	var frac := clampf(resto / maxf(maximo, 0.01), 0.0, 1.0)
-	for r in _consumibles[tipo]:
-		r["velo"].size = Vector2(28, 28 * frac)
-		r["numero"].text = str(ceili(resto)) if resto > 0.0 else ""
-		r["boton"].disabled = resto > 0.0
+	var r: Dictionary = _consumibles[tipo][i]
+	r["velo"].size = Vector2(LADO_CONSUMIBLE, LADO_CONSUMIBLE * frac)
+	r["numero"].text = str(ceili(resto)) if resto > 0.0 else ""
+	r["boton"].disabled = resto > 0.0
 
 # ------------------------------------------------------------------ actualizar
 func vida(es_jugador: bool, hp: int, maximo: int) -> void:
@@ -332,41 +380,58 @@ func vida(es_jugador: bool, hp: int, maximo: int) -> void:
 func defensa(es_jugador: bool, icono: Texture2D) -> void:
 	_placas[es_jugador]["estado"].texture = icono
 
-# activos: {estado: turnos} (los estados de combate.gd). Sólo los que tienen dibujo
-# (iconos_estados.gd) van como ícono; el resto se lee en el texto de estados().
+# activos: {estado: turnos} (los estados de combate.gd). Los que tienen dibujo
+# (iconos_estados.gd) van en cuadraditos debajo del panel de vida, con los turnos que
+# les quedan abajo y su descripción al pasar el mouse; el resto se lee en estados().
 func iconos_estados(es_jugador: bool, activos: Dictionary) -> void:
 	var lista: Array = []
 	for id in activos:
 		if ICONOS_ESTADOS.tiene_icono(id):
-			lista.append({"id": id, "nombre": ICONOS_ESTADOS.nombre(id), "turnos": activos[id], "icono": ICONOS_ESTADOS.icono(id)})
+			lista.append({"id": id, "turnos": activos[id]})
 	var p: Dictionary = _placas[es_jugador]
 	var firma := str(lista.map(func(e): return [e["id"], e["turnos"]]))
 	if firma == p["firma"]:
 		return
+	var antes: String = p["firma"]
 	p["firma"] = firma
 	var caja: HBoxContainer = p["efectos"]
 	for hijo in caja.get_children():
 		hijo.queue_free()
 	for e in lista:
+		var id: String = e["id"]
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 0)
+		col.tooltip_text = partir("%s (%d %s)\n%s" % [ICONOS_ESTADOS.nombre(id), e["turnos"],
+			"turno" if e["turnos"] == 1 else "turnos", ICONOS_ESTADOS.descripcion(id)])
+		col.mouse_filter = Control.MOUSE_FILTER_STOP
+		caja.add_child(col)
+		var cuadro := PanelContainer.new()
+		var negativo: bool = ICONOS_ESTADOS.es_negativo(id)
+		cuadro.add_theme_stylebox_override("panel", _caja(Color("1b0e08"), Color("8e1f1c") if negativo else Color("8a6620"), 1, 1, 1))
+		cuadro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(cuadro)
 		var ico := TextureRect.new()
-		ico.texture = e["icono"]
-		ico.custom_minimum_size = Vector2(14, 14)
+		ico.texture = ICONOS_ESTADOS.icono(id)
+		ico.custom_minimum_size = Vector2(15, 15)
 		ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ico.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ico.tooltip_text = "%s (%d)" % [e["nombre"], e["turnos"]]
-		var n := _label(str(e["turnos"]), f_negrita, 8, CREMA)
+		ico.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cuadro.add_child(ico)
+		var n := _label(str(e["turnos"]), f_negrita, 10, CREMA)
 		n.add_theme_color_override("font_outline_color", Color.BLACK)
 		n.add_theme_constant_override("outline_size", 3)
-		n.position = Vector2(8, 5)
-		ico.add_child(n)
-		caja.add_child(ico)
-		ico.pivot_offset = Vector2(7, 7)
-		ico.scale = Vector2(1.6, 1.6)
-		create_tween().tween_property(ico, "scale", Vector2.ONE, 0.2)
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(n)
+		if not antes.contains('"%s"' % id):          # recién puesto: salta
+			col.pivot_offset = Vector2(8, 8)
+			col.scale = Vector2(1.5, 1.5)
+			create_tween().tween_property(col, "scale", Vector2.ONE, 0.2)
 
 func mensaje(texto: String) -> void:
 	_texto_mensaje.text = texto
+	if _evento == null:
+		_caja_mensaje.visible = texto != ""        # sin mensaje no queda la tira vacía
 
 func cartel(texto: String) -> void:
 	_cartel.text = texto
@@ -494,7 +559,7 @@ func ocultar_evento() -> void:
 	_evento_botones.clear()
 	_evento_rombos.clear()
 	if _caja_mensaje:
-		_caja_mensaje.show()
+		_caja_mensaje.visible = _texto_mensaje.text != ""
 
 func _barra_tiempo(color: Color) -> ProgressBar:
 	var b := ProgressBar.new()
@@ -507,11 +572,12 @@ func _barra_tiempo(color: Color) -> ProgressBar:
 	b.add_theme_stylebox_override("fill", _caja(color, Color(0, 0, 0, 0), 0))
 	return b
 
+# enfriamientos/maximos: uno por habilidad del kit (el 0 es el básico, que no tiene botón).
 func habilidades(enfriamientos: Array, maximos: Array, habilitadas: bool) -> void:
 	for i in _ranuras.size():
 		var r: Dictionary = _ranuras[i]
-		var resto: float = enfriamientos[i]
-		var frac := clampf(resto / maxf(maximos[i], 0.01), 0.0, 1.0)
+		var resto: float = enfriamientos[i + 1]
+		var frac := clampf(resto / maxf(maximos[i + 1], 0.01), 0.0, 1.0)
 		var b: TextureButton = r["boton"]
 		r["velo"].position = Vector2.ZERO
 		r["velo"].size = Vector2(b.size.x, b.size.y * frac)
@@ -519,8 +585,31 @@ func habilidades(enfriamientos: Array, maximos: Array, habilitadas: bool) -> voi
 		b.disabled = resto > 0.0 or not habilitadas
 		b.modulate = Color.WHITE if habilitadas else Color(0.6, 0.6, 0.6)
 
+# Botón de la habilidad "i" del kit (1..3). El básico (0) no tiene botón: devuelve null.
 func boton(i: int) -> TextureButton:
-	return _ranuras[i]["boton"]
+	if i < 1 or i > _ranuras.size():
+		return null
+	return _ranuras[i - 1]["boton"]
+
+# Los cartelitos de Godot no cortan renglones solos: se cortan acá, por palabras.
+static func partir(texto: String, ancho := 44) -> String:
+	var salida: Array = []
+	for parrafo in texto.split("\n"):
+		var linea := ""
+		for palabra in parrafo.split(" ", false):
+			if linea != "" and linea.length() + 1 + palabra.length() > ancho:
+				salida.append(linea)
+				linea = palabra
+			else:
+				linea = palabra if linea == "" else linea + " " + palabra
+		salida.append(linea)
+	return "\n".join(salida)
+
+# Cartelito al pasar el mouse por una habilidad (lo arma combate.gd con el daño actual).
+func detalle_habilidad(i: int, texto: String) -> void:
+	var b := boton(i)
+	if b and b.tooltip_text != texto:
+		b.tooltip_text = texto
 
 # ------------------------------------------------------------------ posesión
 # Un solo cartel: la pregunta y, debajo, las habilidades que ganás si lo poseés.
@@ -534,9 +623,19 @@ func preguntar_posesion(kit: Dictionary) -> bool:
 	linea.color = Color(SELLO, 0.6)
 	linea.custom_minimum_size = Vector2(0, 2)
 	v.add_child(linea)
+	if kit.has("lema"):
+		var lema := _label("«%s»" % kit["lema"], f_semi, 10, ROJO)
+		lema.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lema.custom_minimum_size = Vector2(270, 0)
+		v.add_child(lema)
 	var sub := _label("SUS HABILIDADES", f_negrita, 10, SELLO)
 	v.add_child(sub)
 	_filas_habilidades(v, kit)
+	if kit.has("pasiva"):
+		var pas := _label("PASIVA · " + kit["pasiva"], f_semi, 9, ROJO)
+		pas.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		pas.custom_minimum_size = Vector2(270, 0)
+		v.add_child(pas)
 	var botones := HBoxContainer.new()
 	botones.add_theme_constant_override("separation", 8)
 	v.add_child(botones)
@@ -554,9 +653,34 @@ func preguntar_posesion(kit: Dictionary) -> bool:
 	_cerrar_libro()
 	return eleccion
 
+# Pregunta de sí o no con el mismo cartel (la corona de Malakor en el mapa).
+func preguntar(titulo: String, texto: String, si_texto: String, no_texto: String) -> bool:
+	var v := _libro(titulo)
+	var t := _label(texto, f_semi, 10, TINTA)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size = Vector2(270, 0)
+	v.add_child(t)
+	var botones := HBoxContainer.new()
+	botones.add_theme_constant_override("separation", 8)
+	v.add_child(botones)
+	var si := _boton_libro(si_texto)
+	var no := _boton_libro(no_texto)
+	for b in [si, no]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		botones.add_child(b)
+	si.pressed.connect(func(): _respuesta.emit(true))
+	no.pressed.connect(func(): _respuesta.emit(false))
+	si.focus_neighbor_right = si.get_path_to(no)
+	no.focus_neighbor_left = no.get_path_to(si)
+	no.grab_focus()
+	var eleccion: bool = await _respuesta
+	_cerrar_libro()
+	return eleccion
+
 # Ícono, nombre y descripción de cada habilidad del kit (cartel de posesión).
+# El básico (habilidad 0) no se lista: todos los cuerpos tienen uno.
 func _filas_habilidades(v: VBoxContainer, kit: Dictionary) -> void:
-	for i in kit["habilidades"].size():
+	for i in range(1, kit["habilidades"].size()):
 		var h: Dictionary = kit["habilidades"][i]
 		var fila := HBoxContainer.new()
 		fila.add_theme_constant_override("separation", 8)
@@ -646,3 +770,42 @@ func _caja(fondo: Color, borde: Color, ancho: int, mh := 0, mv := 0, abajo_extra
 	c.content_margin_top = mv
 	c.content_margin_bottom = mv
 	return c
+
+# ------------------------------------------------------------------ marco de textura
+# Caja con un marco de textura (nine-patch) dibujado a la mitad de su tamaño: las texturas
+# están al doble de resolución, así se ven nítidas con la ventana a 1280x720. "margen"
+# (izq, arriba, der, abajo) es el grosor del marco en píxeles del juego; los hijos van adentro.
+class MarcoTextura extends Container:
+	var _fondo: NinePatchRect
+	var _margen: Vector4
+
+	func _init(textura: Texture2D, margen: Vector4) -> void:
+		_margen = margen
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fondo = NinePatchRect.new()
+		_fondo.texture = textura
+		_fondo.patch_margin_left = int(margen.x * 2)
+		_fondo.patch_margin_top = int(margen.y * 2)
+		_fondo.patch_margin_right = int(margen.z * 2)
+		_fondo.patch_margin_bottom = int(margen.w * 2)
+		_fondo.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
+		_fondo.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
+		_fondo.scale = Vector2(0.5, 0.5)
+		_fondo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_fondo, false, Node.INTERNAL_MODE_FRONT)
+
+	func _get_minimum_size() -> Vector2:
+		var m := Vector2.ZERO
+		for c in get_children():
+			if c is Control and c.visible:
+				m = m.max(c.get_combined_minimum_size())
+		return m + Vector2(_margen.x + _margen.z, _margen.y + _margen.w)
+
+	func _notification(que: int) -> void:
+		if que == NOTIFICATION_SORT_CHILDREN:
+			_fondo.size = size * 2.0
+			var adentro := Rect2(Vector2(_margen.x, _margen.y), size - Vector2(_margen.x + _margen.z, _margen.y + _margen.w))
+			for c in get_children():
+				if c is Control:
+					fit_child_in_rect(c, adentro)

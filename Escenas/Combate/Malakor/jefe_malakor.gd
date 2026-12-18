@@ -32,6 +32,8 @@ const MURO_SEPARACION_X := 14.0       # distancia entre esqueletos del muro
 const MURO_ADELANTO_Y := 3.0          # un poco más abajo = más cerca de cámara
 const DANIO_EXTRA_ESQUELETO := 1.25   # si venís con un esqueleto
 const DANIO_OPONERSE := 0.015         # 1,5% de su vida máxima al oponerte
+const DANIO_RENDIRSE := 0.2           # rendirse: 20% de tu vida máxima...
+const DANIO_RENDIRSE_ESQUELETO := 0.5 # ...o la mitad si sos un esqueleto
 const DURACION_ORDEN := 2.2           # segundos del rombo rápido
 const CADA_TURNOS_ORDEN := 2
 
@@ -58,7 +60,7 @@ func al_iniciar() -> void:
 	if es_esqueleto():
 		c.hud.mensaje("El amo de la muerte reconoce a uno de los suyos... ese cuerpo le obedece.")
 	else:
-		c.hud.mensaje("El amo de la muerte siente el cuerpo muerto que poseés.")
+		c.hud.mensaje("Malakor siente tu cuerpo muerto.")
 	await c._pausa(1.8)
 	c.hud.ocultar_cartel()
 
@@ -135,11 +137,13 @@ func efecto(nombre: String) -> void:
 			c._numero_flotante(c.anim_jugador, "¡RESISTÍS!", Color(0.7, 0.9, 1.0))
 			c.hud.mensaje("Resistís la orden de Malakor.")
 		"rendirse":
-			# Calavera del hechizo: fuerte si sos un esqueleto (y perdés la ventana).
+			# Calavera del hechizo: te saca un porcentaje de tu vida máxima (la mitad si
+			# sos un esqueleto, y además perdés la ventana).
 			c.hud.mensaje("Tu cuerpo obedece a Malakor...")
 			await _lanzar_calavera()
 			var fuerte := es_esqueleto()
-			c._golpe_libre(false, 1.3 if fuerte else 0.5, false)
+			var d := maxi(1, int(c.jugador_hp_max * (DANIO_RENDIRSE_ESQUELETO if fuerte else DANIO_RENDIRSE)))
+			c.danio_directo(true, d, "La calavera te atraviesa: %d de daño." % d, Color(0.8, 0.5, 1.0))
 			if fuerte and not c.combate_terminado:
 				await c._aplicar_efectos([["perder_ventana"]])
 

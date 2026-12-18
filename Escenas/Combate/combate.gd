@@ -59,7 +59,8 @@ const ROMBO_WASD := {"arriba": "arriba", "abajo": "abajo", "izquierda": "izquier
 const DURACION_BANNER := 1.8
 const PAUSA_BOT := Vector2(0.8, 1.3)             # el bot "piensa" antes de actuar (mín, máx)
 const MULT_CRITICO := 1.5
-const MULT_FURIA := 1.25
+const MULT_FURIA := 1.3                        # Furia (poción de furia, eventos): +30% de daño
+const MULT_FRENESI := 1.4                      # Frenesí (Danza de Huesos): +40% de daño
 const DURACION_CURACION := 1.2
 const DURACION_EMBESTIDA := 0.15
 const DURACION_CARGA := 0.45                     # aviso antes de un ataque fuerte
@@ -67,10 +68,22 @@ const FRAME_IMPACTO := 4                         # frame del ataque en que pega 
 const REDUCCION_GUARDIA := 0.4                   # con guardia, el golpe hace 40% del daño
 # Estados que hacen daño al empezar el turno del que los tiene (fracción de su vida máxima).
 # Efectos que un ataque del kit puede dejar en el que recibe (clave = turnos, ver kits_combate.gd).
-const ESTADOS_DE_GOLPE := ["veneno", "sangrado", "quemadura"]
-# Protegido (pergamino de protección): los golpes que recibe hacen esta fracción.
-const REDUCCION_PROTEGIDO := 0.5
-const DANIO_POR_TURNO := {"veneno": 0.05, "sangrado": 0.04, "quemadura": 0.04}   # quemadura: valor de Tomás (v12)
+const ESTADOS_DE_GOLPE := ["veneno", "sangrado", "quemadura", "debilidad", "vulnerable"]
+# Reducciones de daño: se MULTIPLICAN entre sí (armadura, coraza, guardia, protegido,
+# muro y la debilidad del que pega) y nunca bajan de 1 - TOPE_REDUCCION.
+const REDUCCION_PROTEGIDO := 0.5               # Protegido: los golpes hacen la mitad
+const REDUCCION_MURO := 0.4                    # Muro de Hierro: los golpes hacen 40%
+const MULT_DEBILIDAD := 0.7                    # Débil: pega 30% menos
+const MULT_VULNERABLE := 1.3                   # Vulnerable: recibe 30% más
+const TOPE_REDUCCION := 0.9                    # nunca se reduce más del 90%
+# Quemadura (pergamino de fuego): no hace daño por turno; las curaciones rinden la
+# mitad y no le sirve ninguna reducción (armadura, coraza, guardia, protegido, muro).
+const CURACION_QUEMADO := 0.5
+const BONO_SENTIDO := 0.6                      # Sentido Arácnido: +60% de chance de Inspiración
+const ESQUIVA_SENTIDO := 0.4                   # ...y si la usa un enemigo (no tiene Inspiración): esquiva 40%
+const COLOR_BLOQUEO := Color(0.75, 1.0, 1.8)          # destello al bloquear un golpe
+const VELOCIDAD_TONICO := 1.25                 # Tónico de poder: los enfriamientos corren 25% más rápido
+const DANIO_POR_TURNO := {"veneno": 0.05, "sangrado": 0.04}
 
 # Las hojas de enemigos ya vienen al tamaño de combate (63 px de alto, ver
 # armar_enemigos.py ALTO_COMBATE): escala 1, más definidas que el caballero.
@@ -86,7 +99,7 @@ const DESPLAZAMIENTO_ENEMIGO_X := 153.0
 
 var kit_jugador: Dictionary
 var kit_enemigo: Dictionary
-var enfriamiento := {true: [0.0, 0.0, 0.0], false: [0.0, 0.0, 0.0]}   # clave: es_jugador
+var enfriamiento := {true: [0.0, 0.0, 0.0, 0.0], false: [0.0, 0.0, 0.0, 0.0]}   # clave: es_jugador (uno por habilidad del kit)
 var defensa := {true: "", false: ""}            # "guardia" / "evasion" activa en cada lado
 
 var icono_defensa := {true: null, false: null}   # ícono de la habilidad que puso la defensa
@@ -110,7 +123,10 @@ var _en_cola := -1                               # habilidad en espera (-1 = nin
 var _sin_ventana_proxima := false                # un evento te sacó la ventana del próximo turno
 var _ultimo_estimulo_ms := -100000               # cuándo terminó la última Inspiración o evento
 
-# --- Estados con duración en turnos: aturdido, expuesto, furia, anclado ---
+# --- Estados con duración en turnos ---
+# aturdido, expuesto, furia, anclado (eventos), veneno, sangrado, quemadura, protegido,
+# frenesi, contraataque, muro, sentido, debilidad, vulnerable, tonico.
+# Los de cada lado bajan 1 al final de su propio turno (ver _bajar_estados).
 var estados := {true: {}, false: {}}
 
 # --- Inspiración ---
@@ -143,6 +159,7 @@ var resistencia_jugador: int = 1
 func _ready() -> void:
 	kit_enemigo = KitsCombate.kit(EstadoJuego.kit_enemigo)
 	kit_jugador = KitsCombate.kit(_nombre_kit_jugador())
+	enfriamiento = {true: _ceros(kit_jugador), false: _ceros(kit_enemigo)}
 	_cargar_jugador()
 	enemigo_hp_max = kit_enemigo["vida"]
 	enemigo_hp = enemigo_hp_max
@@ -174,7 +191,7 @@ func _ready() -> void:
 	$HUD.add_child(hud)
 	var nombre_jugador: String = "Caballero" if not EstadoJuego.poseido else kit_jugador["nombre"]
 	hud.configurar(kit_jugador, kit_enemigo, _retrato(anim_jugador.sprite_frames), _retrato(anim_enemigo.sprite_frames), nombre_jugador)
-	for i in 3:
+	for i in range(1, kit_jugador["habilidades"].size()):      # el básico (0) no tiene botón
 		hud.boton(i).pressed.connect(_usar_habilidad.bind(i))
 	hud.consumible_usado.connect(_usar_consumible)
 	_actualizar_consumibles()
@@ -246,22 +263,28 @@ func _al_terminar_animacion(anim: AnimatedSprite2D) -> void:
 	if anim.animation in ["Bloqueo", "Herido", "Hechizo"] and not combate_terminado:
 		anim.play(_idle(anim == anim_jugador))
 
+# Velocidad de las animaciones (el Señor de las Tinieblas en frenesí va más rápido).
+func _velocidad_anim(es_jugador: bool) -> float:
+	return jefe.velocidad_anim() if (jefe and not es_jugador) else 1.0
+
 # Animación de reposo: la del jefe puede cambiar con la fase ("Idle 2").
 func _idle(es_jugador: bool) -> String:
 	return jefe.anim_idle() if (jefe and not es_jugador) else "Idle"
 
 func _process(delta: float) -> void:
 	for lado in enfriamiento:
-		for i in 3:
-			enfriamiento[lado][i] = maxf(enfriamiento[lado][i] - delta, 0.0)
-	for tipo in enfriamiento_consumible:
-		enfriamiento_consumible[tipo] = maxf(enfriamiento_consumible[tipo] - delta, 0.0)
+		var paso := delta * (VELOCIDAD_TONICO if _tiene(lado, "tonico") else 1.0)
+		for i in enfriamiento[lado].size():
+			enfriamiento[lado][i] = maxf(enfriamiento[lado][i] - paso, 0.0)
+	for id in enfriamiento_consumible:
+		enfriamiento_consumible[id] = maxf(enfriamiento_consumible[id] - delta, 0.0)
 	if Trucos.sin_enfriamientos:
-		enfriamiento[true] = [0.0, 0.0, 0.0]
-		for tipo in enfriamiento_consumible:
-			enfriamiento_consumible[tipo] = 0.0
-	for tipo in enfriamiento_consumible:
-		hud.enfriamiento_consumible(tipo, enfriamiento_consumible[tipo], OBJETOS.ENFRIAMIENTO[tipo])
+		enfriamiento[true] = _ceros(kit_jugador)
+		enfriamiento_consumible.clear()
+	for tipo in ["pocion", "pergamino"]:
+		for i in 3:
+			var id := _id_consumible(tipo, i)
+			hud.enfriamiento_consumible(tipo, i, enfriamiento_consumible.get(id, 0.0), OBJETOS.enfriamiento(id))
 	if puede_actuar and not ocupado and not Trucos.turno_sin_limite:
 		_ventana = maxf(_ventana - delta, 0.0)         # las animaciones no gastan la ventana
 	if puede_actuar:
@@ -357,8 +380,8 @@ func _turno_jugador() -> void:
 			_tal_vez_evento()
 		_tal_vez_inspiracion(true)
 	if con_ventana and not combate_terminado:
-		_ventana_total = duracion_ventana
-		_ventana = duracion_ventana
+		_ventana_total = duracion_ventana + EstadoJuego.bonus_ventana()   # Sabiduría alarga el turno
+		_ventana = _ventana_total
 		puede_actuar = true
 		while not combate_terminado and not _cerrar_turno and (_ventana > 0.0 or ocupado):
 			if not ocupado and _en_cola >= 0:
@@ -393,7 +416,8 @@ func _turno_enemigo() -> void:
 func _elegir_accion_bot() -> int:
 	var opciones: Array = []
 	var total := 0.0
-	for i in range(1, 3):
+	var herido := enemigo_hp < enemigo_hp_max * 0.6
+	for i in range(1, kit_enemigo["habilidades"].size()):
 		if enfriamiento[false][i] > 0.0:
 			continue
 		var h: Dictionary = kit_enemigo["habilidades"][i]
@@ -401,8 +425,21 @@ func _elegir_accion_bot() -> int:
 		match h["tipo"]:
 			"ataque":
 				peso = 3.0 if h["mult"] >= 1.5 else 2.0
-				if h.has("robo_vida") and enemigo_hp < enemigo_hp_max * 0.6:
+				if (h.has("robo_vida") or h.has("cura_pct")) and herido:
 					peso = 3.5                 # herido, prefiere morder para curarse
+				if h.get("doble_envenenado", false):
+					peso = 4.0 if _tiene(true, "veneno") else 0.5     # Colmillos: solo vale en combo
+				elif h.has("veneno") and not h.has("sangrado"):
+					peso = 0.6 if _tiene(true, "veneno") else 2.5     # no repite la telaraña si ya estás envenenado
+				for e in ESTADOS_DE_GOLPE + ["aturdido"]:
+					if (h.has(e) or (e == "aturdido" and h.has("aturde"))) and e in kit_jugador.get("inmune", []) and h["mult"] < 0.7:
+						peso = 0.0               # sin daño y el efecto no le hace nada a tu cuerpo
+			"mejora":
+				var pone: Dictionary = h.get("pone", {})
+				if pone.has("muro") or pone.has("contraataque"):
+					peso = 3.5 if enemigo_hp < enemigo_hp_max * 0.45 else 1.2
+				else:
+					peso = 1.8
 			"guardia", "evasion":
 				if defensa[false] == "" and not (_sin_guardia_enemigo and h["tipo"] == "guardia"):
 					peso = 3.5 if enemigo_hp < enemigo_hp_max * 0.45 else 1.2
@@ -421,6 +458,12 @@ func _elegir_accion_bot() -> int:
 			return o[0]
 	return opciones[-1][0]
 
+func _ceros(kit: Dictionary) -> Array:
+	var lista: Array = []
+	lista.resize(kit["habilidades"].size())
+	lista.fill(0.0)
+	return lista
+
 func _pausa(segundos: float) -> void:
 	await get_tree().create_timer(segundos).timeout
 
@@ -431,12 +474,12 @@ func _tiene(es_jugador: bool, estado: String) -> bool:
 func _poner_estado(es_jugador: bool, estado: String, turnos: int) -> void:
 	var kit := kit_jugador if es_jugador else kit_enemigo
 	if estado in kit.get("inmune", []):
-		_numero_flotante(_sprite(es_jugador), "INMUNE", Color(0.75, 0.75, 0.85))
-		hud.mensaje("%s es inmune al %s." % ["Tu cuerpo" if es_jugador else kit_enemigo["nombre"], estado])
+		_numero_flotante(_sprite(es_jugador), "INMUNE", Color(0.75, 0.75, 0.85), 14, -18.0)   # más arriba: no pisa el número de daño
+		hud.mensaje("%s es inmune: %s." % ["Tu cuerpo" if es_jugador else kit_enemigo["nombre"], HudCombate.ICONOS_ESTADOS.nombre(estado)])
 		return
 	estados[es_jugador][estado] = maxi(estados[es_jugador].get(estado, 0), turnos)
 	var nombre: String = "Quedás" if es_jugador else kit_enemigo["nombre"] + " queda"
-	hud.mensaje("%s %s." % [nombre, estado])
+	hud.mensaje("%s: %s." % [nombre, HudCombate.ICONOS_ESTADOS.nombre(estado)])
 
 func _consumir(es_jugador: bool, estado: String) -> void:
 	estados[es_jugador][estado] = estados[es_jugador].get(estado, 1) - 1
@@ -508,7 +551,8 @@ func _puede_estimular() -> bool:
 func _tal_vez_inspiracion(turno_propio: bool) -> void:
 	if _tiene(true, "anclado") or not _puede_estimular():
 		return
-	var sale := _forzar_inspiracion or (turno_propio and _inspiracion_segura) or randf() < prob_inspiracion + EstadoJuego.bonus_inspiracion()
+	var sale := _forzar_inspiracion or (turno_propio and _inspiracion_segura) or randf() < prob_inspiracion + EstadoJuego.bonus_inspiracion() \
+		+ (BONO_SENTIDO if _tiene(true, "sentido") else 0.0)
 	if not sale:
 		return
 	_forzar_inspiracion = false
@@ -635,7 +679,7 @@ func _aplicar_efectos(lista: Array) -> void:
 			"defensa_perfecta":
 				_defensa_perfecta = true
 			"reiniciar_enfriamientos":
-				enfriamiento[true] = [0.0, 0.0, 0.0]
+				enfriamiento[true] = _ceros(kit_jugador)
 			"inspiracion_segura":
 				_inspiracion_segura = true
 			"perder_ventana":
@@ -686,15 +730,15 @@ func _perdonar() -> void:
 	EstadoJuego.terminar_combate("perdonar", jugador_hp)
 
 # ------------------------------------------------------------------ habilidades
-# Tecla o botón 1-2-3. El básico (1) cierra el turno ya. Las otras, si hay una
+# Botones 1-4. El básico (1) cierra el turno ya. Las otras, si hay una
 # animación en curso o no es tu ventana, quedan en espera (una sola a la vez).
 # Pociones y pergaminos (los vende Slix; inventario en EstadoJuego, catálogo en
 # Escenas/Objetos/objetos.gd): un clic en la ranura gasta uno y aplica su efecto.
 # Se pueden usar en cualquier momento (no gastan la ventana).
 # Ranura i = OBJETOS.POCIONES[i] / OBJETOS.PERGAMINOS[i].
 const OBJETOS := preload("res://Escenas/Objetos/objetos.gd")
-const ESTADOS_NEGATIVOS := ["aturdido", "expuesto", "anclado", "veneno", "sangrado", "quemadura"]
-var enfriamiento_consumible := {"pocion": 0.0, "pergamino": 0.0}   # segundos (OBJETOS.ENFRIAMIENTO)
+const ESTADOS_NEGATIVOS := ["aturdido", "expuesto", "anclado", "veneno", "sangrado", "quemadura", "debilidad", "vulnerable"]
+var enfriamiento_consumible := {}   # id del objeto -> segundos que le faltan (cada uno el suyo)
 
 func _id_consumible(tipo: String, indice: int) -> String:
 	var lista: Array = OBJETOS.POCIONES if tipo == "pocion" else OBJETOS.PERGAMINOS
@@ -705,20 +749,22 @@ func _actualizar_consumibles() -> void:
 		for i in 3:
 			var id := _id_consumible(tipo, i)
 			if id != "":
-				hud.consumible(tipo, i, OBJETOS.icono(id), EstadoJuego.cantidad_objeto(id), OBJETOS.dato(id).get("nombre", id))
+				var d: Dictionary = OBJETOS.dato(id)
+				var detalle := "%s\nEnfriamiento: %d s" % [d.get("desc", ""), roundi(OBJETOS.enfriamiento(id))]
+				hud.consumible(tipo, i, OBJETOS.icono(id), EstadoJuego.cantidad_objeto(id), d.get("nombre", id), detalle)
 
 func _usar_consumible(tipo: String, indice: int) -> void:
 	if combate_terminado:
 		return
-	if enfriamiento_consumible.get(tipo, 0.0) > 0.0:
-		hud.mensaje("Esperá %d s para usar %s." % [ceili(enfriamiento_consumible[tipo]), "otro pergamino" if tipo == "pergamino" else "otra poción"])
-		return
 	var id := _id_consumible(tipo, indice)
+	if enfriamiento_consumible.get(id, 0.0) > 0.0:
+		hud.mensaje("Esperá %d s para usar otra %s." % [ceili(enfriamiento_consumible[id]), OBJETOS.dato(id).get("nombre", id)])
+		return
 	var efecto: Dictionary = EstadoJuego.usar_objeto(id) if id != "" else {}
 	if efecto.is_empty():
 		hud.mensaje("No te quedan de esos. Slix vende.")
 		return
-	enfriamiento_consumible[tipo] = OBJETOS.ENFRIAMIENTO[tipo]
+	enfriamiento_consumible[id] = OBJETOS.enfriamiento(id)
 	# Inteligencia: rinde más y a veces no se gasta.
 	var potencia := EstadoJuego.potencia_consumibles()
 	for clave in ["cura", "danio"]:
@@ -735,10 +781,18 @@ func _usar_consumible(tipo: String, indice: int) -> void:
 func _aplicar_objeto(efecto: Dictionary) -> void:
 	if efecto.has("cura"):
 		_curar(true, efecto["cura"])
-	if efecto.get("limpia_estados", false):
-		for e in ESTADOS_NEGATIVOS:
+	# Poción de vida: saca veneno y sangrado ("limpia" = lista de estados).
+	var limpia: Array = efecto.get("limpia", ESTADOS_NEGATIVOS if efecto.get("limpia_estados", false) else [])
+	var sacados := false
+	for e in limpia:
+		if estados[true].has(e):
 			estados[true].erase(e)
+			sacados = true
+	if sacados:
 		hud.mensaje("Te sentís limpio: se fueron los efectos.")
+	# Tónico de poder y poción de furia: un estado sobre vos.
+	if efecto.has("estado_propio"):
+		_poner_estado(true, efecto["estado_propio"], efecto.get("turnos", 1))
 	if efecto.has("reduccion_danio"):
 		# Estado "protegido" (los golpes hacen REDUCCION_PROTEGIDO del daño, con su ícono en la placa).
 		# +1 porque tus estados bajan al final de tu turno: así cubre el turno rival.
@@ -776,7 +830,7 @@ func _ejecutar(es_jugador: bool, indice: int, forzar := false) -> void:
 	var actor := _sprite(es_jugador)
 	match h["tipo"]:
 		"ataque":
-			await _atacar(es_jugador, h, kit["a_distancia"])
+			await _atacar(es_jugador, h, h.get("a_distancia", kit["a_distancia"]))
 		"curacion":
 			_curar(es_jugador, h["curacion"])
 			actor.play("Descanso")
@@ -792,6 +846,17 @@ func _ejecutar(es_jugador: bool, indice: int, forzar := false) -> void:
 			icono_defensa[es_jugador] = KitsCombate.icono(h)
 			hud.mensaje(("%s: vas a esquivar el próximo golpe." if es_jugador else "%s: " + kit_enemigo["nombre"] + " esquivará el próximo golpe.") % h["nombre"])
 			await get_tree().create_timer(0.4).timeout
+		"mejora":
+			hud.mensaje(("Usaste %s." % h["nombre"]) if es_jugador else ("%s usó %s." % [kit_enemigo["nombre"], h["nombre"]]))
+			if h.get("pone", {}).has("muro") and actor.sprite_frames.has_animation("Bloqueo"):
+				actor.play("Bloqueo")
+				await actor.animation_finished
+			else:
+				await _destello(actor, Color(1.5, 1.3, 0.7), 0.4)
+	# Estados que se pone el que la usa (Frenesí, Contraataque, Protegido, Muro...).
+	if not combate_terminado:
+		for e in h.get("pone", {}):
+			_poner_estado(es_jugador, e, h["pone"][e])
 	if not combate_terminado:
 		actor.play(_idle(es_jugador))
 	# Combo: cada habilidad encadenada en tu ventana la extiende y suma daño.
@@ -804,6 +869,7 @@ func _ejecutar(es_jugador: bool, indice: int, forzar := false) -> void:
 	_actualizar_hud()
 	_revisar_fin_combate()
 
+# Ataque con uno o varios golpes ("golpes": Golpe Ráfaga, Espadas Cruzadas).
 func _atacar(es_jugador: bool, h: Dictionary, a_distancia: bool) -> void:
 	var actor := _sprite(es_jugador)
 	var rival := _sprite(not es_jugador)
@@ -813,20 +879,35 @@ func _atacar(es_jugador: bool, h: Dictionary, a_distancia: bool) -> void:
 		hud.mensaje(("Cargás %s..." % h["nombre"]) if es_jugador else ("%s carga %s..." % [kit_enemigo["nombre"], h["nombre"]]))
 		await _destello(actor, Color(1.8, 0.7, 0.5), DURACION_CARGA)
 	var animacion: String = h.get("anim", "Ataque")
-	actor.play(animacion if actor.sprite_frames.has_animation(animacion) else "Ataque")
+	if not actor.sprite_frames.has_animation(animacion):
+		animacion = "Ataque"
+	var golpes: int = h.get("golpes", 1)
 	if a_distancia:
-		await _esperar_frame(actor, _frame_impacto(es_jugador, h))
-		await _disparar_flecha(actor, rival.position.x - 10.0 * hacia, fuerte)
-		_impacto(es_jugador, h)
-		if actor.is_playing():
-			await actor.animation_finished
+		for g in golpes:
+			if combate_terminado:
+				return
+			actor.play(animacion)
+			actor.frame = 0
+			await _esperar_frame(actor, _frame_impacto(es_jugador, h))
+			await _disparar_flecha(actor, rival.position.x - 10.0 * hacia, fuerte)
+			_impacto(es_jugador, h)
+			if actor.is_playing():
+				await actor.animation_finished
 	else:
 		var ida := create_tween()
 		ida.tween_property(actor, "position:x", posicion_inicial[es_jugador].x + h.get("embestida", 45.0) * hacia, DURACION_EMBESTIDA)
-		await _esperar_frame(actor, _frame_impacto(es_jugador, h))
-		_impacto(es_jugador, h)
-		if actor.is_playing():
-			await actor.animation_finished
+		for g in golpes:
+			if combate_terminado:
+				return
+			actor.play(animacion)
+			actor.frame = 0
+			if g > 0:
+				actor.speed_scale = 1.5 * _velocidad_anim(es_jugador)   # los golpes que siguen, más rápidos
+			await _esperar_frame(actor, _frame_impacto(es_jugador, h))
+			_impacto(es_jugador, h)
+			if actor.is_playing():
+				await actor.animation_finished
+		actor.speed_scale = _velocidad_anim(es_jugador)
 		var vuelta := create_tween()
 		vuelta.tween_property(actor, "position:x", posicion_inicial[es_jugador].x, DURACION_EMBESTIDA)
 		await vuelta.finished
@@ -837,9 +918,11 @@ func _impacto(atacante_es_jugador: bool, h: Dictionary) -> void:
 		return
 	var recibe := not atacante_es_jugador
 	var sprite_recibe := _sprite(recibe)
-	var danio := _calcular_danio(atacante_es_jugador, h["mult"])
-	if _tiene(recibe, "protegido"):
-		danio = int(danio * REDUCCION_PROTEGIDO)
+	var mult: float = h["mult"]
+	# Colmillos: si el rival está envenenado, pega el doble (el veneno sigue).
+	if h.get("doble_envenenado", false) and _tiene(recibe, "veneno"):
+		mult *= 2.0
+	var danio := _calcular_danio(atacante_es_jugador, mult)
 	var texto := ""
 	var esquivo := false
 	# Crítico: regalado por un evento, por la Inspiración (Espacio en tu turno), porque el
@@ -857,8 +940,20 @@ func _impacto(atacante_es_jugador: bool, h: Dictionary) -> void:
 	var defensa_recibe: String = defensa[recibe]
 	if recibe and _defensa_perfecta:
 		defensa_recibe = "perfecta"
+	elif _tiene(recibe, "contraataque") and not h.get("contra", false):
+		defensa_recibe = "contraataque"
+	elif not recibe and _tiene(false, "sentido") and randf() < ESQUIVA_SENTIDO:
+		defensa_recibe = "evasion"
 	if atacante_es_jugador and jefe and jefe.bloquea(h):
 		defensa_recibe = "escudo_jefe"
+	# Reducciones (multiplicadas, con tope) y Vulnerable.
+	var factor := _factor_defensa(recibe, defensa_recibe == "guardia")
+	if _tiene(atacante_es_jugador, "debilidad"):
+		factor *= MULT_DEBILIDAD
+	factor = maxf(factor, 1.0 - TOPE_REDUCCION)
+	if _tiene(recibe, "vulnerable"):
+		factor *= MULT_VULNERABLE
+	danio = int(danio * factor)
 	match defensa_recibe:
 		"perfecta":
 			danio = 0
@@ -867,6 +962,14 @@ func _impacto(atacante_es_jugador: bool, h: Dictionary) -> void:
 			texto = "¡Defensa perfecta!"
 			if sprite_recibe.sprite_frames.has_animation("Bloqueo"):
 				sprite_recibe.play("Bloqueo")
+			_destello(sprite_recibe, COLOR_BLOQUEO, 0.3)
+		"contraataque":
+			danio = 0
+			esquivo = true
+			texto = "¡Contraataque!" if recibe else "¡%s para el golpe y contraataca!" % kit_enemigo["nombre"]
+			if sprite_recibe.sprite_frames.has_animation("Bloqueo"):
+				sprite_recibe.play("Bloqueo")
+			_contraatacar.call_deferred(recibe)
 		"evasion":
 			danio = 0
 			esquivo = true
@@ -880,10 +983,10 @@ func _impacto(atacante_es_jugador: bool, h: Dictionary) -> void:
 			if sprite_recibe.sprite_frames.has_animation("Bloqueo"):
 				sprite_recibe.play("Bloqueo")
 		"guardia":
-			danio = int(danio * REDUCCION_GUARDIA)
 			texto = ("Bloqueaste: %d de daño" % danio) if recibe else ("%s bloqueó: %d de daño" % [kit_enemigo["nombre"], danio])
 			if sprite_recibe.sprite_frames.has_animation("Bloqueo"):
 				sprite_recibe.play("Bloqueo")
+			_destello(sprite_recibe, COLOR_BLOQUEO, 0.3)       # brillo acerado: se ve que bloqueó
 		_:
 			texto = ("Usaste %s: %d de daño" % [h["nombre"], danio]) if atacante_es_jugador else ("%s usó %s: %d de daño" % [kit_enemigo["nombre"], h["nombre"], danio])
 			_destello(sprite_recibe, Color(2.0, 0.45, 0.45), 0.22)
@@ -901,55 +1004,109 @@ func _impacto(atacante_es_jugador: bool, h: Dictionary) -> void:
 			jefe.despues_de_danio()
 	if critico and not esquivo:
 		texto = "¡CRÍTICO! " + texto
-	# Habilidades que aturden (Escudazo, Golpe Fuerte): el rival pierde su próximo turno.
-	if h.has("aturde") and not esquivo and danio > 0:
+	# Los efectos entran si el golpe pegó (o si no hace daño a propósito: la Embestida).
+	var pego: bool = not esquivo and (danio > 0 or mult <= 0.0 or (recibe and Trucos.invencible))
+	# Habilidades que aturden (Escudazo, Barrido de Escudo, Embestida): el rival pierde su próximo turno.
+	if h.has("aturde") and pego:
 		_poner_estado(recibe, "aturdido", h["aturde"])
 	hud.mensaje(texto)
-	if not esquivo and danio > 0 and randf() < h.get("prob", 1.0):
+	if pego and randf() < h.get("prob", 1.0):
 		for e in ESTADOS_DE_GOLPE:
 			if h.has(e):
 				_poner_estado(recibe, e, h[e])
 	if esquivo:
-		var aviso := {"perfecta": "PERFECTA", "escudo_jefe": "¡BLOQUEADO!"}
+		var aviso := {"perfecta": "PERFECTA", "escudo_jefe": "¡BLOQUEADO!", "contraataque": "¡PARADO!"}
 		_numero_flotante(sprite_recibe, aviso.get(defensa_recibe, "ESQUIVA"))
+	elif mult <= 0.0 and danio == 0:
+		pass                                       # sin daño a propósito: ya avisa el estado
 	elif critico:
 		_numero_flotante(sprite_recibe, "¡%d!" % danio, Color(1.0, 0.55, 0.2), 20)
 	else:
 		_numero_flotante(sprite_recibe, str(danio))
-	# Robo de vida (Mordisco): el atacante se cura con parte del daño que hizo.
+	# Robo de vida: el atacante se cura con parte del daño que hizo.
 	if h.has("robo_vida") and danio > 0:
-		var cura := maxi(1, int(danio * h["robo_vida"]))
-		if atacante_es_jugador:
-			jugador_hp = mini(jugador_hp + cura, jugador_hp_max)
-		else:
-			enemigo_hp = mini(enemigo_hp + cura, enemigo_hp_max)
-		_numero_flotante(_sprite(atacante_es_jugador), "+%d" % cura, Color(0.5, 1.0, 0.5))
+		_curar(atacante_es_jugador, maxi(1, int(danio * h["robo_vida"])), false)
+	# Mordisco: se cura una parte de su vida máxima.
+	if h.has("cura_pct") and pego:
+		var maximo_propio: int = jugador_hp_max if atacante_es_jugador else enemigo_hp_max
+		_curar(atacante_es_jugador, maxi(1, int(maximo_propio * h["cura_pct"])), false)
 	_actualizar_hud()
 
+# Contraataque (Espadas Cruzadas): paró el golpe y responde con su básico.
+func _contraatacar(de_jugador: bool) -> void:
+	if combate_terminado:
+		return
+	var basico: Dictionary = (kit_jugador if de_jugador else kit_enemigo)["habilidades"][0].duplicate()
+	basico["contra"] = true                        # un contraataque no se contraataca
+	basico["nombre"] = "Contraataque"
+	if jefe and not de_jugador:
+		basico = jefe.ajustar_habilidad(0, basico)   # el Señor de las Tinieblas puede contraatacar con crítico
+	var actor := _sprite(de_jugador)
+	await _pausa(0.15)
+	if combate_terminado:
+		return
+	actor.play("Ataque")
+	actor.frame = 0
+	await _esperar_frame(actor, _frame_impacto(de_jugador))
+	_impacto(de_jugador, basico)
+	_revisar_fin_combate()
+	if actor.is_playing():
+		await actor.animation_finished
+	if not combate_terminado and actor.animation == "Ataque":
+		actor.play(_idle(de_jugador))
+
+# Daño "bruto" del que pega: arma, fuerza, combo, Furia y Frenesí. Las defensas del que
+# recibe se aplican en _impacto (ver _factor_defensa).
 func _calcular_danio(atacante_es_jugador: bool, mult: float) -> int:
+	var extra := (MULT_FURIA if _tiene(atacante_es_jugador, "furia") else 1.0) \
+		* (MULT_FRENESI if _tiene(atacante_es_jugador, "frenesi") else 1.0)
 	if atacante_es_jugador:
 		var bono_fuerza := 1.0 + fuerza_jugador * 0.10
 		# El cuerpo poseído pega con su propio daño base (el esqueleto 11, el guerrero 9...)
 		# y las mejoras del herrero se suman encima.
 		var arma := bonus_arma + KitsCombate.diferencia_con_caballero(_nombre_kit_jugador(), "danio_base")
-		var extra := (1.0 + bono_combo * _combo) * (MULT_FURIA if _tiene(true, "furia") else 1.0)
-		return int(arma * bono_fuerza * mult * extra)
-	var extra_enemigo := _mult_danio_enemigo * (MULT_FURIA if _tiene(false, "furia") else 1.0)
+		return int(arma * bono_fuerza * mult * (1.0 + bono_combo * _combo) * extra)
+	var extra_enemigo := _mult_danio_enemigo * extra
 	if jefe:
 		extra_enemigo *= jefe.mult_danio_al_jugador()
-	var base := int(kit_enemigo["danio_base"] * mult * extra_enemigo)
-	var reduccion := (bonus_armadura * (1.0 + resistencia_jugador * 0.10)) / 100.0
-	return maxi(0, int(base * (1.0 - reduccion)))
+	return int(kit_enemigo["danio_base"] * mult * extra_enemigo)
+
+# Fracción del daño que le llega al que recibe, con sus defensas multiplicadas:
+# armadura (solo el jugador, y no en el zombi), coraza del kit, guardia, Protegido y Muro.
+# Quemado: ninguna le sirve.
+func _factor_defensa(recibe: bool, con_guardia: bool) -> float:
+	if _tiene(recibe, "quemadura"):
+		return 1.0
+	var kit := kit_jugador if recibe else kit_enemigo
+	var f := 1.0
+	if recibe and not kit.get("armadura_da_vida", false):
+		f *= 1.0 - reduccion_armadura()
+	f *= 1.0 - float(kit.get("coraza", 0.0))
+	if con_guardia:
+		f *= REDUCCION_GUARDIA
+	if _tiene(recibe, "protegido"):
+		f *= REDUCCION_PROTEGIDO
+	if _tiene(recibe, "muro"):
+		f *= REDUCCION_MURO
+	return f
+
+# Armadura del herrero potenciada por la Resistencia (10 de armadura y Resistencia 10 = 20%).
+func reduccion_armadura() -> float:
+	return (bonus_armadura * (1.0 + resistencia_jugador * 0.10)) / 100.0
 
 func _nombre_kit_jugador() -> String:
 	return EstadoJuego.kit_poseido if EstadoJuego.poseido else "caballero"
 
-func _curar(es_jugador: bool, cantidad: int) -> void:
+# Quemado: las curaciones rinden la mitad.
+func _curar(es_jugador: bool, cantidad: int, con_mensaje := true) -> void:
+	if _tiene(es_jugador, "quemadura"):
+		cantidad = maxi(1, int(cantidad * CURACION_QUEMADO))
 	if es_jugador:
 		jugador_hp = mini(jugador_hp + cantidad, jugador_hp_max)
 	else:
 		enemigo_hp = mini(enemigo_hp + cantidad, enemigo_hp_max)
-	hud.mensaje(("Te curás: +%d de vida" % cantidad) if es_jugador else ("%s se cura: +%d de vida" % [kit_enemigo["nombre"], cantidad]))
+	if con_mensaje:
+		hud.mensaje(("Te curás: +%d de vida" % cantidad) if es_jugador else ("%s se cura: +%d de vida" % [kit_enemigo["nombre"], cantidad]))
 	_numero_flotante(_sprite(es_jugador), "+%d" % cantidad, Color(0.5, 1.0, 0.5))
 
 # ------------------------------------------------------------------ efectos
@@ -974,7 +1131,7 @@ func _paso_atras(es_jugador: bool) -> void:
 	t.tween_interval(0.25)
 	t.tween_property(sprite, "position:x", posicion_inicial[es_jugador].x, 0.18)
 
-func _numero_flotante(sobre: Node2D, texto: String, color := Color(1.0, 0.85, 0.4), tam := 14) -> void:
+func _numero_flotante(sobre: Node2D, texto: String, color := Color(1.0, 0.85, 0.4), tam := 14, alto_extra := 0.0) -> void:
 	var l := Label.new()
 	l.text = texto
 	l.add_theme_font_size_override("font_size", tam)
@@ -983,7 +1140,7 @@ func _numero_flotante(sobre: Node2D, texto: String, color := Color(1.0, 0.85, 0.
 	l.add_theme_constant_override("outline_size", 5)
 	sobre.get_parent().add_child(l)
 	# Sobre la cabeza: más arriba si el sprite está agrandado (Malakor).
-	l.position = sobre.position + Vector2(-14, -90.0 * maxf(absf(sobre.scale.y), 1.0))
+	l.position = sobre.position + Vector2(-14, -90.0 * maxf(absf(sobre.scale.y), 1.0) + alto_extra)
 	var t := create_tween().set_parallel()
 	t.tween_property(l, "position:y", l.position.y - 28.0, 0.8)
 	t.tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.3)
@@ -1022,6 +1179,21 @@ func _actualizar_hud() -> void:
 		hud.iconos_estados(lado, estados[lado])
 	var maximos: Array = kit_jugador["habilidades"].map(func(h): return h["cooldown"])
 	hud.habilidades(enfriamiento[true], maximos, puede_actuar and not ocupado and not combate_terminado)
+	for i in range(1, kit_jugador["habilidades"].size()):
+		hud.detalle_habilidad(i, _texto_habilidad(kit_jugador["habilidades"][i]))
+
+# Cartelito de una habilidad: qué hace, cuánto pega ahora (con fuerza, arma, combo y
+# Furia/Frenesí) y su enfriamiento.
+func _texto_habilidad(h: Dictionary) -> String:
+	var lineas: Array = [h["nombre"].to_upper(), h.get("desc", "")]
+	if h["tipo"] == "ataque" and h["mult"] > 0.0:
+		var golpe := _calcular_danio(true, h["mult"])
+		var golpes: int = h.get("golpes", 1)
+		lineas.append("Daño: %s" % (("%d x %d" % [golpes, golpe]) if golpes > 1 else str(golpe)))
+	elif h["tipo"] == "curacion":
+		lineas.append("Cura: %d de vida" % h["curacion"])
+	lineas.append("Enfriamiento: %d s" % roundi(h["cooldown"]))
+	return HudCombate.partir("\n".join(lineas))
 
 # Retrato para la placa: cabeza y hombros del primer frame de "Idle". La cabeza se busca como la franja de
 # columnas con más píxeles en la parte de arriba, así una espada o un brazo estirado no corren el recorte.
@@ -1082,6 +1254,7 @@ func _revisar_fin_combate() -> void:
 		if jefe:
 			jefe.al_morir()
 		hud.mensaje("¡Victoria!")
+		_dar_esquirlas()
 		hud.resultado("Victoria", true)
 		hud.cartel("¡Victoria!")
 		await get_tree().create_timer(1.5).timeout
@@ -1092,6 +1265,16 @@ func _revisar_fin_combate() -> void:
 			await poseer()
 		else:
 			EstadoJuego.terminar_combate("vencer", jugador_hp)
+
+# Cada enemigo vencido deja esquirlas ("esquirlas" del kit; la Suerte suma).
+func _dar_esquirlas() -> void:
+	var base := int(kit_enemigo.get("esquirlas", 0))
+	var jugador := EstadoJuego.jugador_en_combate()
+	if base <= 0 or jugador == null or not jugador.has_method("recolectar_esquirla"):
+		return
+	var antes: int = jugador.esquirlas_alma
+	jugador.recolectar_esquirla(base)
+	_numero_flotante(anim_jugador, "+%d esquirlas" % (jugador.esquirlas_alma - antes), Color(0.6, 0.9, 1.0))
 
 # El cuerpo actual "muere" y el jugador pasa al del enemigo. EstadoJuego deja
 # el cuerpo abandonado tirado en el plataformero.

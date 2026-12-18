@@ -1,9 +1,6 @@
 [gd_resource type="FontVariation" format=3]
 
-[ext_resource type="FontFile" path="res://Tipografias/PixelifySans.ttf" id="1_qahdu"]
+[ext_resource type="FontFile" path="res://Tipografias/Jersey10-Regular.ttf" id="1_jersey"]
 
 [resource]
-base_font = ExtResource("1_qahdu")
-variation_opentype = {
-2003265652: 700
-}
+base_font = ExtResource("1_jersey")

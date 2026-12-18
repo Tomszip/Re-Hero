@@ -72,6 +72,7 @@ func correr(t) -> void:
 	await t.esperar_segundos(1.6)
 	var c = t.current_scene
 	var tc = c.get_node_or_null("TutorialCombate")
+	c.prob_inspiracion = 0.0      # que no salga una Inspiración al azar antes de explicar el turno (la prueba fallaba 1 de 5)
 	t.afirmar(tc != null, "al empezar el combate se engancha el tutorial de combate")
 	t.iguales(c.duracion_ventana, tc.VENTANA_TUTORIAL, "mientras explica el turno, la barra dura más")
 	var espera := 0.0
@@ -83,7 +84,7 @@ func correr(t) -> void:
 	c.hud.boton(1).pressed.emit()
 	await t.esperar_segundos(0.3)
 	t.afirmar(ej.flags.get("tuto_c_turno", false), "usar una habilidad cumple el paso")
-	c.hud.boton(0).pressed.emit()
+	c._usar_habilidad(0)          # el básico no tiene botón: cierra el turno igual que antes
 	espera = 0.0
 	while not ej.flags.get("tuto_c_basico", false) and espera < 6.0:
 		await t.esperar_segundos(0.1)

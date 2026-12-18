@@ -65,6 +65,7 @@ var en_zona_escalera := false
 var estado_escalando := false
 var _contador_escaleras := 0
 var interactivo_cercano: Node2D = null
+var en_lampara := 0          # > 0 = dentro del área de una lámpara (curarse es gratis)
 
 var esquirlas_alma: int = 0
 var llaves: int = 0
@@ -85,6 +86,7 @@ var tiempo_curacion := 0.0
 var _tween_curacion: Tween = null
 
 var estado_transicionando := false
+var _cuerpo_caballero := {}       # cómo es el sprite del caballero (para volver a él)
 
 # Modo dios del menú de trucos (F10 / F9): volás con WASD, más rápido, sin daño,
 # los enemigos no te arrancan combates y (si está marcado) atravesás paredes.
@@ -122,6 +124,7 @@ func _ready() -> void:
 
 	add_to_group("jugador")
 	_mascara_original = collision_mask
+	_cuerpo_caballero = {"frames": anim.sprite_frames, "scale": anim.scale, "offset": anim.offset, "position": anim.position}
 	if EstadoJuego.poseido:
 		aplicar_cuerpo()
 
@@ -145,6 +148,17 @@ func _ready() -> void:
 # Toma el cuerpo poseído guardado en EstadoJuego (sprites y forma de atacar).
 # Se usa al cargar el mundo y en el momento de poseer, al volver del combate.
 func aplicar_cuerpo() -> void:
+	if not EstadoJuego.poseido and not _cuerpo_caballero.is_empty():
+		# Volvió a su propio cuerpo (lo reposeyó del mapa).
+		anim.sprite_frames = _cuerpo_caballero["frames"]
+		anim.scale = _cuerpo_caballero["scale"]
+		anim.offset = _cuerpo_caballero["offset"]
+		anim.position = _cuerpo_caballero["position"]
+		ataca_a_distancia = false
+		_terminar_ataque()
+		anim.play("Idle")
+		recalcular_stats()
+		return
 	anim.sprite_frames = EstadoJuego.frames_poseido if EstadoJuego.frames_poseido else preload("res://Escenas/Combate/Duende/enemigo_sprite_frames.tres")
 	# Las hojas de enemigos ya están al tamaño del mundo, con el origen en los pies.
 	anim.scale = Vector2.ONE
@@ -204,7 +218,9 @@ func _physics_process(delta: float) -> void:
 	_manejar_interaccion()
 	_manejar_icono_interaccion(delta)
 	
-	if Input.is_action_pressed("curarse") and is_on_floor() and not estado_muerto and not estado_herido and not esta_bloqueando() and not estado_atacando and not estado_escalando:
+	if Input.is_action_just_pressed("curarse") and not puede_curarse():
+		reproducir_sfx(sfx_bloqueado)       # sin pociones de vida (y lejos de una lámpara)
+	if Input.is_action_pressed("curarse") and puede_curarse() and is_on_floor() and not estado_muerto and not estado_herido and not esta_bloqueando() and not estado_atacando and not estado_escalando:
 		velocity.x = move_toward(velocity.x, 0, VELOCIDAD) 
 		
 		if not estado_curando:
@@ -215,9 +231,21 @@ func _physics_process(delta: float) -> void:
 		tiempo_curacion += delta
 		
 		if tiempo_curacion >= 3.0:
-			hp_actual = min(hp_actual + 20, hp_maximo)
-			vida_cambiada.emit(hp_actual, hp_maximo)
-			reproducir_sfx(sfx_esencia) 
+			# El caballero reza gratis (y en una lámpara cualquiera); los demás cuerpos
+			# beben una poción de vida (solo si les falta vida).
+			if hp_actual < hp_maximo:
+				if en_lampara > 0:
+					# Descansar en la lámpara: vida llena y los enemigos vencidos reviven.
+					hp_actual = hp_maximo
+					vida_cambiada.emit(hp_actual, hp_maximo)
+					reproducir_sfx(sfx_esencia)
+					EstadoJuego.revivir_enemigos.call_deferred()
+				else:
+					if not cura_gratis():
+						EstadoJuego.usar_objeto("pocion_vida")
+					hp_actual = min(hp_actual + 20, hp_maximo)
+					vida_cambiada.emit(hp_actual, hp_maximo)
+					reproducir_sfx(sfx_esencia) 
 			
 			tiempo_curacion = 0.0
 			_iniciar_efecto_curacion()
@@ -355,6 +383,14 @@ func _manejar_icono_interaccion(delta: float) -> void:
 		_:
 			# Otros interactivos (ej. Slix) traen su propio cartel.
 			banner.texture = interactivo_cercano.icono_banner if "icono_banner" in interactivo_cercano else null
+
+# Curarse con K: el caballero reza gratis; los cuerpos poseídos necesitan pociones
+# de vida, salvo al lado de una lámpara.
+func cura_gratis() -> bool:
+	return not EstadoJuego.poseido or en_lampara > 0
+
+func puede_curarse() -> bool:
+	return cura_gratis() or EstadoJuego.cantidad_objeto("pocion_vida") > 0
 
 # Agilidad: cada punto sobre 1 suma 3% de velocidad al caminar (máximo +27%).
 func velocidad_movimiento() -> float:
@@ -549,7 +585,7 @@ func _recibir_danio(_body: Node2D, lado_impacto: String) -> void:
 	tiempo_curacion = 0.0
 	
 	var danio_base = 15 
-	var reduccion = (bonus_armadura * (1.0 + resistencia * 0.10)) / 100.0
+	var reduccion = 0.0 if EstadoJuego.armadura_da_vida() else (bonus_armadura * (1.0 + resistencia * 0.10)) / 100.0   # zombi: la armadura le da vida
 	var danio_recibido = max(0, int(danio_base * (1.0 - reduccion)))
 	if Trucos.invencible:
 		danio_recibido = 0                         # truco de testeo (F10)
@@ -626,7 +662,7 @@ func revivir(posicion: Vector2) -> void:
 # Vida máxima: la de la constitución más la diferencia del cuerpo poseído con el
 # caballero (el guerrero esqueleto tiene +30, la araña -15...).
 func _calcular_hp_maximo() -> int:
-	return 90 + (constitucion * 10) + EstadoJuego.bonus_vida_cuerpo()
+	return 90 + (constitucion * 10) + EstadoJuego.bonus_vida_cuerpo(self)
 
 func recalcular_stats() -> void:
 	var hp_max_anterior = hp_maximo

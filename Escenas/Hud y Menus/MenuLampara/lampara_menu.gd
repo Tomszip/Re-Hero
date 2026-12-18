@@ -52,6 +52,8 @@ func _ready() -> void:
 	layer = 60
 	add_to_group("menu_subida_nivel")
 
+signal cerrado          # al terminar de cerrarse (la lámpara revive a los enemigos ahí)
+
 func abrir(jugador: CharacterBody2D) -> void:
 	if _abierto:
 		return
@@ -77,10 +79,11 @@ func cerrar() -> void:
 		EstadoJuego.pausar_musica(false)
 		jugador_actual = null
 		if control_hud:
-			control_hud.visible = true)
+			control_hud.visible = true
+		cerrado.emit())
 
 func _construir() -> void:
-	var v := E.tomo(self, 540)
+	var v := E.tomo(self, 470)
 	var cabeza := HBoxContainer.new()
 	cabeza.add_theme_constant_override("separation", 10)
 	cabeza.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -93,7 +96,7 @@ func _construir() -> void:
 			llama.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			cabeza.add_child(llama)
 			_llamas.append(llama)
-	_dicho = E.etiqueta("Descansás junto a la lámpara. Tu alma pide esquirlas.", 8, E.TINTA_SUAVE)
+	_dicho = E.etiqueta("Descansás junto a la lámpara. Tu alma pide esquirlas.", 11, E.TINTA_SUAVE)
 	_dicho.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_dicho)
 
@@ -101,22 +104,22 @@ func _construir() -> void:
 	datos.alignment = BoxContainer.ALIGNMENT_CENTER
 	datos.add_theme_constant_override("separation", 24)
 	v.add_child(datos)
-	_esquirlas = E.etiqueta("", 9, E.TINTA, E.FUENTE_NEGRITA)
-	_vida = E.etiqueta("", 9, E.TINTA, E.FUENTE_NEGRITA)
+	_esquirlas = E.etiqueta("", 12, E.TINTA, E.FUENTE_NEGRITA)
+	_vida = E.etiqueta("", 12, E.TINTA, E.FUENTE_NEGRITA)
 	datos.add_child(_esquirlas)
 	datos.add_child(_vida)
 	v.add_child(E.separador())
 
-	# Dos columnas de 4 estadísticas.
+	# Cartas: 4 por fila, en 2 filas.
 	var grilla := GridContainer.new()
-	grilla.columns = 2
-	grilla.add_theme_constant_override("h_separation", 8)
-	grilla.add_theme_constant_override("v_separation", 4)
+	grilla.columns = 4
+	grilla.add_theme_constant_override("h_separation", 6)
+	grilla.add_theme_constant_override("v_separation", 6)
+	grilla.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(grilla)
 	for stat in STATS:
 		var d: Array = DATOS[stat]
-		var b := C.fila_mejora(load(H + d[1]), d[0], VALOR_MAXIMO, d[2])
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var b := C.carta_mejora(load(H + d[1]), d[0], VALOR_MAXIMO, d[2], Vector2(108, 96), 36)
 		b.focus_entered.connect(_mostrar_desc.bind(stat))
 		b.mouse_entered.connect(_mostrar_desc.bind(stat))
 		b.pressed.connect(_subir.bind(stat))
@@ -125,15 +128,15 @@ func _construir() -> void:
 
 	var caja_desc := PanelContainer.new()
 	caja_desc.add_theme_stylebox_override("panel", E.caja(Color("e3cf9f"), E.BORDE_HOJA, 1, 6, 4))
-	caja_desc.custom_minimum_size = Vector2(0, 30)
+	caja_desc.custom_minimum_size = Vector2(0, 34)
 	v.add_child(caja_desc)
-	_desc = E.etiqueta("", 8)
+	_desc = E.etiqueta("", 11)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caja_desc.add_child(_desc)
-	var volver := E.boton("CERRAR")
+	var volver := E.boton("CERRAR", 22, 12)
 	volver.pressed.connect(cerrar)
 	v.add_child(volver)
-	var ayuda := E.etiqueta("WASD: ELEGIR    ENTER: SUBIR    ESC: SALIR", 8, E.TINTA_SUAVE)
+	var ayuda := E.etiqueta("WASD: ELEGIR    ENTER: SUBIR    ESC: SALIR", 10, E.TINTA_SUAVE)
 	ayuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(ayuda)
 
@@ -173,11 +176,11 @@ func _mostrar_desc(stat: String) -> void:
 		"agilidad":
 			texto = "Más chance de Inspiración en combate (+2% por punto)."
 		"sabiduria":
-			texto = "Subir de nivel en la lámpara cuesta menos (-4% por punto)."
+			texto = "Subir de nivel en la lámpara cuesta menos (-5% por punto) y tu turno en combate dura +0,1 s por punto."
 		"inteligencia":
-			texto = "Pociones y pergaminos rinden +8% por punto y pueden no gastarse (+5% por punto)."
+			texto = "Pociones y pergaminos rinden +10% por punto y pueden no gastarse (+5% por punto)."
 		"carisma":
-			texto = "El herrero y Slix te cobran menos (-4% por punto)."
+			texto = "El herrero y Slix te cobran menos (-5% por punto)."
 		_:
 			texto = ""
 	texto = "%s %d/%d — %s" % [DATOS[stat][0], n, VALOR_MAXIMO, texto]

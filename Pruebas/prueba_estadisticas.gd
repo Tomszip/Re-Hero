@@ -26,12 +26,13 @@ func correr(t) -> void:
 	t.cerca(ej.bonus_inspiracion(), 0.18, "con Agilidad 10 la Inspiración sale 18% más (además de caminar más rápido)")
 
 	j.sabiduria = 10
-	t.cerca(ej.descuento_sabiduria(), 0.64, "con Sabiduría 10 subir de nivel cuesta 36% menos")
+	t.cerca(ej.descuento_sabiduria(), 0.55, "con Sabiduría 10 subir de nivel cuesta 45% menos")
+	t.cerca(ej.bonus_ventana(), 0.9, "con Sabiduría 10 el turno en combate dura 0,9 s más")
 
 	j.carisma = 10
-	t.cerca(ej.descuento_carisma(), 0.64, "con Carisma 10 los precios bajan 36%")
-	t.iguales(ej.precio_slix("pocion_vida"), 16, "y la poción de Slix cuesta 16 en vez de 25")
+	t.cerca(ej.descuento_carisma(), 0.55, "con Carisma 10 los precios bajan 45%")
+	t.iguales(ej.precio_slix("pocion_vida"), 14, "y la poción de Slix cuesta 14 en vez de 25")
 
 	j.inteligencia = 10
-	t.cerca(ej.potencia_consumibles(), 1.72, "con Inteligencia 10 pociones y pergaminos rinden 72% más")
+	t.cerca(ej.potencia_consumibles(), 1.9, "con Inteligencia 10 pociones y pergaminos rinden 90% más")
 	t.cerca(ej.chance_no_gastar(), 0.45, "y hay 45% de chance de no gastarlos")

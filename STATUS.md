@@ -5,10 +5,10 @@ Final de la materia Desarrollo de Videojuegos.
 
 ## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-18, día de la entrega)
 
-**Dónde quedamos:** versión final subida a `Tomszip/Re-Hero` (`main`). Hecho y probado: tutorial del plataformero y
-del combate, tooltips con estilo, unión con la v12 de Tomás y la presentación (`Herramientas/presentacion/`).
-Lo siguiente, por orden: **unir la próxima versión de Tomás** → **final de la demo + créditos** → **sacar `print`
-de depuración** → **partida completa + exportación final**. Detalle en "Pendientes del juego".
+**Dónde quedamos:** unida en `union-tomas` la versión final de Tomás ("señor de las tinieblas": jefe final,
+finales, espejo, corona, HUD de combate y menús en cartas). **Sin subir todavía.**
+Lo siguiente, por orden: **textos de los finales + créditos** → **sacar `print` de depuración** → **partida
+completa + exportación final**. Detalle en "Pendientes del juego".
 
 Quién es quién (equipo STTF):
 - El usuario que trabaja con Claude es **Tomás Lucero** (GitHub `Tomszip`): plataformero y sistemas.
@@ -17,14 +17,14 @@ Quién es quién (equipo STTF):
 - Arte y sonido: Sofía Acosta y Fabrizio Lasas.
 
 Repo y ramas:
-- Rama de trabajo: `union-tomas` (incluye la v12 de Tomás). Se sube con `git push mio union-tomas:main`
+- Rama de trabajo: `union-tomas` (incluye la v12 y la versión final de Tomás). Se sube con `git push mio union-tomas:main`
   (`mio` = https://github.com/Tomszip/Re-Hero.git). `origin` (CalIBack/Re-Hero) quedó viejo y no se toca.
 - Ramas en pausa (no están en el juego): `zona2-cienaga`, `sonidos-enemigos`, `rompibles-catacumbas`.
 - **Nunca commitear** `Herramientas/fuentes/catacumbas/jefe/` (arte del jefe de Tomás, se copia a mano entre PCs).
 - `Versiones/` (zips de otros integrantes) y `Exportar/` (ejecutables) están ignoradas: no viajan con git.
 
 Probar:
-- Pruebas: `<Godot_console> --headless --path . -s res://Pruebas/correr_pruebas.gd` → **147 casos OK**
+- Pruebas: `<Godot_console> --headless --path . -s res://Pruebas/correr_pruebas.gd` → **244 casos OK**
   (una suite sola: agregar `-- prueba_tutorial`). Reimportar: `<Godot_console> --headless --path . --import`.
 - Capturas para revisar cambios: script SceneTree en una carpeta temporal (fuera del proyecto) que llama
   `EstadoJuego.nueva_partida()`, cambia a `res://Escenas/Main.tscn`, espera con `create_timer(s, true, false, true)`
@@ -36,8 +36,6 @@ Probar:
   `C:/Users/iglucero/OneDrive - FARMAPLUS/Escritorio/unv/VideojDesa/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe`.
   Reimporta sin cambiar contenido (los `.import` salen "modificados" sólo por fin de línea, `core.autocrlf=true`:
   no commitearlos). Ahí no está `Herramientas/fuentes/catacumbas/jefe/` ni las ramas en pausa (eran locales).
-- Prueba inestable: "Tutorial › primero explica el turno" falla a veces (2 de 5 corridas el 2026-12-18) porque una
-  Inspiración natural al empezar el combate tiene más prioridad que "TU TURNO" (`PRIORIDAD` en `tutorial_combate.gd`).
 
 Forma de trabajo acordada:
 - Hablar en español; los prompts para IAs de imágenes, en inglés.
@@ -110,6 +108,134 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 (3) escena heredada de `enemigo.tscn` cambiando `Sprite2D.sprite_frames` y `frames_combate` (ver `arquero.tscn`).
 
 ## Registro de cambios
+
+### 2026-12-18 — Unión con la versión final de Tomás ("señor de las tinieblas")
+- Zip `Versiones/Re-Hero-senor-de-las-tinieblas.zip`. Su base era exactamente nuestro `main` (`910205c`), así que
+  entra entera sin choques de código; sólo se unió este STATUS (sus cuatro entradas de abajo, marcadas "pedido de
+  Thomas", describen todo lo que trae).
+- Se sacó la nota de la prueba inestable del tutorial: él la arregló (`prob_inspiracion = 0` en la prueba).
+- Pruebas: 244 casos OK con Godot 4.7.2. Capturas del menú y la Pantalla 1 revisadas (letra Jersey 10, fila de
+  pociones en el HUD).
+
+### 2026-12-18 — Sala 13, espejo, corona de Malakor, escaleras y pasivas del Señor (pedido de Thomas)
+
+- Señor de las Tinieblas: **una pasiva a la vez, la del cuerpo actual, también en frenesí** (antes en frenesí
+  sumaba todas y la araña quedaba inmune a veneno, sangrado y aturdimiento).
+- Sala 13: se oscurece más rápido (`rapidez_abismo` en `main.gd`, 2.5).
+- Espejo: sin banner de interacción; parpadea cuando el jugador está cerca, como en su aparición.
+- Malakor al morir deja una corona que brilla (`Interactivos/Corona/`, sprite `CoronaMalakor.png` dibujado por
+  Claude, reemplazable). Sin banner. Al interactuar pregunta si te la llevás; "sí" lleva al final Falso Héroe.
+  Cartel nuevo reutilizable: `EstadoJuego.preguntar_en_mapa()` (usa `HudCombate.preguntar`).
+- Escaleras infinitas: ahora 10 vueltas (`vueltas_escalera`). Mientras tanto aparecen y se desvanecen mensajes
+  que piden dar la vuelta, cada vez más seguidos (`Plataformero/susurros_escalera.gd`, textos editables arriba).
+- Archivos de Thomas tocados a pedido suyo: `jefe_tinieblas.gd`, `malakor.gd` (solo suelta la corona),
+  `hud_combate.gd` (función `preguntar`). Pruebas: 244 casos OK.
+
+### 2026-12-18 — Señor de las Tinieblas, jefe final (pedido de Thomas)
+
+- Diseño cerrado con Thomas en `DISENO_TINIEBLAS.md`. Lógica en `Escenas/Combate/Tinieblas/jefe_tinieblas.gd`,
+  kit `"tinieblas"` en `kits_combate.gd`.
+- Formas según los cuerpos poseídos, pasivas solo en su forma (todas en frenesí), puntos por turno (4 / 6),
+  enfriamientos +10/+12/+16 s, un aturdimiento cada 2 turnos suyos, un rombo por forma.
+- Frenesí a la mitad, después del Reclamo del Alma: 0 cuerpos final bueno, 4+ final malo, 1 a 3 el combate
+  termina (volver a la lámpara y la pelea empieza de cero, o tomar la corona: final "Falso Héroe").
+- Finales: `EstadoJuego.mostrar_final(id)` y `final_pendiente` (lo deja el jefe al morir) →
+  `Escenas/Menus/PantallaFinal.tscn`. Resultado nuevo de `terminar_combate`: `"retirada"`.
+- Cambios mínimos en combate (parte de Thomas, pedidos por él): `_contraatacar` pasa por `jefe.ajustar_habilidad`
+  y gancho nuevo `velocidad_anim()` en `jefe_combate.gd`.
+- Trucos (F10): elegir 0 / 2 / 4 cuerpos poseídos y "Pelear" contra el Señor (usa la escena del guerrero).
+- Ubicado en el fondo de la sala 13 (el abismo que se oscurece): un ESPEJO suspendido en el vacío
+  (`Escenas/Plataformero/Interactivos/Espejo/`). Con I se raja, sale la sombra del Señor y empieza el combate.
+  El espejo se cuelga de Main (no de la sala) para que el oscurecimiento no lo apague; se ve solo con su sala.
+  Si volvés (neutral) o caés, el espejo está entero otra vez. Hoja: `armar_enemigos.py espejo` (opciones
+  nuevas: PNG con transparencia, "plantilla" para tiras con un objeto fijo pegado y "anclaje": "derecha").
+- Fondo del combate: `Sprites/Combate/TinieblasBG.png`, oscuridad morada (el color de fondo del proyecto en los
+  bordes, un poco más clara en el medio y un resplandor tenue en el piso). Pruebas: 243 casos OK.
+- Sprites corruptos de las 5 formas (tiras de Thomas en `Herramientas/fuentes/tinieblas/`) armados con
+  `python Herramientas/armar_enemigos.py tinieblas_<forma>` → `Sprites/Enemigos/Tinieblas/` y
+  `Escenas/Combate/Tinieblas/*_frames.tres`. El script ahora también acepta tiras con fondo BLANCO (Caballero
+  corrupto). Cada hoja tiene "Transformacion" (sombra → forma): para cambiar de forma el jefe la reproduce al
+  revés en la vieja y hacia adelante en la nueva. En frenesí se transforma x2,5 y actúa x1,3 más rápido.
+
+### 2026-12-18 — Balance, posesión fuera de combate, lámparas y cambio de sala (pedido de Thomas)
+- Consumibles: cada uno tiene su propio enfriamiento (`"enfriamiento"` en `objetos.gd`): vida 10 s,
+  tónico 24 s, furia 18 s, fuego 14 s, trueno 20 s, protección 12 s. Tónico nerfeado: +25% durante 3 turnos.
+- Stats: Carisma y Sabiduría -5% por punto; Inteligencia +10% por punto; Sabiduría además alarga el
+  turno en combate +0,1 s por punto (`EstadoJuego.bonus_ventana()`).
+- Colmillos: si el rival está envenenado pega el doble (`"doble_envenenado"`), nada más.
+- Enfriamientos: aturdimientos a 16 s (Barrido, Embestida, Escudazo); Curación 18 s, Espadas Cruzadas 14 s,
+  Muro de Hierro 14 s.
+- Malakor: 800 de vida y daño base 18 (+50%). Rendirse ante la orden: 50% de tu vida máxima si sos
+  esqueleto (y perdés la ventana), 20% si no.
+- Posesión fuera de combate: I al lado de un cuerpo tirado abre el cartel de posesión (también para volver
+  al caballero). Con dos cuerpos juntos se elige el más cercano. Los cuerpos tomados quedan anotados
+  (`cadaveres_tomados`) y no reaparecen al cargar.
+- Cartel de posesión: cada kit tiene un `"lema"` con la identidad del cuerpo.
+- Curarse con K: el caballero reza gratis; los demás cuerpos gastan una poción de vida por curación (gratis
+  al lado de una lámpara). En el HUD, debajo de la llave, una poción roja con cuántas quedan.
+- Lámparas: descansar revive a los enemigos vencidos y a los cuerpos poseídos (el mundo se rearma con un
+  fundido): al cerrar el menú de subir de nivel (I) o al curarte con K al lado de la lámpara (te deja la vida
+  llena). Solo pasar por ella no revive nada. No reviven los jefes ni los perdonados; el caballero sigue tirado.
+- Pose de bloqueo: la araña levanta las patas y las sostiene; el zombi se encorva y se cubre (animación
+  "Bloqueo" de sus hojas de combate). Al bloquear con guardia o defensa perfecta, destello acerado.
+- Enemigos vencidos dan esquirlas (`"esquirlas"` en el kit; la Suerte suma).
+- Cambio de sala (`main.gd`), versión final: la sala cambia recién cuando el jugador TERMINA de atravesar una
+  Salida de la sala actual (sale de ella del lado contrario al que entró). Se calcula a mano con las formas
+  cada cuadro (`_revisar_salidas`, `_toca`), no con body_entered, así las Salidas pegadas de a pares y las
+  salas secretas superpuestas (S2 sobre la 2) no se pisan. Al pisar la Salida, la sala de destino ya tiene
+  física (oculta). La sala nueva aparece y la vieja desaparece al instante; la cámara viaja igual. Sin gracia,
+  sin paredes temporales, sin "arrepentirse": si sale por donde entró, no pasa nada. `salida.gd` ya no avisa.
+- Pruebas: 199 casos OK. Cruce de salas, posesión con I, curación con poción y lámpara probados en el juego.
+  Cambio de sala: pared secreta de la 2 ida y vuelta 15/15; todas las salidas laterales ida y vuelta con la araña 69/69.
+- El proyectil del jugador (araña, arquero) tiene la hitbox estirada hasta los pies: rompe urnas del piso.
+- Arreglada la Salida1 de la Pantalla10 (apuntaba a la 7, al lado está la 8).
+- Debug de salas: F3 muestra un cartel con sala actual, salas visibles y con física, salidas que toca, cuál
+  está atravesando y de qué lado entró, cámara y velocidad; en la consola, cada pisada, cruce y cambio.
+
+### 2026-12-18 — Menús en cartas, letra nueva y HUD de combate nuevo (pedido de Thomas)
+- **Letra**: `PixelifySans_SemiBold.tres` y `PixelifySans_Bold.tres` ahora apuntan a **Jersey 10**
+  (`Tipografias/Jersey10-Regular.ttf`, OFL) porque Pixelify se leía mal ("25" parecía "2S"). Cambia en todo el juego
+  sin tocar escenas (los nombres de los .tres quedaron por compatibilidad).
+- **Fragua, lámpara y Slix en cartas** (`mejora_comun.carta_mejora`): ícono grande, nombre, puntos/cantidad y precio.
+  Fragua 2 cartas, lámpara 4×2, Slix 3×2. Letras más grandes en todo el menú.
+- **HUD de combate** con el arte nuevo (`Sprites/Combate/Hud/`): panel de vida de madera y hierro (el del enemigo
+  espejado), barra de abajo en tres cajas (pociones, habilidades, pergaminos; `MarcoTextura` = nine-patch a media
+  escala). Íconos de habilidades más grandes (40), sin botón del básico, cartel de turno encima de la barra,
+  mensajes entre los dos paneles (cortan renglón; el de Malakor ahora es "Malakor siente tu cuerpo muerto.").
+- **Cartelitos al pasar el mouse**: habilidades (qué hace, daño actual, enfriamiento), pociones y pergaminos (qué
+  hacen, cuántos tenés, enfriamiento) y estados (nombre, turnos y descripción). `HudCombate.partir()` corta renglones.
+- **Estados** en cuadraditos debajo del panel de vida con los turnos abajo; ahora también Furia, Expuesto y Anclado.
+- Íconos nuevos de Thomas: pociones y pergaminos (`Sprites/Objetos/<id>.png`), Colmillos y Sentido Arácnido.
+  Golpe Ráfaga usa DobleTajo. Los básicos se llaman "Ataque básico" y no tienen ícono. Se borró HabilidadTrepar.
+- Tutorial de combate: el paso del básico apunta a la barra de tiempo (ya no hay botón). Su prueba ya no falla
+  por una Inspiración al azar.
+- Pruebas: 198 casos OK.
+
+### 2026-12-18 — Rework de habilidades, estados y consumibles (rama local `rework-habilidades`)
+Diseño de Thomas, revisado en el hilo. Todo en `kits_combate.gd`, `combate.gd`, `objetos.gd` e `iconos_estados.gd`.
+- **Básico aparte**: la habilidad 0 de cada kit es un golpe simple x1 que cierra el turno; las 1–3 son las del cuerpo
+  (la barra muestra 4 botones). Enfriamientos y bot recorren el tamaño del kit (Malakor sigue con 3).
+- **Caballero**: Golpe Ráfaga (2 golpes x1, cd 6), Barrido de Escudo (x0.8, aturde, Protegido 2 turnos rivales, cd 9),
+  Curación +20 (cd 12).
+- **Zombi** (pasiva: la armadura le da vida, +5 × nivel × (1 + 10%·Resistencia), y no reduce daño; también en el
+  plataformero y en el texto del herrero): Zarpazo (x0.6, veneno 2 y sangrado 2, cd 5), Embestida (sin daño, aturde,
+  cd 7), Mordisco (x0.8, cura 15% de la vida máxima, cd 8).
+- **Esqueleto** (inmune a veneno y sangrado): Doble Tajo (x1, cd 4), Danza de Huesos (Frenesí +40% de daño 2 turnos,
+  cd 8), Espadas Cruzadas (2 golpes x0.8 + Contraataque el turno rival: para cada ataque y responde con su básico, cd 8).
+- **Guerrero** (inmune a veneno, sangrado y aturdimiento; Coraza 20%): Estocada (x1.2 + Débil 2 turnos: pega 30% menos,
+  cd 6), Escudazo (x0.8, aturde, cd 6), Muro de Hierro (los golpes hacen 40%, cd 7).
+- **Araña** (básico: Telaraña a distancia): Telaraña Venenosa (x0.2, veneno 5 + Vulnerable 2: recibe 30% más, cd 6),
+  Colmillos (cuerpo a cuerpo, x0.8; si el rival está envenenado le saca el veneno, le hace todo lo que quedaba y +x1,
+  cd 6), Sentido Arácnido (+60% de chance de Inspiración 2 turnos; si lo usa un enemigo, esquiva 40%, cd 9).
+- **Reducciones**: armadura, coraza, guardia, Protegido, Muro y la Debilidad del que pega se multiplican, con tope de
+  90% (`TOPE_REDUCCION`); Vulnerable y crítico van aparte.
+- **Quemadura** (solo el pergamino de fuego): ya no hace daño por turno; cura la mitad y no le sirve ninguna reducción.
+- **Consumibles**: poción de vida +20 y saca veneno y sangrado; poción mayor → Tónico de poder (enfriamientos 50% más
+  rápidos 5 turnos); antídoto → Poción de furia (+30% de daño 3 turnos). Las partidas viejas convierten los objetos
+  (`OBJETOS.REEMPLAZOS`).
+- Íconos de estado nuevos dibujados en código (12×12). Faltan íconos de arte: Golpe Ráfaga (usa Tajo), Colmillos (usa
+  TajoSalvaje), los básicos (usan HabilidadBasico) y las imágenes de los consumibles (`Sprites/Objetos/<id>.png`).
+- Pruebas: `Pruebas/prueba_habilidades.gd` nueva; 171 casos OK.
 
 ### 2026-12-18 — Presentación y resúmenes del equipo
 - `Herramientas/presentacion/ReHero_Presentacion.pptx`: 8 diapositivas con la estética del juego (portada, historia,
@@ -259,19 +385,17 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 Para entregar (nosotros):
 - [x] ~~Jefe final: el Caballero Corrupto~~ → lo hace Tomás como **Señor de las Tinieblas** (`DISENO_TINIEBLAS.md`).
       Las tiras corruptas y las transformaciones ya están en `Herramientas/fuentes/tinieblas/`.
-- [ ] **Final de la demo** y **créditos** (README y en el juego): al vencer a Malakor hoy se vuelve al mundo y no
-      pasa nada.
+- [ ] **Textos de los finales** y **créditos** (README y en el juego): la pantalla ya existe
+      (`PantallaFinal.tscn`, de Tomás) con 3 finales (bueno, malo y Falso Héroe) y textos provisorios en
+      `pantalla_final.gd`. Faltan los textos definitivos y los créditos del equipo.
 - [ ] Sacar los `print(...)` de depuración (`main.gd`, `cofre.gd`, `puerta.gd`, `llave.gd`, `trampa.gd`,
-      `destruible_base.gd`).
+      `destruible_base.gd`). Los `[SALAS]` de `main.gd` sólo salen con F3 (editor).
 - [ ] **Partida completa de prueba** de punta a punta y **exportación final** del `.exe`, con lo de Tomás unido.
-- [ ] **Unir la próxima versión de Tomás** (la que está haciendo ahora), igual que la v12: base = lo que él tenía
-      de nuestro repo, unión de tres vías por archivo y decidir juntos los choques.
+- [x] **Unir la versión final de Tomás** (2026-12-18).
 - [x] **Tutorial del plataformero y del combate** (2026-12-17).
 - [x] **Presentación** con la división del trabajo (2026-12-18): `Herramientas/presentacion/`.
 - [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
-- [ ] **Pociones y pergaminos en el combate** (tooltips ya con estilo el 2026-12-17; falta lo demás):
-      - ~~Tooltips grises de Godot~~: arreglado con `tema_tooltips()`. Queda opcional sumarles el efecto del objeto
-        (hoy dicen sólo "Poción de vida x1" / "Quemadura (3)"; el texto sale de `hud_combate.gd`, de Tomás).
+- [ ] **Pociones y pergaminos en el combate** (los cartelitos ya dicen qué hace cada uno, de Tomás; falta lo demás):
       - Al usar un pergamino sobre el enemigo sólo aparece el número suelto y un texto arriba; el mensaje
         "El pergamino estalla: N de daño." se pisa enseguida con el del estado y queda "Guerrero Esqueleto queda
         quemadura." (mal escrito: `_poner_estado` en `combate.gd`). Falta un efecto propio (fuego, rayo o escudo
@@ -290,9 +414,10 @@ En pausa (en ramas aparte, no están en el juego):
 Los hace Tomás:
 - [x] Música de combate (DungeonBG) y de Malakor (MalakorBM) — v12. Falta la **música ambiental del mapa**.
 - [x] Sala de Malakor en el mapa (Pantalla10) — v12.
-- [ ] Jefe final, Señor de las Tinieblas (`DISENO_TINIEBLAS.md`), y los finales según la corrupción.
-- [ ] Reposeer cuerpos tirados (`Cadaver.interactuar()` está vacío).
-- [ ] Mensaje de Malakor "el cuerpo muerto que poseés" sin chequear `EstadoJuego.poseido` (`jefe_malakor.gd:61`).
+- [x] Jefe final, Señor de las Tinieblas (`DISENO_TINIEBLAS.md`), y los finales según la corrupción (2026-12-18).
+- [x] Reposeer cuerpos tirados con I (`EstadoJuego.poseer_cadaver`).
+- [ ] Mensaje de Malakor ("Malakor siente tu cuerpo muerto.") sale también con el caballero, sin chequear
+      `EstadoJuego.poseido` (`jefe_malakor.gd:63`).
 - [ ] Equilibrio del combate (vida, daño y enfriamientos en `kits_combate.gd`; ritmo del bot en `combate.gd`).
 - [ ] Contarle que el cartel de turno quedó más chico (2026-12-15 (5)) para que se vea la telaraña.
 

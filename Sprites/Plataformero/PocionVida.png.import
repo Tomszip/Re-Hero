@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3hjavpasrs06"
-path="res://.godot/imported/HabilidadTrepar.png-2c2a3b8e9a7b3178b57b6a6ac0038c2e.ctex"
+uid="uid://ci5qidi7imo4j"
+path="res://.godot/imported/PocionVida.png-b1a9db00f6c64509e3f364cc1c205aec.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Sprites/Habilidades/HabilidadTrepar.png"
-dest_files=["res://.godot/imported/HabilidadTrepar.png-2c2a3b8e9a7b3178b57b6a6ac0038c2e.ctex"]
+source_file="res://Sprites/Plataformero/PocionVida.png"
+dest_files=["res://.godot/imported/PocionVida.png-b1a9db00f6c64509e3f364cc1c205aec.ctex"]
 
 [params]
 

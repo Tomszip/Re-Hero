@@ -45,7 +45,7 @@ const CUERPOS := {
 	"guerrero": ["Espada oxidada", "HabilidadEstocada.png", "Escudo de hierro", "HabilidadMuroHierro.png",
 		"\"Ese escudo pide a gritos un martillo.\"",
 		["Le saqué el óxido: ahora corta.", "Escudo enderezado. Como de fábrica."]],
-	"arana": ["Colmillos", "HabilidadMordisco.png", "Caparazón", "HabilidadTelarana.png",
+	"arana": ["Colmillos", "HabilidadColmillos.png", "Caparazón", "HabilidadTelarana.png",
 		"\"¡Una araña en mi herrería! ...Te afilo los colmillos, pero quieta.\"",
 		["Colmillos afilados. No me muerdas a mí.", "Caparazón con placas de hierro. Brilla."]],
 }
@@ -106,7 +106,7 @@ func cerrar() -> void:
 			control_hud.visible = true)
 
 func _construir() -> void:
-	var v := E.tomo(self, 360)
+	var v := E.tomo(self, 380)
 	var cabeza := HBoxContainer.new()
 	cabeza.add_theme_constant_override("separation", 4)
 	v.add_child(cabeza)
@@ -119,34 +119,43 @@ func _construir() -> void:
 			var brasas := C.Brasas.new()
 			brasas.custom_minimum_size = Vector2(56, 36)
 			cabeza.add_child(brasas)
-	_dicho = E.etiqueta("", 8, E.TINTA_SUAVE)
+	_dicho = E.etiqueta("", 11, E.TINTA_SUAVE)
 	_dicho.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_dicho)
-	_esquirlas = E.etiqueta("", 9, E.TINTA, E.FUENTE_NEGRITA)
+	_esquirlas = E.etiqueta("", 12, E.TINTA, E.FUENTE_NEGRITA)
 	_esquirlas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_esquirlas)
 	v.add_child(E.separador())
 
+	# Dos cartas: ícono grande, nombre, nivel en puntos y precio.
+	var cartas := HBoxContainer.new()
+	cartas.alignment = BoxContainer.ALIGNMENT_CENTER
+	cartas.add_theme_constant_override("separation", 14)
+	v.add_child(cartas)
 	for item in ARTICULOS:
 		var d := _articulo(item)
-		var b := C.fila_mejora(d.icono, d.nombre, NIVEL_MAXIMO, d.color)
+		var b := C.carta_mejora(d.icono, d.nombre, NIVEL_MAXIMO, d.color, Vector2(150, 128), 58)
 		b.focus_entered.connect(_mostrar_desc.bind(item))
 		b.mouse_entered.connect(_mostrar_desc.bind(item))
 		b.pressed.connect(_mejorar.bind(item))
-		v.add_child(b)
+		cartas.add_child(b)
 		_filas[item] = b
+	var izq: Button = _filas["arma"]
+	var der: Button = _filas["armadura"]
+	izq.focus_neighbor_right = izq.get_path_to(der)
+	der.focus_neighbor_left = der.get_path_to(izq)
 
 	var caja_desc := PanelContainer.new()
 	caja_desc.add_theme_stylebox_override("panel", E.caja(Color("e3cf9f"), E.BORDE_HOJA, 1, 6, 4))
-	caja_desc.custom_minimum_size = Vector2(0, 30)
+	caja_desc.custom_minimum_size = Vector2(0, 36)
 	v.add_child(caja_desc)
-	_desc = E.etiqueta("", 8)
+	_desc = E.etiqueta("", 11)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caja_desc.add_child(_desc)
-	var volver := E.boton("CERRAR")
+	var volver := E.boton("CERRAR", 22, 12)
 	volver.pressed.connect(cerrar)
 	v.add_child(volver)
-	var ayuda := E.etiqueta("W / S: ELEGIR    ENTER: FORJAR    ESC: SALIR", 8, E.TINTA_SUAVE)
+	var ayuda := E.etiqueta("A / D: ELEGIR    ENTER: FORJAR    ESC: SALIR", 10, E.TINTA_SUAVE)
 	ayuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(ayuda)
 
@@ -187,6 +196,13 @@ func _mostrar_desc(item: String) -> void:
 		texto = "%s — daño base de tus golpes en combate: %d" % [_articulo(item).nombre, valor]
 		if not al_maximo:
 			texto += "  →  %d" % (valor + 1)
+	elif EstadoJuego.armadura_da_vida():
+		# Zombi: la armadura no reduce el daño, le da vida.
+		var r: int = jugador_actual.resistencia
+		texto = "%s — vida extra: +%d" % [_articulo(item).nombre, EstadoJuego.vida_por_armadura(valor, r)]
+		if not al_maximo:
+			texto += "  →  +%d" % EstadoJuego.vida_por_armadura(valor + 1, r)
+		texto += "  (la Resistencia la potencia)"
 	else:
 		texto = "%s — reduce el daño que recibís: %d%%" % [_articulo(item).nombre, _reduccion(valor)]
 		if not al_maximo:
@@ -211,6 +227,8 @@ func _mejorar(item: String) -> void:
 	var variable: String = ARTICULOS[item].variable
 	jugador_actual.esquirlas_alma -= costo
 	jugador_actual.set(variable, int(jugador_actual.get(variable)) + 1)
+	if item == "armadura" and EstadoJuego.armadura_da_vida():
+		jugador_actual.recalcular_stats()          # zombi: la armadura le sube la vida
 	jugador_actual.notificar_inventario_hud()
 	_dicho.text = "\"%s\"" % _frases.pick_random()
 	_refrescar()

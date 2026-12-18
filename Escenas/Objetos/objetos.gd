@@ -10,50 +10,52 @@ extends RefCounted
 # Cada objeto se puede usar hasta 3 veces por combate (USOS_POR_COMBATE).
 # Para usarlo: EstadoJuego.usar_objeto(id) gasta uno y devuelve su "efecto":
 #   "cura": int                 vida que recupera
-#   "limpia_estados": true      quita veneno, sangrado y quemadura
+#   "limpia": [estados]         estados que saca (la poción de vida: veneno y sangrado)
+#   "estado_propio": String, "turnos": int   estado que te ponés (tónico, furia; ver combate.gd)
 #   "danio": int                daño al enemigo
 #   "estado": String, "turnos": int   efecto de estado que aplica al enemigo
 #   "reduccion_danio": float, "turnos": int   el jugador recibe menos daño
-
 const USOS_POR_COMBATE := 3
-# Enfriamiento en combate (segundos), compartido por tipo: después de usar una
-# poción, todas las pociones esperan; lo mismo con los pergaminos.
-const ENFRIAMIENTO := {"pocion": 10.0, "pergamino": 14.0}
+# Enfriamiento en combate (segundos) de cada objeto por separado: usar uno no
+# frena a los demás. Si un objeto no lo trae, usa ENFRIAMIENTO_BASE.
+const ENFRIAMIENTO_BASE := 12.0
 const MAXIMO_POR_OBJETO := 9
 
-const POCIONES := ["pocion_vida", "pocion_vida_mayor", "antidoto"]
+const POCIONES := ["pocion_vida", "tonico_poder", "pocion_furia"]
 const PERGAMINOS := ["pergamino_fuego", "pergamino_trueno", "pergamino_proteccion"]
+# Objetos que ya no existen en partidas viejas -> el que los reemplazó.
+const REEMPLAZOS := {"pocion_vida_mayor": "tonico_poder", "antidoto": "pocion_furia"}
 
 const DATOS := {
 	"pocion_vida": {
 		"nombre": "Poción de vida", "tipo": "pocion", "precio": 25,
-		"desc": "Recupera 30 de vida. Se puede beber fuera de combate.",
-		"efecto": {"cura": 30}, "color": Color("d0383a"),
+		"desc": "Recupera 20 de vida y cura el veneno y el sangrado. Se puede beber fuera de combate.",
+		"efecto": {"cura": 20, "limpia": ["veneno", "sangrado"]}, "enfriamiento": 10.0, "color": Color("d0383a"),
 	},
-	"pocion_vida_mayor": {
-		"nombre": "Poción de vida mayor", "tipo": "pocion", "precio": 45,
-		"desc": "Recupera 60 de vida. Se puede beber fuera de combate.",
-		"efecto": {"cura": 60}, "color": Color("8e1f6c"),
+	"tonico_poder": {
+		"nombre": "Tónico de poder", "tipo": "pocion", "precio": 45,
+		"desc": "Tus habilidades se recargan un 25% más rápido durante 3 turnos. Solo en combate.",
+		"efecto": {"estado_propio": "tonico", "turnos": 3}, "enfriamiento": 24.0, "color": Color("3a9ad0"),
 	},
-	"antidoto": {
-		"nombre": "Antídoto", "tipo": "pocion", "precio": 30,
-		"desc": "Cura el veneno, el sangrado y la quemadura. Solo en combate.",
-		"efecto": {"limpia_estados": true}, "color": Color("4fa83a"),
+	"pocion_furia": {
+		"nombre": "Poción de furia", "tipo": "pocion", "precio": 40,
+		"desc": "Hacés 30% más de daño durante 3 turnos. Solo en combate.",
+		"efecto": {"estado_propio": "furia", "turnos": 3}, "enfriamiento": 18.0, "color": Color("e0702a"),
 	},
 	"pergamino_fuego": {
 		"nombre": "Pergamino de fuego", "tipo": "pergamino", "precio": 50,
-		"desc": "20 de daño y deja al enemigo en llamas 3 turnos (no puede curarse).",
-		"efecto": {"danio": 20, "estado": "quemadura", "turnos": 3}, "color": Color("e8702a"),
+		"desc": "20 de daño y lo quema 3 turnos: sus curaciones rinden la mitad y no le sirve ninguna defensa (armadura, escudo, protección).",
+		"efecto": {"danio": 20, "estado": "quemadura", "turnos": 3}, "enfriamiento": 14.0, "color": Color("e8702a"),
 	},
 	"pergamino_trueno": {
 		"nombre": "Pergamino de trueno", "tipo": "pergamino", "precio": 60,
 		"desc": "15 de daño y aturde al enemigo: pierde su próximo turno.",
-		"efecto": {"danio": 15, "estado": "aturdido", "turnos": 1}, "color": Color("e8d23a"),
+		"efecto": {"danio": 15, "estado": "aturdido", "turnos": 1}, "enfriamiento": 20.0, "color": Color("e8d23a"),
 	},
 	"pergamino_proteccion": {
 		"nombre": "Pergamino de protección", "tipo": "pergamino", "precio": 40,
-		"desc": "El próximo golpe que recibas hace la mitad de daño.",
-		"efecto": {"reduccion_danio": 0.5, "turnos": 1}, "color": Color("7fb4e0"),
+		"desc": "Los golpes del próximo turno rival te hacen la mitad de daño.",
+		"efecto": {"reduccion_danio": 0.5, "turnos": 1}, "enfriamiento": 12.0, "color": Color("7fb4e0"),
 	},
 }
 
@@ -62,6 +64,9 @@ static func todos() -> Array:
 
 static func dato(id: String) -> Dictionary:
 	return DATOS.get(id, {})
+
+static func enfriamiento(id: String) -> float:
+	return dato(id).get("enfriamiento", ENFRIAMIENTO_BASE)
 
 # Ícono del objeto: usa Sprites/Objetos/<id>.png si existe; si no, dibuja uno
 # provisorio (frasco o pergamino del color del objeto).

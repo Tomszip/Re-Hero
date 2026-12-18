@@ -6,6 +6,7 @@ extends CanvasLayer
 
 const E := preload("res://Escenas/Menus/Comun/estilo_menu.gd")
 const OBJETOS := preload("res://Escenas/Objetos/objetos.gd")
+const C := preload("res://Escenas/Hud y Menus/mejora_comun.gd")
 const RETRATO_PROVISORIO := preload("res://Escenas/Combate/Duende/duende_combate_frames.tres")
 
 const FRASES_COMPRA := [
@@ -29,9 +30,9 @@ func _ready() -> void:
 	get_tree().paused = true
 	EstadoJuego.pausar_musica(true)
 
-	var v := E.tomo(self, 470)
+	var v := E.tomo(self, 540)
 	v.add_child(E.titulo("EL PUESTO DE SLIX"))
-	_esquirlas = E.etiqueta("", 9, E.TINTA, E.FUENTE_NEGRITA)
+	_esquirlas = E.etiqueta("", 12, E.TINTA, E.FUENTE_NEGRITA)
 	_esquirlas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_esquirlas)
 	v.add_child(E.separador())
@@ -42,12 +43,12 @@ func _ready() -> void:
 
 	# --- Slix: retrato y lo que dice ---
 	var izq := VBoxContainer.new()
-	izq.custom_minimum_size = Vector2(130, 0)
+	izq.custom_minimum_size = Vector2(124, 0)
 	izq.add_theme_constant_override("separation", 4)
 	cuerpo.add_child(izq)
 	var marco := PanelContainer.new()
 	marco.add_theme_stylebox_override("panel", E.caja(Color("1b1424"), E.MARCO, 2))
-	marco.custom_minimum_size = Vector2(130, 96)
+	marco.custom_minimum_size = Vector2(124, 92)
 	izq.add_child(marco)
 	var cara := TextureRect.new()
 	cara.texture = retrato if retrato else RETRATO_PROVISORIO.get_frame_texture("Idle", 0)
@@ -55,16 +56,16 @@ func _ready() -> void:
 	cara.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	cara.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	marco.add_child(cara)
-	var nombre := E.etiqueta("SLIX, EL ESTAFADOR", 8, E.ROJO, E.FUENTE_NEGRITA)
+	var nombre := E.etiqueta("SLIX, EL ESTAFADOR", 10, E.ROJO, E.FUENTE_NEGRITA)
 	nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	izq.add_child(nombre)
 	var globo := PanelContainer.new()
 	globo.add_theme_stylebox_override("panel", E.caja(Color("f3e6c4"), E.MARCO, 1, 6, 4))
 	globo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	izq.add_child(globo)
-	_dialogo = E.etiqueta("", 8)
+	_dialogo = E.etiqueta("", 12)
 	_dialogo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_dialogo.custom_minimum_size = Vector2(118, 0)
+	_dialogo.custom_minimum_size = Vector2(112, 0)
 	globo.add_child(_dialogo)
 
 	# --- Mercadería ---
@@ -72,27 +73,32 @@ func _ready() -> void:
 	der.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	der.add_theme_constant_override("separation", 3)
 	cuerpo.add_child(der)
-	for grupo in [["POCIONES", OBJETOS.POCIONES], ["PERGAMINOS", OBJETOS.PERGAMINOS]]:
-		der.add_child(E.etiqueta(grupo[0], 8, E.ROJO, E.FUENTE_NEGRITA))
-		for id in grupo[1]:
-			var b := E.fila_objeto(OBJETOS.icono(id), "", "")
-			b.focus_entered.connect(_mostrar_desc.bind(id))
-			b.mouse_entered.connect(_mostrar_desc.bind(id))
-			b.pressed.connect(_comprar.bind(id))
-			der.add_child(b)
-			_filas[id] = b
+	# Cartas: pociones arriba y pergaminos abajo, 3 por fila.
+	var grilla := GridContainer.new()
+	grilla.columns = 3
+	grilla.add_theme_constant_override("h_separation", 6)
+	grilla.add_theme_constant_override("v_separation", 6)
+	der.add_child(grilla)
+	for id in OBJETOS.POCIONES + OBJETOS.PERGAMINOS:
+		var b := C.carta_mejora(OBJETOS.icono(id), OBJETOS.dato(id).nombre, 0, Color.WHITE, Vector2(124, 112), 46)
+		(b.get_meta("extra") as Label).visible = true
+		b.focus_entered.connect(_mostrar_desc.bind(id))
+		b.mouse_entered.connect(_mostrar_desc.bind(id))
+		b.pressed.connect(_comprar.bind(id))
+		grilla.add_child(b)
+		_filas[id] = b
 
 	var caja_desc := PanelContainer.new()
 	caja_desc.add_theme_stylebox_override("panel", E.caja(Color("e3cf9f"), E.BORDE_HOJA, 1, 6, 4))
-	caja_desc.custom_minimum_size = Vector2(0, 24)
+	caja_desc.custom_minimum_size = Vector2(0, 30)
 	v.add_child(caja_desc)
-	_desc = E.etiqueta("", 8)
+	_desc = E.etiqueta("", 11)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caja_desc.add_child(_desc)
-	var volver := E.boton("IRSE")
+	var volver := E.boton("IRSE", 22, 12)
 	volver.pressed.connect(_cerrar)
 	v.add_child(volver)
-	var ayuda := E.etiqueta("W / S: ELEGIR    ENTER: COMPRAR    ESC: IRSE", 8, E.TINTA_SUAVE)
+	var ayuda := E.etiqueta("WASD: ELEGIR    ENTER: COMPRAR    ESC: IRSE", 10, E.TINTA_SUAVE)
 	ayuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(ayuda)
 
@@ -116,9 +122,10 @@ func _refrescar() -> void:
 	for id in _filas:
 		var b: Button = _filas[id]
 		var precio := EstadoJuego.precio_slix(id)
-		(b.get_meta("nombre") as Label).text = "%s  (x%d)" % [OBJETOS.dato(id).nombre, EstadoJuego.cantidad_objeto(id)]
-		(b.get_meta("derecha") as Label).text = "%d ESQ." % precio
-		b.modulate.a = 1.0 if esquirlas >= precio else 0.6
+		(b.get_meta("extra") as Label).text = "Tenés: %d" % EstadoJuego.cantidad_objeto(id)
+		(b.get_meta("precio") as Label).text = "%d ESQ." % precio
+		b.set_meta("apagada", esquirlas < precio)
+		b.modulate.a = 1.0 if esquirlas >= precio else 0.65
 		b.get_meta("pintar").call(b.has_focus())
 
 func _mostrar_desc(id: String) -> void:

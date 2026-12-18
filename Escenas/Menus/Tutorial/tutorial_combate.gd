@@ -15,7 +15,7 @@ extends Node
 
 const PASOS := {
 	"c_turno": ["TU TURNO", [], "Tenés el tiempo de la barra para encadenar habilidades: hacé clic en ellas."],
-	"c_basico": ["GOLPE BÁSICO", [], "El primero cierra tu turno. Si no lo tocás, sale solo cuando se acaba la barra."],
+	"c_basico": ["GOLPE BÁSICO", [], "Cuando se acaba la barra, tu golpe básico sale solo y cierra tu turno."],
 	"c_enemigo": ["TURNO DEL ENEMIGO", [], "Ahora ataca él. Arriba ves su vida y la tuya."],
 	"c_inspiracion": ["¡INSPIRACIÓN!", ["critico", "defensa_perfecta"], ""],
 	"c_evento": ["UN EVENTO", ["arriba", "izquierda", "abajo", "derecha"], "Arriba salió un rombo con opciones: elegí una mientras seguís peleando."],
@@ -147,14 +147,13 @@ func _flechas_de(id: String) -> Array:
 	var hud = combate.hud
 	match id:
 		"c_turno":
-			for i in range(1, 3):
+			for i in range(1, 4):
 				var b := _boton(i)
 				if b:
 					f.append(_flecha_sobre(b))
 		"c_basico":
-			var b := _boton(0)
-			if b:
-				f.append(_flecha_sobre(b))
+			if hud and hud._turno_barra:              # el básico no tiene botón: apunta a la barra de tiempo
+				f.append(_flecha_sobre(hud._turno_barra))
 		"c_objetos":
 			var b := _boton_objeto()
 			if b:
@@ -164,7 +163,7 @@ func _flechas_de(id: String) -> Array:
 # ------------------------------------------------------------------ ayudantes
 func _boton(i: int) -> Control:
 	var hud = combate.hud
-	if hud == null or i >= hud._ranuras.size():
+	if hud == null:
 		return null
 	return hud.boton(i)
 

@@ -388,15 +388,12 @@ animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_Bloqueo_0")
-}, {
-"duration": 1.0,
+},{
+"duration": 7.0,
 "texture": SubResource("Atlas_Bloqueo_1")
-}, {
+},{
 "duration": 1.0,
-"texture": SubResource("Atlas_Bloqueo_2")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Bloqueo_3")
+"texture": SubResource("Atlas_Bloqueo_0")
 }],
 "loop": 0,
 "name": &"Bloqueo",

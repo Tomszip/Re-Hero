@@ -102,3 +102,16 @@ func mostrar_derrotado() -> void:
 	anim.play("Muerte")
 	anim.frame = anim.sprite_frames.get_frame_count("Muerte") - 1
 	anim.pause()
+	_soltar_corona.call_deferred()
+
+# Al morir deja su corona en el piso, delante de él (Corona/corona.gd: con I, el final "Falso Héroe").
+const ESCENA_CORONA := preload("res://Escenas/Plataformero/Interactivos/Corona/corona.tscn")
+const CORONA_ADELANTE := 26.0
+func _soltar_corona() -> void:
+	if get_parent() == null or get_parent().has_node("CoronaMalakor"):
+		return
+	var corona := ESCENA_CORONA.instantiate()
+	corona.name = "CoronaMalakor"
+	get_parent().add_child(corona)
+	var adelante := CORONA_ADELANTE if rotador.scale.x < 0 else -CORONA_ADELANTE
+	corona.global_position = global_position + Vector2(adelante, PIES_Y)

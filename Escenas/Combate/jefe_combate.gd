@@ -16,6 +16,7 @@ extends Node
 #   despues_de_danio()                 cada vez que cambia su vida (fases, umbrales)
 #   texto_estados()                    -> lo que se muestra bajo su vida (FURIA 2 · MURO 4)
 #   anim_idle()                        -> "Idle" o la de su fase
+#   velocidad_anim()                   -> velocidad de sus animaciones (1 = normal)
 #   permite_eventos()                  -> false: no salen los eventos comunes
 #   efecto(nombre)                     async, efectos ["jefe", nombre] de sus eventos
 #   al_morir()
@@ -51,6 +52,9 @@ func texto_estados() -> String:
 
 func anim_idle() -> String:
 	return "Idle"
+
+func velocidad_anim() -> float:
+	return 1.0
 
 func permite_eventos() -> bool:
 	return false

@@ -31,7 +31,7 @@ enum Estado { QUIETO, ALERTA, PERSIGUIENDO, ESPERANDO, VOLVIENDO, EN_COMBATE, DE
 @export var frames_combate: SpriteFrames          # sprites grandes que se ven en la escena de combate
 @export var ataque_a_distancia: bool = false      # en combate dispara desde su lugar en vez de embestir
 # Habilidades que usa en combate (y que gana el jugador si lo posee): ver kits_combate.gd.
-@export_enum("zombi", "esqueleto", "guerrero", "arana", "duende", "arquero", "malakor") var kit_combate: String = "zombi"
+@export_enum("zombi", "esqueleto", "guerrero", "arana", "duende", "arquero", "malakor", "tinieblas") var kit_combate: String = "zombi"
 # Hacia dónde mira mientras espera (y al volver a su lugar). Conviene que mire
 # hacia donde va a aparecer el héroe.
 @export var mira_a_la_derecha: bool = false:
@@ -94,6 +94,9 @@ func _ready() -> void:
 	# los píxeles se vean nítidos aunque la instancia esté escalada en la pantalla.
 	anim.global_scale = Vector2.ONE
 
+	if EstadoJuego.cadaver_tomado(id_enemigo):
+		queue_free()              # el jugador se quedó con este cuerpo
+		return
 	if EstadoJuego.enemigo_esta_derrotado(id_enemigo):
 		# El cadáver queda donde cayó (posición guardada en la partida).
 		var donde := EstadoJuego.posicion_cadaver(id_enemigo)

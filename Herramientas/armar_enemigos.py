@@ -222,6 +222,118 @@ ENEMIGOS = {
             ("Sprites/Enemigos/Malakor/Malakor_combate.png", "Escenas/Combate/Malakor/malakor_combate_frames.tres", 84, None, 40, "simple"),
         ],
     },
+    # ---------------------------------------------------- Señor de las Tinieblas
+    # Una hoja de combate por forma (jefe_tinieblas.gd las usa según la forma que toma).
+    # "Transformacion" va de la SOMBRA a la forma (mitad de las tiras de Transformaciones/,
+    # que van del caballero a la criatura): para pasar de una forma a otra el jefe la
+    # reproduce al revés en la forma vieja y hacia adelante en la nueva.
+    # Mismo alto que el cuerpo común (63 px, la araña 42); el juego las agranda un poco.
+    "tinieblas_caballero": {
+        "tiras": {
+            "Idle":          ("tinieblas/Sprites corruptos/Caballero_corrupto/idle.jpeg",          6, True,  "mediana", {"anclaje": "cuerpo"}),
+            "Ataque":        ("tinieblas/Sprites corruptos/Caballero_corrupto/ataque.jpeg",        9, False, [0]),
+            "Bloqueo":       ("tinieblas/Sprites corruptos/Caballero_corrupto/bloqueo.jpeg",       9, False, [0]),
+            "Descanso":      ("tinieblas/Sprites corruptos/Caballero_corrupto/descanso.jpeg",      4, True,  "mediana"),
+            "Muerte":        ("tinieblas/Sprites corruptos/Caballero_corrupto/muerte.jpeg",        8, False, [0]),
+            "Escudo":        ("tinieblas/Sprites corruptos/Caballero_corrupto/escudo.jpeg",        6, True,  "mediana"),
+            "Correr":        ("tinieblas/Sprites corruptos/Caballero_corrupto/correr.jpeg",       10, True,  "mediana"),
+            "Escudo Correr": ("tinieblas/Sprites corruptos/Caballero_corrupto/escudo_correr.jpeg", 10, True, "mediana"),
+            "Salto":         ("tinieblas/Sprites corruptos/Caballero_corrupto/salto.jpeg",         6, False, [0]),
+            "Ataque Correr": ("tinieblas/Sprites corruptos/Caballero_corrupto/ataque_correr.jpeg", 10, False, [0]),
+            # Del guerrero: la mitad caballero → sombra, al revés (sombra → caballero).
+            "Transformacion": ("tinieblas/Transformaciones/guerrero.jpeg",                       12, False, [3], {"frames": [3, 2, 1, 0]}),
+        },
+        "provisorias": {
+            "Herido":        ("copia:Bloqueo",        9, False),
+        },
+        "salidas": [
+            ("Sprites/Enemigos/Tinieblas/Caballero_corrupto_combate.png", "Escenas/Combate/Tinieblas/caballero_corrupto_frames.tres", ALTO_COMBATE, None, 24, "simple"),
+        ],
+    },
+    "tinieblas_zombi": {
+        "tiras": {
+            "Idle":          ("tinieblas/Sprites corruptos/Zombie_corrupto/idle.jpeg",           6, True,  "mediana", {"anclaje": "cuerpo"}),
+            "Ataque":        ("tinieblas/Sprites corruptos/Zombie_corrupto/ataque.jpeg",         9, False, [0, 5]),
+            "Ataque Fuerte": ("tinieblas/Sprites corruptos/Zombie_corrupto/segundo_ataque.jpeg", 9, False, [0, 5]),
+            "Herido":        ("tinieblas/Sprites corruptos/Zombie_corrupto/hit.jpeg",            9, False, [0, 3]),
+            "Muerte":        ("tinieblas/Sprites corruptos/Zombie_corrupto/muerte.jpeg",         8, False, [0]),
+            "Correr":        ("tinieblas/Sprites corruptos/Zombie_corrupto/correr.jpeg",         8, True,  "mediana"),
+            "Transformacion": ("tinieblas/Transformaciones/zombie.jpeg",                       12, False, [4], {"frames": [3, 4, 5, 6, 7]}),
+        },
+        "provisorias": {
+            "Bloqueo":       ("copia:Herido",         9, False),
+            "Descanso":      ("copia:Idle",           4, True),
+        },
+        "salidas": [
+            ("Sprites/Enemigos/Tinieblas/Zombi_corrupto_combate.png", "Escenas/Combate/Tinieblas/zombi_corrupto_frames.tres", ALTO_COMBATE, None, 24, "simple"),
+        ],
+    },
+    "tinieblas_esqueleto": {
+        "tiras": {
+            "Idle":          ("tinieblas/Sprites corruptos/Esqueleto_corrupto/idle.jpeg",    6, True,  "mediana", {"anclaje": "cuerpo"}),
+            "Ataque":        ("tinieblas/Sprites corruptos/Esqueleto_corrupto/ataque.jpeg", 10, False, [0, 5]),
+            "Bloqueo":       ("tinieblas/Sprites corruptos/Esqueleto_corrupto/hit_dos.jpeg", 9, False, [0]),
+            "Herido":        ("tinieblas/Sprites corruptos/Esqueleto_corrupto/hit.jpeg",     9, False, [0, 3]),
+            "Muerte":        ("tinieblas/Sprites corruptos/Esqueleto_corrupto/muerte.jpeg",  8, False, [0, 1], {"cantidad": 8}),
+            "Correr":        ("tinieblas/Sprites corruptos/Esqueleto_corrupto/correr.jpeg", 10, True,  "mediana"),
+            "Transformacion": ("tinieblas/Transformaciones/esqueleto.jpeg",                12, False, [4], {"frames": [3, 4, 5, 6, 7]}),
+        },
+        "provisorias": {
+            "Descanso":      ("copia:Idle",           4, True),
+        },
+        "salidas": [
+            ("Sprites/Enemigos/Tinieblas/Esqueleto_corrupto_combate.png", "Escenas/Combate/Tinieblas/esqueleto_corrupto_frames.tres", ALTO_COMBATE, None, 24, "simple"),
+        ],
+    },
+    "tinieblas_guerrero": {
+        "tiras": {
+            "Idle":          ("tinieblas/Sprites corruptos/Guerrero_corrupto/idle.jpeg",     6, True,  "mediana", {"anclaje": "cuerpo"}),
+            "Ataque":        ("tinieblas/Sprites corruptos/Guerrero_corrupto/ataque.jpeg",   9, False, [0, 5], {"cantidad": 6}),
+            "Ataque Fuerte": ("tinieblas/Sprites corruptos/Guerrero_corrupto/hit_dos.jpeg",  9, False, [0, 5]),
+            "Bloqueo":       ("tinieblas/Sprites corruptos/Guerrero_corrupto/hit.jpeg",      9, False, [0]),
+            "Herido":        ("tinieblas/Sprites corruptos/Guerrero_corrupto/hit_tres.jpeg", 9, False, [0, 3]),
+            "Muerte":        ("tinieblas/Sprites corruptos/Guerrero_corrupto/muerte.jpeg",   8, False, [0]),
+            "Correr":        ("tinieblas/Sprites corruptos/Guerrero_corrupto/correr.jpeg",   9, True,  "mediana"),
+            "Transformacion": ("tinieblas/Transformaciones/guerrero.jpeg",                 12, False, [4], {"frames": [3, 4, 5, 6, 7]}),
+        },
+        "provisorias": {
+            "Descanso":      ("copia:Idle",           4, True),
+        },
+        "salidas": [
+            ("Sprites/Enemigos/Tinieblas/Guerrero_corrupto_combate.png", "Escenas/Combate/Tinieblas/guerrero_corrupto_frames.tres", ALTO_COMBATE, None, 24, "simple"),
+        ],
+    },
+    "tinieblas_arana": {
+        "tiras": {
+            "Idle":          ("tinieblas/Sprites corruptos/Arana_corrupta/idle.jpeg",    6, True,  "mediana", {"anclaje": "cuerpo"}),
+            "Ataque":        ("tinieblas/Sprites corruptos/Arana_corrupta/ataque.jpeg",  9, False, [0, 5]),
+            "Herido":        ("tinieblas/Sprites corruptos/Arana_corrupta/golpe.jpeg",   9, False, [0, 3]),
+            "Muerte":        ("tinieblas/Sprites corruptos/Arana_corrupta/muerte.jpeg",  8, False, [0]),
+            "Correr":        ("tinieblas/Sprites corruptos/Arana_corrupta/correr.jpeg", 12, True,  "mediana"),
+            "Transformacion": ("tinieblas/Transformaciones/araña.jpeg",                12, False, [4], {"frames": [3, 4, 5, 6, 7]}),
+        },
+        "provisorias": {
+            "Bloqueo":       ("copia:Herido",         9, False),
+            "Descanso":      ("copia:Idle",           4, True),
+        },
+        "salidas": [
+            ("Sprites/Enemigos/Tinieblas/Arana_corrupta_combate.png", "Escenas/Combate/Tinieblas/arana_corrupta_frames.tres", 42, None, 24, "simple"),
+        ],
+    },
+    # El espejo de la sala 13: entero, roto y la sombra del Señor saliendo (la tira va del
+    # caballero entrando al espejo: se usa al revés). Sin hoja de combate.
+    "espejo": {
+        "tiras": {
+            "Entero":   ("tinieblas/espejo/espejo_entero.png",     4, True,  "mediana"),
+            "Roto":     ("tinieblas/espejo/espejo_roto.png",       4, True,  "mediana"),
+            "Liberar":  ("tinieblas/espejo/espejo_aparicion.jpeg", 7, False, "mediana", {"frames": [7, 6, 5, 4, 3, 2, 1, 0], "anclaje": "derecha", "plantilla": "tinieblas/espejo/espejo_roto.png", "cantidad": 8}),
+        },
+        "provisorias": {},
+        "salidas": [
+            # Algo más alto que dos héroes: entra en el pasillo de la sala 13.
+            ("Sprites/Plataformero/Espejo.png", "Escenas/Plataformero/Interactivos/Espejo/espejo_frames.tres", 44, None, 32, "sin_rosa"),
+        ],
+    },
     # ------------------------------------------------------------- NPC
     # Slix, el vendedor (no pelea): sólo la animación del mundo, contando una moneda.
     "slix": {
@@ -292,6 +404,85 @@ def quitar_magenta(P):
     a = np.clip((m_fondo - magenta) / (m_fondo - 40.0), 0, 1)
     rgb = (P - (1 - a)[..., None] * K) / np.maximum(a, 1e-3)[..., None]
     return np.dstack([np.clip(rgb, 0, 255), a])
+
+def quitar_fondo(P):
+    """Fondo magenta o BLANCO (las tiras del Caballero corrupto vienen en blanco).
+    Con fondo blanco el personaje es oscuro: el alfa sale de cuánto se oscurece cada
+    píxel, y lo que queda encerrado dentro del personaje (ojos blancos, brillos) se
+    mantiene opaco aunque sea claro."""
+    borde = np.concatenate([P[0], P[-1], P[:, 0], P[:, -1]])
+    K = np.median(borde, axis=0)
+    if min(K[0], K[2]) - K[1] > 40:
+        return quitar_magenta(P)
+    from scipy import ndimage
+    claro = P.max(-1)
+    a = np.clip((K.mean() - claro) / (K.mean() - 150.0), 0, 1)
+    fondo, _ = ndimage.label(a < 0.5)
+    tocan_borde = set(np.unique(np.concatenate([fondo[0], fondo[-1], fondo[:, 0], fondo[:, -1]]))) - {0}
+    # Sólo huecos chicos (ojos, brillos): un hueco grande es fondo encerrado (entre el cuerpo y el piso).
+    tamanos = np.bincount(fondo.ravel())
+    chicos = [i for i in range(1, len(tamanos)) if i not in tocan_borde and tamanos[i] < 600]
+    encerrado = np.isin(fondo, chicos)
+    a[encerrado] = 1.0
+    rgb = (P - (1 - a)[..., None] * K) / np.maximum(a, 1e-3)[..., None]
+    return np.dstack([np.clip(rgb, 0, 255), a])
+
+def separar_celdas(R, n):
+    """Tira de n celdas del mismo ancho cuyos dibujos se tocan (el espejo de la sala 13)."""
+    w = R.shape[1] / n
+    out = []
+    for i in range(n):
+        c = R[:, round(i * w):round((i + 1) * w)]
+        ys, xs = np.nonzero(c[..., 3] > 0.5)
+        m = 4
+        sub = np.zeros((ys.max() - ys.min() + 1 + 2 * m, xs.max() - xs.min() + 1 + 2 * m, 4))
+        sub[m:-m, m:-m] = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        out.append(sub)
+    return out
+
+def separar_con_plantilla(R, archivo_plantilla, n):
+    """Tira donde un objeto fijo (el espejo) se repite pegado en cada frame y algo se mueve
+    delante (el Señor saliendo). Ubica las n copias del objeto con la plantilla (su silueta,
+    comparando sólo la parte de arriba, donde no hay nada delante) y recorta cada frame
+    alrededor de su copia, sacando lo que sea de las copias vecinas."""
+    from scipy import ndimage
+    op = R[..., 3] > 0.5
+    ys = np.nonzero(op.any(1))[0]
+    alto_tira = ys[-1] - ys[0] + 1
+    T = np.array(Image.open(FUENTES / archivo_plantilla))[..., 3] > 128
+    ty, tx = np.nonzero(T.any(1))[0], np.nonzero(T.any(0))[0]
+    T = T[ty[0]:ty[-1] + 1, tx[0]:tx[-1] + 1]
+    T = np.array(Image.fromarray(T.astype(np.uint8) * 255).resize((round(T.shape[1] * alto_tira / T.shape[0]), alto_tira), Image.NEAREST)) > 128
+    h, w = T.shape
+    arriba = slice(0, int(h * 0.35))
+    S = op[ys[0]:ys[0] + h]
+    puntaje = np.array([(S[arriba, x:x + w] & T[arriba]).sum() for x in range(op.shape[1] - w)])
+    xs = []
+    for i in np.argsort(puntaje)[::-1]:
+        if all(abs(i - x) > w * 0.6 for x in xs):
+            xs.append(int(i))
+        if len(xs) == n:
+            break
+    xs.sort()
+    vecino = ndimage.binary_dilation(T, iterations=4)
+    out = []
+    for i, x in enumerate(xs):
+        quitar = np.zeros(op.shape, bool)
+        for j in (i - 1, i + 1):
+            if 0 <= j < n:
+                x0 = xs[j]
+                ancho = min(w, op.shape[1] - x0)
+                quitar[ys[0]:ys[0] + h, x0:x0 + ancho] |= vecino[:, :ancho]
+        a = max(0, x - int(w * 0.6))
+        b = min(op.shape[1], x + w)
+        c = R[:, a:b].copy()
+        c[..., 3] *= ~quitar[:, a:b]
+        yy, xx = np.nonzero(c[..., 3] > 0.5)
+        m = 4
+        sub = np.zeros((yy.max() - yy.min() + 1 + 2 * m, xx.max() - xx.min() + 1 + 2 * m, 4))
+        sub[m:-m, m:-m] = c[yy.min():yy.max() + 1, xx.min():xx.max() + 1]
+        out.append(sub)
+    return out
 
 def separar_frames(R, min_ancho=3, cantidad=None):
     """Separa los frames de una tira. Si la tira viene en varias filas, las
@@ -465,8 +656,18 @@ def armar(enemigo):
     for nombre, tira in cfg["tiras"].items():
         archivo, fps, loop, ref = tira[:4]
         opciones = tira[4] if len(tira) > 4 else {}
-        P = np.array(Image.open(FUENTES / archivo).convert('RGB')).astype(float)
-        frames = separar_frames(quitar_magenta(P), cantidad=opciones.get("cantidad"))
+        imagen = Image.open(FUENTES / archivo)
+        if imagen.mode == "RGBA":            # PNG ya recortado (con transparencia)
+            A = np.array(imagen).astype(float)
+            R0 = np.dstack([A[..., :3], A[..., 3] / 255.0])
+        else:
+            R0 = quitar_fondo(np.array(imagen.convert('RGB')).astype(float))
+        if "plantilla" in opciones:
+            frames = separar_con_plantilla(R0, opciones["plantilla"], opciones["cantidad"])
+        elif "celdas" in opciones:
+            frames = separar_celdas(R0, opciones["celdas"])
+        else:
+            frames = separar_frames(R0, cantidad=opciones.get("cantidad"))
         if "frames" in opciones:
             frames = [frames[i] for i in opciones["frames"]]
         if opciones.get("espejar"):
@@ -474,6 +675,12 @@ def armar(enemigo):
         altos = [alto(R) for R in frames]
         h_ref = float(np.median(altos)) if ref == "mediana" else float(np.mean([altos[i] for i in ref]))
         anclas = [ancla_pies(R) for R in frames]
+        if opciones.get("anclaje") == "derecha":
+            # Lo que no se mueve está a la derecha (el espejo, con el Señor saliendo a su
+            # izquierda): se alinea por el borde derecho y el ancho del frame más angosto.
+            derechos = [float(np.nonzero((R[..., 3] > 0.5).any(0))[0][-1]) for R in frames]
+            medio = min(float(np.ptp(np.nonzero((R[..., 3] > 0.5).any(0))[0])) for R in frames) / 2.0
+            anclas = [d - medio for d in derechos]
         if opciones.get("anclaje") == "cuerpo":
             # Alinear por el torso: el cuerpo queda quieto y las piernas se mueven en el lugar.
             cuerpos = [float(np.median(np.nonzero(R[..., 3] > 0.5)[1])) for R in frames]

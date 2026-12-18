@@ -19,6 +19,26 @@ extends CanvasLayer
 @onready var texto_esquirlas: Label = $Control/MargenDerecho/Contenedor/FilaEsencia/Esencia
 @onready var texto_llaves: Label = $Control/MargenDerecho/Contenedor/FilaLlave/Llaves
 
+# Pociones de vida debajo de la llave: con ellas se curan (K) los cuerpos poseídos.
+const ICONO_POCION := preload("res://Sprites/Plataformero/PocionVida.png")
+var texto_pociones: Label
+
+func _ready() -> void:
+	var fila_llave := texto_llaves.get_parent()
+	var fila := fila_llave.duplicate() as HBoxContainer
+	fila.name = "FilaPocion"
+	fila_llave.add_sibling(fila)
+	var icono := fila.get_child(0) as TextureRect
+	icono.texture = ICONO_POCION
+	icono.custom_minimum_size = Vector2(16, 16)
+	icono.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icono.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	texto_pociones = fila.get_child(1) as Label
+
+func _process(_delta: float) -> void:
+	if texto_pociones:
+		texto_pociones.text = str(EstadoJuego.cantidad_objeto("pocion_vida"))
+
 func actualizar_vida(hp_actual: int, hp_maximo: int) -> void:
 	var total_corazones = ceil(hp_maximo / valor_por_corazon)
 	_ajustar_nodos_dinamicos(contenedor_vida, total_corazones)
