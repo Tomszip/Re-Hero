@@ -27,7 +27,7 @@ const FURIA_MAX := 3
 const UMBRAL_FASE_2 := 0.6
 const MURO_MAX := 5
 const MULT_GOLPE_MURO := 0.3          # cada esqueleto del muro pega poco
-const MURO_ADELANTO_X := 10.0         # cuánto se adelanta el primer esqueleto hacia el jugador
+const MURO_ADELANTO_X := 2.0          # cuánto se adelanta el primer esqueleto hacia el jugador (antes 10)
 const MURO_SEPARACION_X := 14.0       # distancia entre esqueletos del muro
 const MURO_ADELANTO_Y := 3.0          # un poco más abajo = más cerca de cámara
 const DANIO_EXTRA_ESQUELETO := 1.25   # si venís con un esqueleto
@@ -212,7 +212,7 @@ func _lanzar_calavera() -> void:
 	cal.sprite_frames = _frames_calavera
 	cal.play("Volar")
 	sprite().get_parent().add_child(cal)
-	cal.position = sprite().position + Vector2(-30, -55)
+	cal.position = sprite().position + Vector2(-30, -55) * absf(sprite().scale.y)
 	var destino: Vector2 = c.anim_jugador.position + Vector2(10, -30)
 	var t := create_tween()
 	t.tween_property(cal, "position", destino, 0.45)

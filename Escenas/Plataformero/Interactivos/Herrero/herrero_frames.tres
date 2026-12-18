@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://di1vmtt8cxikk"]
 
-[ext_resource type="Texture2D" path="res://Sprites/Plataformero/Herrero_martillo.png" id="1_hoja"]
+[ext_resource type="Texture2D" uid="uid://cixw5ivg0osxy" path="res://Sprites/Plataformero/Herrero_martillo.png" id="1_hoja"]
 
 [sub_resource type="AtlasTexture" id="Atlas_Martillar_0"]
 atlas = ExtResource("1_hoja")
@@ -47,7 +47,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("Atlas_Martillar_5")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Martillar",
 "speed": 8.0
 }]

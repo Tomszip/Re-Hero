@@ -15,7 +15,8 @@ const SONIDO_YUNQUE := preload("res://Audio/Escudo.wav")
 @export var control_hud: Control
 
 const NIVEL_MAXIMO := 10
-const PRECIO_BASE := 10
+const PRECIO_BASE := 8
+const SUBA_PRECIO := 1.35          # cada nivel cuesta esto más que el anterior
 const ARTICULOS := {
 	"arma": {
 		"nombre": "Espada", "variable": "bonus_arma", "base": 10,
@@ -84,6 +85,7 @@ func abrir(jugador: CharacterBody2D) -> void:
 	_abierto = true
 	jugador_actual = jugador
 	get_tree().paused = true
+	EstadoJuego.pausar_musica(true)
 	if control_hud:
 		control_hud.visible = false
 	_construir()
@@ -98,6 +100,7 @@ func cerrar() -> void:
 			hijo.queue_free()
 		_filas.clear()
 		get_tree().paused = false
+		EstadoJuego.pausar_musica(false)
 		jugador_actual = null
 		if control_hud:
 			control_hud.visible = true)
@@ -160,7 +163,7 @@ func nivel(item: String) -> int:
 	return int(jugador_actual.get(d.variable)) - int(d.base)
 
 func precio(item: String) -> int:
-	return roundi(PRECIO_BASE * pow(1.5, nivel(item)) * EstadoJuego.descuento_carisma())
+	return maxi(1, roundi(PRECIO_BASE * pow(SUBA_PRECIO, nivel(item)) * EstadoJuego.descuento_carisma()))
 
 func _refrescar() -> void:
 	if jugador_actual == null:

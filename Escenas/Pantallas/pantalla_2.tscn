@@ -42,6 +42,10 @@ position = Vector2(136, -156)
 rotation = 1.5707964
 nombre_pantalla_destino = "Pantalla3"
 
+[node name="Salida3" parent="Salidas" unique_id=237236310 instance=ExtResource("4_bk2p4")]
+position = Vector2(-252, 40)
+nombre_pantalla_destino = "PantallaS2"
+
 [node name="ParedSecreta" type="Node2D" parent="." unique_id=1690338878]
 
 [node name="ParedRompible" parent="ParedSecreta" unique_id=316754497 instance=ExtResource("5_bk2p4")]

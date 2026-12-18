@@ -37,7 +37,7 @@ const TIEMPO_COYOTE := 0.12
 @export_range(1, 10) var resistencia: int = 1
 @export_range(1, 10) var fuerza: int = 1
 @export_range(1, 10) var agilidad: int = 1
-@export_range(1, 10) var percepcion: int = 1
+@export_range(1, 10) var sabiduria: int = 1      # abarata subir de nivel en la lámpara (antes Percepción)
 @export_range(1, 10) var inteligencia: int = 1
 @export_range(1, 10) var suerte: int = 1
 @export_range(1, 10) var carisma: int = 1
@@ -55,6 +55,7 @@ var hp_maximo: int
 var hp_actual: int
 var mod_gravedad := 0.5 
 var lentitud := 1.0            # 1 = normal; las zonas de telaraña la bajan mientras estás adentro (telarana_zona.gd)
+var velocidad_caida_max := 0.0      # 0 = sin tope (Main lo pone en las escaleras)
 var estado_atacando := false 
 var estado_herido := false
 var estado_muerto := false
@@ -84,6 +85,11 @@ var tiempo_curacion := 0.0
 var _tween_curacion: Tween = null
 
 var estado_transicionando := false
+
+# Modo dios del menú de trucos (F10 / F9): volás con WASD, más rápido, sin daño,
+# los enemigos no te arrancan combates y (si está marcado) atravesás paredes.
+var _en_modo_dios := false
+var _mascara_original := 0
 # Con un cuerpo a distancia (araña, arquero), el ataque dispara el proyectil de
 # ese cuerpo (telaraña, flecha) en vez de dar un espadazo.
 var ataca_a_distancia := false
@@ -115,6 +121,7 @@ func _ready() -> void:
 	rotador.scale.x = 1
 
 	add_to_group("jugador")
+	_mascara_original = collision_mask
 	if EstadoJuego.poseido:
 		aplicar_cuerpo()
 
@@ -169,6 +176,12 @@ func usar_llave() -> bool:
 		return false
 
 func _physics_process(delta: float) -> void:
+	if Trucos.modo_dios != _en_modo_dios:
+		_cambiar_modo_dios(Trucos.modo_dios)
+	if _en_modo_dios:
+		_mover_modo_dios(delta)
+		return
+
 	if is_on_floor():
 		_tiempo_coyote_restante = TIEMPO_COYOTE
 	else:
@@ -407,6 +420,8 @@ func quitar_escalera() -> void:
 func _aplicar_gravedad(delta: float) -> void:
 	if not is_on_floor():
 		velocity += (get_gravity() * mod_gravedad) * delta
+		if velocidad_caida_max > 0.0:
+			velocity.y = minf(velocity.y, velocidad_caida_max)
 
 func _manejar_muerte(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, fuerza_empuje.x, VELOCIDAD)
@@ -522,7 +537,7 @@ func _disparar_flecha() -> void:
 	flecha.global_position = global_position + Vector2(ORIGEN_FLECHA.x * lado, ORIGEN_FLECHA.y)
 
 func _recibir_danio(_body: Node2D, lado_impacto: String) -> void:
-	if estado_herido or estado_muerto: return
+	if estado_herido or estado_muerto or _en_modo_dios: return
 	
 	estado_herido = true 
 	_terminar_ataque()
@@ -634,3 +649,51 @@ func iniciar_parpadeo_gracia(segundos: float) -> void:
 	var tween := create_tween().set_loops(maxi(1, int(segundos / 0.3)))
 	tween.tween_property(anim, "modulate:a", 0.45, 0.15)
 	tween.tween_property(anim, "modulate:a", 1.0, 0.15)
+
+# ------------------------------------------------------------------ modo dios (trucos)
+func _cambiar_modo_dios(activo: bool) -> void:
+	_en_modo_dios = activo
+	velocity = Vector2.ZERO
+	fuerza_empuje = Vector2.ZERO
+	if activo:
+		estado_escalando = false
+		estado_herido = false
+		estado_aterrizando = false
+		estado_bloqueando_impacto = false
+		estado_curando = false
+		_detener_efecto_curacion()
+		_terminar_ataque()
+		modulate = Color(1.0, 0.95, 0.6)           # tinte dorado: se ve que está activo
+	else:
+		collision_mask = _mascara_original
+		_atravesando_plataforma = false
+		modulate = Color.WHITE
+
+func _mover_modo_dios(delta: float) -> void:
+	collision_mask = 0 if Trucos.atravesar_paredes else _mascara_original
+	_manejar_interaccion()
+	_manejar_icono_interaccion(delta)
+	var dir := Vector2(Input.get_axis("izquierda", "derecha"), Input.get_axis("arriba", "abajo"))
+	if Input.is_action_pressed("saltar"):
+		dir.y = -1.0                                # Espacio también sube
+	velocity = dir.normalized() * VELOCIDAD * Trucos.MULT_VELOCIDAD_DIOS
+	move_and_slide()
+	if dir.x != 0:
+		rotador.scale.x = 1 if dir.x < 0 else -1
+	# El ataque también anda volando: rompe cajas y urnas, y con un cuerpo a
+	# distancia dispara (antes el modo dios ignoraba la tecla de ataque).
+	if estado_atacando:
+		_tiempo_restante_ataque -= delta
+		if _tiempo_restante_ataque <= 0.0:
+			_terminar_ataque()
+	if not estado_atacando and Input.is_action_pressed("ataque"):
+		_iniciar_ataque(dir.x)
+	if estado_atacando:
+		if anim.animation != _anim_ataque_bloqueada:
+			anim.play(_anim_ataque_bloqueada)
+		elif not anim.is_playing():
+			anim.play()
+		return
+	var animacion := "Correr" if dir != Vector2.ZERO else "Idle"
+	if anim.sprite_frames.has_animation(animacion) and anim.animation != animacion:
+		anim.play(animacion)

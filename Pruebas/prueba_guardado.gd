@@ -20,15 +20,15 @@ func correr(t) -> void:
 	ej.agregar_objeto("pocion_vida", 3)
 	ej.agregar_objeto("pergamino_trueno", 1)
 	ej.confianza_slix = 4
-	mundo.mostrar_pantalla("Pantalla3")
-	j.global_position = mundo.get_node("Region/Pantalla3/Slix").global_position + Vector2(-30, -14)
+	mundo.mostrar_pantalla("PantallaS2")
+	j.global_position = mundo.get_node("Region/PantallaS2/Slix").global_position + Vector2(-30, -14)
 	await t.esperar(5)
 	var posicion: Vector2 = j.global_position
 
 	t.afirmar(ej.puede_guardar(), "en el plataformero se puede guardar")
 	t.afirmar(ej.guardar_partida(RANURA), "guardar la partida funciona")
 	var info: Dictionary = ej.info_partida(RANURA)
-	t.iguales(info.get("pantalla"), "Pantalla3", "el archivo recuerda la pantalla")
+	t.iguales(info.get("pantalla"), "PantallaS2", "el archivo recuerda la pantalla")
 
 	# Cambiar todo antes de cargar
 	j.esquirlas_alma = 0
@@ -39,7 +39,7 @@ func correr(t) -> void:
 
 	var cargado = t.current_scene
 	var j2 = cargado.get_node("Jugador")
-	t.iguales(cargado.pantalla_actual(), "Pantalla3", "al cargar vuelve a la misma pantalla")
+	t.iguales(cargado.pantalla_actual(), "PantallaS2", "al cargar vuelve a la misma pantalla")
 	t.afirmar(j2.global_position.distance_to(posicion) < 20.0, "y casi a la misma posición")
 	t.iguales(j2.esquirlas_alma, 123, "recupera las esquirlas")
 	t.iguales([j2.fuerza, j2.bonus_arma, j2.llaves], [4, 13, 2], "recupera estadísticas, espada y llaves")

@@ -95,6 +95,10 @@ func _ready() -> void:
 	anim.global_scale = Vector2.ONE
 
 	if EstadoJuego.enemigo_esta_derrotado(id_enemigo):
+		# El cadáver queda donde cayó (posición guardada en la partida).
+		var donde := EstadoJuego.posicion_cadaver(id_enemigo)
+		if donde != Vector2.INF:
+			global_position = donde
 		mostrar_derrotado()
 		return
 
@@ -145,6 +149,8 @@ func _al_salir(body: Node2D) -> void:
 
 func _al_tocar(body: Node2D) -> void:
 	if not _es_jugador(body) or estado in [Estado.EN_COMBATE, Estado.DERROTADO] or body.get("estado_muerto"):
+		return
+	if Trucos.modo_dios:          # truco de testeo (F10/F9): los enemigos no te frenan
 		return
 	# Recién volviste de un combate (o hay otro en curso): todavía no.
 	if not EstadoJuego.puede_iniciar_combate():
@@ -364,3 +370,18 @@ func mostrar_alerta() -> void:
 	t.tween_interval(0.55)
 	t.tween_property(marca, "modulate:a", 0.0, 0.25)
 	t.tween_callback(marca.queue_free)
+	_agregar_cadaver()
+
+# El cuerpo queda en el mapa con su cartel de interacción (para reposeerlo más adelante).
+func _agregar_cadaver() -> void:
+	if has_node("Cadaver") or not KitsCombate.kit(kit_combate).get("poseible", true):
+		return
+	var cad := Cadaver.new()
+	cad.name = "Cadaver"
+	cad.kit = kit_combate
+	cad.frames_mundo = anim.sprite_frames
+	cad.frames_combate = frames_combate
+	cad.a_distancia = ataque_a_distancia
+	cad.position = anim.position        # en los pies
+	# Diferido: puede llamarse en medio de una señal de física (choque con el jugador) y ahí Godot no deja sumar áreas.
+	add_child.call_deferred(cad)

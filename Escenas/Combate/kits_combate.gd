@@ -165,6 +165,13 @@ const KITS := {
 		"inmune": ["veneno", "sangrado"],
 		"jefe": "res://Escenas/Combate/Malakor/jefe_malakor.gd",
 		"poseible": false,
+		# Tamaño en el combate (1 = el de la hoja). Subilo o bajalo acá para agrandarlo.
+		"escala_combate": 1.6,
+		# Música propia del combate (vuelve la del mapa al terminar).
+		"musica": "res://Audio/MalakorBM.mp3",
+		"volumen_musica_db": -6.0,          # más baja que las demás (0 = normal)
+		# Fondo propio del combate (por defecto FondoCombate.png).
+		"fondo": "res://Sprites/Combate/MalakorBG.png",
 		"habilidades": [
 			{"nombre": "Tajo Real", "tipo": "ataque", "mult": 1.0, "cooldown": 1.0, "embestida": 50.0,
 			 "icono": "HabilidadTajo.png", "desc": "Un tajo horizontal con la espada del rey."},

@@ -23,21 +23,15 @@ func correr(t) -> void:
 	j.recolectar_esquirla(10)
 	t.iguales(j.esquirlas_alma, 11, "con Suerte 4 una esquirla de 10 da 11")
 
-	t.cerca(ej.probabilidad_hallazgo(), 0.0, "con Percepción 1 no se encuentran pociones")
-	j.percepcion = 10
-	t.cerca(ej.probabilidad_hallazgo(), 0.27, "con Percepción 10 hay 27% de encontrar una poción")
-	var hallazgos := 0
-	for i in 400:
-		ej.inventario["pocion_vida"] = 0
-		ej.intentar_hallazgo(j.global_position)
-		hallazgos += ej.cantidad_objeto("pocion_vida")
-	t.afirmar(hallazgos > 60 and hallazgos < 160, "romper 400 objetos con Percepción 10 da ~108 pociones (dio %d)" % hallazgos)
-	ej.inventario.clear()
+	t.cerca(ej.bonus_inspiracion(), 0.18, "con Agilidad 10 la Inspiración sale 18% más (además de caminar más rápido)")
+
+	j.sabiduria = 10
+	t.cerca(ej.descuento_sabiduria(), 0.64, "con Sabiduría 10 subir de nivel cuesta 36% menos")
 
 	j.carisma = 10
-	t.cerca(ej.descuento_carisma(), 0.82, "con Carisma 10 los precios bajan 18%")
-	t.iguales(ej.precio_slix("pocion_vida"), 21, "y la poción de Slix cuesta 21 en vez de 25")
+	t.cerca(ej.descuento_carisma(), 0.64, "con Carisma 10 los precios bajan 36%")
+	t.iguales(ej.precio_slix("pocion_vida"), 16, "y la poción de Slix cuesta 16 en vez de 25")
 
 	j.inteligencia = 10
-	ej.agregar_objeto("pergamino_trueno")
-	t.iguales(ej.usar_objeto("pergamino_trueno").get("danio"), 22, "con Inteligencia 10 el pergamino de trueno hace 22 en vez de 15")
+	t.cerca(ej.potencia_consumibles(), 1.72, "con Inteligencia 10 pociones y pergaminos rinden 72% más")
+	t.cerca(ej.chance_no_gastar(), 0.45, "y hay 45% de chance de no gastarlos")

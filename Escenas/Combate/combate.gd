@@ -70,7 +70,7 @@ const REDUCCION_GUARDIA := 0.4                   # con guardia, el golpe hace 40
 const ESTADOS_DE_GOLPE := ["veneno", "sangrado", "quemadura"]
 # Protegido (pergamino de protección): los golpes que recibe hacen esta fracción.
 const REDUCCION_PROTEGIDO := 0.5
-const DANIO_POR_TURNO := {"veneno": 0.05, "sangrado": 0.04, "quemadura": 0.06}
+const DANIO_POR_TURNO := {"veneno": 0.05, "sangrado": 0.04, "quemadura": 0.04}   # quemadura: valor de Tomás (v12)
 
 # Las hojas de enemigos ya vienen al tamaño de combate (63 px de alto, ver
 # armar_enemigos.py ALTO_COMBATE): escala 1, más definidas que el caballero.
@@ -122,14 +122,14 @@ var _critico_listo := false                      # tu próximo golpe es crítico
 var _defensa_perfecta := false                   # el próximo golpe enemigo hace 0
 var _error_critico := false                      # el próximo golpe enemigo es crítico y te aturde
 var _inspiracion_segura := false
-var _forzar_inspiracion := false                 # F2 en el editor, para probar
+var _forzar_inspiracion := false                 # lo fuerza el menú de trucos (F10)
 
 # --- Eventos ---
 var _eventos_en_combate: Array = []
 var _ultimo_evento := -99
 var _eleccion_evento := ""
 var _evento_activo := false
-var _forzar_evento := false                      # F1 en el editor, para probar
+var _forzar_evento := false                      # lo fuerza el menú de trucos (F10)
 var _mult_danio_enemigo := 1.0
 var _sin_guardia_enemigo := false
 
@@ -150,7 +150,9 @@ func _ready() -> void:
 	# Sprites del enemigo que nos tocó, con el origen en los pies.
 	if EstadoJuego.frames_combate_enemigo:
 		anim_enemigo.sprite_frames = EstadoJuego.frames_combate_enemigo
-	anim_enemigo.scale = Vector2(ESCALA_SPRITES, ESCALA_SPRITES)
+	# Los jefes pueden verse más grandes ("escala_combate" en su kit, p. ej. Malakor).
+	var escala_enemigo: float = ESCALA_SPRITES * float(kit_enemigo.get("escala_combate", 1.0))
+	anim_enemigo.scale = Vector2(escala_enemigo, escala_enemigo)
 	anim_enemigo.offset.y = Enemigo.offset_pies(anim_enemigo.sprite_frames)
 	# Si el jugador posee un cuerpo, pelea con ese cuerpo.
 	if EstadoJuego.poseido and EstadoJuego.frames_combate_poseido:
@@ -159,6 +161,7 @@ func _ready() -> void:
 		anim_jugador.offset.y = Enemigo.offset_pies(anim_jugador.sprite_frames)
 		anim_jugador.position.y = anim_enemigo.position.y
 
+	_poner_fondo(kit_enemigo.get("fondo", ""))
 	_centrar_segun_pantalla_real()
 	posicion_inicial = {true: anim_jugador.position, false: anim_enemigo.position}
 
@@ -206,6 +209,16 @@ func _cargar_jugador() -> void:
 	bonus_armadura = jugador.bonus_armadura
 	resistencia_jugador = jugador.resistencia
 
+# Fondo propio del enemigo (Malakor): se escala para tapar lo mismo que el de siempre.
+func _poner_fondo(ruta: String) -> void:
+	if ruta == "" or not ResourceLoader.exists(ruta) or fondo.texture == null:
+		return
+	var tam_antes: Vector2 = fondo.texture.get_size() * fondo.scale
+	var tex: Texture2D = load(ruta)
+	var esc := maxf(tam_antes.x / tex.get_width(), tam_antes.y / tex.get_height())
+	fondo.texture = tex
+	fondo.scale = Vector2(esc, esc)
+
 func _centrar_segun_pantalla_real() -> void:
 	var centro_real_x = get_viewport_rect().size.x / 2.0
 	fondo.position.x = centro_real_x
@@ -241,8 +254,14 @@ func _process(delta: float) -> void:
 	for lado in enfriamiento:
 		for i in 3:
 			enfriamiento[lado][i] = maxf(enfriamiento[lado][i] - delta, 0.0)
+	for tipo in enfriamiento_consumible:
+		enfriamiento_consumible[tipo] = maxf(enfriamiento_consumible[tipo] - delta, 0.0)
 	if Trucos.sin_enfriamientos:
 		enfriamiento[true] = [0.0, 0.0, 0.0]
+		for tipo in enfriamiento_consumible:
+			enfriamiento_consumible[tipo] = 0.0
+	for tipo in enfriamiento_consumible:
+		hud.enfriamiento_consumible(tipo, enfriamiento_consumible[tipo], OBJETOS.ENFRIAMIENTO[tipo])
 	if puede_actuar and not ocupado and not Trucos.turno_sin_limite:
 		_ventana = maxf(_ventana - delta, 0.0)         # las animaciones no gastan la ventana
 	if puede_actuar:
@@ -276,19 +295,6 @@ func _input(event: InputEvent) -> void:
 					_eleccion_evento = dir
 				get_viewport().set_input_as_handled()
 				return
-
-# Atajos para probar (sólo al correr desde el editor): F1 fuerza un evento en tu
-# próximo turno, F2 fuerza la Inspiración.
-func _unhandled_input(event: InputEvent) -> void:
-	if not OS.is_debug_build() or not (event is InputEventKey) or not event.pressed or event.echo:
-		return
-	match event.keycode:
-		KEY_F1:
-			_forzar_evento = true
-			hud.mensaje("[Prueba] Evento en tu próximo turno.")
-		KEY_F2:
-			_forzar_inspiracion = true
-			hud.mensaje("[Prueba] Inspiración en el próximo turno.")
 
 # ------------------------------------------------------------------ turnos
 func _iniciar_combate() -> void:
@@ -502,7 +508,7 @@ func _puede_estimular() -> bool:
 func _tal_vez_inspiracion(turno_propio: bool) -> void:
 	if _tiene(true, "anclado") or not _puede_estimular():
 		return
-	var sale := _forzar_inspiracion or (turno_propio and _inspiracion_segura) or randf() < prob_inspiracion
+	var sale := _forzar_inspiracion or (turno_propio and _inspiracion_segura) or randf() < prob_inspiracion + EstadoJuego.bonus_inspiracion()
 	if not sale:
 		return
 	_forzar_inspiracion = false
@@ -547,7 +553,7 @@ func _resolver_inspiracion(eleccion: String) -> void:
 # ------------------------------------------------------------------ eventos
 func _tal_vez_evento() -> void:
 	if not _puede_estimular():
-		return                                     # si estaba forzado (F1), queda para otro turno
+		return                                     # si estaba forzado (trucos), queda para otro turno
 	if not _forzar_evento:
 		if turno_n < 3 or _eventos_en_combate.size() >= max_eventos:
 			return
@@ -682,11 +688,13 @@ func _perdonar() -> void:
 # ------------------------------------------------------------------ habilidades
 # Tecla o botón 1-2-3. El básico (1) cierra el turno ya. Las otras, si hay una
 # animación en curso o no es tu ventana, quedan en espera (una sola a la vez).
-# Pociones y pergaminos (inventario de EstadoJuego, catálogo en objetos.gd): un clic
-# en la ranura gasta uno y aplica su efecto. Se pueden usar en cualquier momento
-# del combate (no gastan la ventana). Ranura i = OBJETOS.POCIONES[i] / PERGAMINOS[i].
+# Pociones y pergaminos (los vende Slix; inventario en EstadoJuego, catálogo en
+# Escenas/Objetos/objetos.gd): un clic en la ranura gasta uno y aplica su efecto.
+# Se pueden usar en cualquier momento (no gastan la ventana).
+# Ranura i = OBJETOS.POCIONES[i] / OBJETOS.PERGAMINOS[i].
 const OBJETOS := preload("res://Escenas/Objetos/objetos.gd")
 const ESTADOS_NEGATIVOS := ["aturdido", "expuesto", "anclado", "veneno", "sangrado", "quemadura"]
+var enfriamiento_consumible := {"pocion": 0.0, "pergamino": 0.0}   # segundos (OBJETOS.ENFRIAMIENTO)
 
 func _id_consumible(tipo: String, indice: int) -> String:
 	var lista: Array = OBJETOS.POCIONES if tipo == "pocion" else OBJETOS.PERGAMINOS
@@ -696,19 +704,30 @@ func _actualizar_consumibles() -> void:
 	for tipo in ["pocion", "pergamino"]:
 		for i in 3:
 			var id := _id_consumible(tipo, i)
-			if id == "":
-				continue
-			hud.consumible(tipo, i, OBJETOS.icono(id), EstadoJuego.cantidad_objeto(id), OBJETOS.dato(id).get("nombre", id))
+			if id != "":
+				hud.consumible(tipo, i, OBJETOS.icono(id), EstadoJuego.cantidad_objeto(id), OBJETOS.dato(id).get("nombre", id))
 
 func _usar_consumible(tipo: String, indice: int) -> void:
 	if combate_terminado:
 		return
+	if enfriamiento_consumible.get(tipo, 0.0) > 0.0:
+		hud.mensaje("Esperá %d s para usar %s." % [ceili(enfriamiento_consumible[tipo]), "otro pergamino" if tipo == "pergamino" else "otra poción"])
+		return
 	var id := _id_consumible(tipo, indice)
 	var efecto: Dictionary = EstadoJuego.usar_objeto(id) if id != "" else {}
 	if efecto.is_empty():
-		hud.mensaje("No te quedan de esos.")
+		hud.mensaje("No te quedan de esos. Slix vende.")
 		return
+	enfriamiento_consumible[tipo] = OBJETOS.ENFRIAMIENTO[tipo]
+	# Inteligencia: rinde más y a veces no se gasta.
+	var potencia := EstadoJuego.potencia_consumibles()
+	for clave in ["cura", "danio"]:
+		if efecto.has(clave):
+			efecto[clave] = roundi(efecto[clave] * potencia)
 	_aplicar_objeto(efecto)
+	if randf() < EstadoJuego.chance_no_gastar():
+		EstadoJuego.agregar_objeto(id, 1)
+		_numero_flotante(anim_jugador, "¡NO SE GASTÓ!", Color(0.6, 0.85, 1.0), 11)
 	_actualizar_consumibles()
 	_actualizar_hud()
 	_revisar_fin_combate()
@@ -721,6 +740,7 @@ func _aplicar_objeto(efecto: Dictionary) -> void:
 			estados[true].erase(e)
 		hud.mensaje("Te sentís limpio: se fueron los efectos.")
 	if efecto.has("reduccion_danio"):
+		# Estado "protegido" (los golpes hacen REDUCCION_PROTEGIDO del daño, con su ícono en la placa).
 		# +1 porque tus estados bajan al final de tu turno: así cubre el turno rival.
 		_poner_estado(true, "protegido", efecto.get("turnos", 1) + 1)
 	if efecto.has("danio"):
@@ -962,7 +982,8 @@ func _numero_flotante(sobre: Node2D, texto: String, color := Color(1.0, 0.85, 0.
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	l.add_theme_constant_override("outline_size", 5)
 	sobre.get_parent().add_child(l)
-	l.position = sobre.position + Vector2(-14, -90)
+	# Sobre la cabeza: más arriba si el sprite está agrandado (Malakor).
+	l.position = sobre.position + Vector2(-14, -90.0 * maxf(absf(sobre.scale.y), 1.0))
 	var t := create_tween().set_parallel()
 	t.tween_property(l, "position:y", l.position.y - 28.0, 0.8)
 	t.tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.3)
@@ -1067,7 +1088,7 @@ func _revisar_fin_combate() -> void:
 		hud.ocultar_cartel()
 		if not kit_enemigo.get("poseible", true):
 			EstadoJuego.terminar_combate("vencer", jugador_hp)     # los jefes no se poseen (por ahora)
-		elif await hud.preguntar_posesion(kit_enemigo["nombre"], kit_enemigo):   # muestra las habilidades antes de decidir
+		elif await hud.preguntar_posesion(kit_enemigo):
 			await poseer()
 		else:
 			EstadoJuego.terminar_combate("vencer", jugador_hp)

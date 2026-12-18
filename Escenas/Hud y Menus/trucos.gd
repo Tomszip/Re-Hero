@@ -5,17 +5,23 @@ extends CanvasLayer
 # el juego queda en pausa.
 #
 #   Invencible         no perdés vida (plataformero y combate)
+#   Modo dios (F9)     en el mapa: volás con WASD/Espacio, x3 de velocidad, sin hitbox
+#                      de daño y los enemigos no arrancan combates. Activa también
+#                      Invencible (así sirve en combate). "Atravesar paredes" = sin colisión.
 #   Sin enfriamientos  tus habilidades siempre listas en combate
 #   Turno sin límite   tu ventana no se gasta: el turno lo cerrás vos con el básico
-#   Vida al máximo, +100 esquirlas
+#   Vida al máximo, +100 / +1000 esquirlas, +3 de cada objeto de Slix, vaciar inventario
 #   En combate: ganar ya, enemigo al 50%, forzar evento, forzar Inspiración
 #   Enemigos: "Aparecer" lo pone al lado tuyo en el mapa; "Pelear" arranca el combate ya
 #
-# Los demás scripts sólo leen las tres banderas de abajo.
+# Los demás scripts sólo leen las banderas de abajo.
 
 var invencible := false
 var sin_enfriamientos := false
 var turno_sin_limite := false
+var modo_dios := false
+var atravesar_paredes := true
+const MULT_VELOCIDAD_DIOS := 3.0
 
 const ENEMIGOS := {
 	"Zombi": "res://Escenas/Plataformero/Enemigos/zombi.tscn",
@@ -32,6 +38,7 @@ var _aviso: Label
 var _botones_combate: Array = []
 var _botones_mapa: Array = []
 var _pausado_por_mi := false
+var _casillas := {}          # bandera -> CheckBox (para reflejar cambios hechos por F9)
 
 func _ready() -> void:
 	layer = 120
@@ -47,6 +54,41 @@ func _input(event: InputEvent) -> void:
 	if event.keycode == KEY_F10:
 		_alternar()
 		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_F9:
+		_fijar_modo_dios(not modo_dios)
+		get_viewport().set_input_as_handled()
+
+func _fijar_modo_dios(activo: bool) -> void:
+	modo_dios = activo
+	if activo:
+		invencible = true
+	for bandera in _casillas:
+		_casillas[bandera].set_pressed_no_signal(get(bandera))
+
+# Con "atravesar paredes" podés salir de la pantalla sin pasar por una Salida:
+# si el jugador queda fuera de la pantalla actual, la cámara pasa a la que lo contiene.
+func _physics_process(_delta: float) -> void:
+	if not modo_dios or get_tree().paused:
+		return
+	var m := _mundo()
+	if m == null or _combate() != null:
+		return
+	var j: Node2D = m.get_node("Jugador")
+	if j.estado_transicionando:
+		return
+	var camara: Camera2D = m.get_node("Camera2D")
+	var medio: Vector2 = (m as Node2D).get_viewport_rect().size / camara.zoom / 2.0
+	var actual: Node = m.get("_pantalla_actual_nodo")
+	if actual and _contiene(actual, j.global_position, medio):
+		return
+	for pantalla in m.get_node("Region").get_children():
+		if pantalla != actual and _contiene(pantalla, j.global_position, medio):
+			m.cambiar_camara_a_pantalla(pantalla.name)
+			return
+
+func _contiene(pantalla: Node, punto: Vector2, medio: Vector2) -> bool:
+	var centro := pantalla.find_child("Camara", true, false) as Node2D
+	return centro != null and Rect2(centro.global_position - medio, medio * 2.0).has_point(punto)
 
 func _alternar() -> void:
 	if _panel.visible:
@@ -99,11 +141,27 @@ func _vida_al_maximo() -> void:
 		j.fijar_vida(j.hp_maximo)
 		j.vida_cambiada.emit(j.hp_actual, j.hp_maximo)
 
-func _sumar_esquirlas() -> void:
+func _sumar_esquirlas(cantidad := 100) -> void:
 	var j := _jugador()
 	if j:
-		j.esquirlas_alma += 100
+		j.esquirlas_alma += cantidad
 		j.notificar_inventario_hud()
+		_aviso.text = "Esquirlas: %d" % j.esquirlas_alma
+
+func _sumar_objetos() -> void:
+	for id in EstadoJuego.OBJETOS.todos():
+		EstadoJuego.agregar_objeto(id, 3)
+	var c := _combate()
+	if c and c.has_method("_actualizar_consumibles"):
+		c._actualizar_consumibles()
+	_aviso.text = "+3 de cada poción y pergamino"
+
+func _vaciar_inventario() -> void:
+	EstadoJuego.inventario.clear()
+	var c := _combate()
+	if c and c.has_method("_actualizar_consumibles"):
+		c._actualizar_consumibles()
+	_aviso.text = "Inventario vacío"
 
 func _ganar() -> void:
 	var c := _combate()
@@ -129,8 +187,9 @@ func _forzar(cual: String) -> void:
 			c._forzar_inspiracion = true
 		c.hud.mensaje("[Truco] %s en tu próximo turno." % ("Evento" if cual == "evento" else "Inspiración"))
 
-func _crear_enemigo(ruta: String) -> Enemigo:
-	var e: Enemigo = load(ruta).instantiate()
+# Devuelve un Enemigo o a Malakor (que tiene su propia escena y script).
+func _crear_enemigo(ruta: String) -> CharacterBody2D:
+	var e = load(ruta).instantiate()
 	e.id_enemigo = "truco_%s_%d" % [ruta.get_file().get_basename(), Time.get_ticks_msec()]
 	return e
 
@@ -140,7 +199,7 @@ func _aparecer(ruta: String) -> void:
 		return
 	var j := m.get_node("Jugador")
 	var pantalla: Node = m.get("_pantalla_actual_nodo")
-	var e := _crear_enemigo(ruta)
+	var e = _crear_enemigo(ruta)
 	(pantalla if pantalla else m).add_child(e)
 	var mira_izq: bool = j.get_node("Rotador").scale.x > 0 if j.has_node("Rotador") else false
 	e.global_position = j.global_position + Vector2(-80.0 if mira_izq else 80.0, -6.0)
@@ -152,7 +211,7 @@ func _pelear(ruta: String) -> void:
 	if not m or not EstadoJuego.puede_iniciar_combate():
 		return
 	_cerrar()
-	var e := _crear_enemigo(ruta)
+	var e = _crear_enemigo(ruta)
 	e.visible = false
 	e.process_mode = Node.PROCESS_MODE_DISABLED
 	m.add_child(e)
@@ -187,9 +246,18 @@ func _armar() -> void:
 	_casilla(v, "Invencible", "invencible")
 	_casilla(v, "Sin enfriamientos", "sin_enfriamientos")
 	_casilla(v, "Turno sin límite", "turno_sin_limite")
+	_casilla(v, "Modo dios en el mapa (F9)", "modo_dios")
+	_casilla(v, "  Atravesar paredes", "atravesar_paredes")
 	var fila := _fila(v)
 	_boton(fila, "Vida al máximo", _vida_al_maximo)
-	_boton(fila, "+100 esquirlas", _sumar_esquirlas)
+
+	_titulo(v, "Mercaderes")
+	fila = _fila(v)
+	_boton(fila, "+100 esquirlas", _sumar_esquirlas.bind(100))
+	_boton(fila, "+1000 esquirlas", _sumar_esquirlas.bind(1000))
+	fila = _fila(v)
+	_boton(fila, "+3 de cada objeto", _sumar_objetos)
+	_boton(fila, "Vaciar inventario", _vaciar_inventario)
 
 	_titulo(v, "Combate")
 	fila = _fila(v)
@@ -257,5 +325,9 @@ func _casilla(padre: Control, texto: String, bandera: String) -> void:
 	c.focus_mode = Control.FOCUS_NONE
 	c.add_theme_font_size_override("font_size", 7)
 	c.button_pressed = get(bandera)
-	c.toggled.connect(func(activo): set(bandera, activo))
+	if bandera == "modo_dios":
+		c.toggled.connect(_fijar_modo_dios)
+	else:
+		c.toggled.connect(func(activo): set(bandera, activo))
+	_casillas[bandera] = c
 	padre.add_child(c)

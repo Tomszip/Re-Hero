@@ -218,7 +218,7 @@ ENEMIGOS = {
             "Ataque Correr": ("copia:Ataque",         10, False),
         },
         "salidas": [
-            ("Sprites/Enemigos/Malakor/Malakor_mundo.png",   "Escenas/Combate/Malakor/malakor_sprite_frames.tres", 30, None, 20, "chico"),
+            # Sin hoja de mundo: en la sala usa la de combate achicada (malakor.gd, escala_en_sala).
             ("Sprites/Enemigos/Malakor/Malakor_combate.png", "Escenas/Combate/Malakor/malakor_combate_frames.tres", 84, None, 40, "simple"),
         ],
     },

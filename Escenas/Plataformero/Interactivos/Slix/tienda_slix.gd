@@ -27,6 +27,7 @@ func _ready() -> void:
 	layer = 60
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
+	EstadoJuego.pausar_musica(true)
 
 	var v := E.tomo(self, 470)
 	v.add_child(E.titulo("EL PUESTO DE SLIX"))
@@ -156,6 +157,7 @@ func _comprar(id: String) -> void:
 
 func _cerrar() -> void:
 	get_tree().paused = false
+	EstadoJuego.pausar_musica(false)
 	queue_free()
 
 func _unhandled_input(event: InputEvent) -> void:

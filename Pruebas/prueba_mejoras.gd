@@ -15,11 +15,11 @@ func correr(t) -> void:
 	herrero.abrir(j)
 	await t.esperar(5)
 	t.afirmar(t.paused, "abrir el herrero pausa el juego")
-	t.iguales(herrero.precio("arma"), 10, "la primera mejora de la espada cuesta 10")
+	t.iguales(herrero.precio("arma"), 8, "la primera mejora de la espada cuesta 8")
 	herrero._mejorar("arma")
 	t.iguales(j.bonus_arma, 11, "mejorar la espada sube su daño base en 1")
-	t.iguales(j.esquirlas_alma, 90, "y cobra 10 esquirlas")
-	t.iguales(herrero.precio("arma"), 15, "la siguiente cuesta 15 (x1,5)")
+	t.iguales(j.esquirlas_alma, 92, "y cobra 8 esquirlas")
+	t.iguales(herrero.precio("arma"), 11, "la siguiente cuesta 11 (x1,35)")
 	j.esquirlas_alma = 5
 	herrero._mejorar("armadura")
 	t.iguales(j.bonus_armadura, 0, "sin esquirlas suficientes no mejora")
@@ -37,11 +37,11 @@ func correr(t) -> void:
 	j.esquirlas_alma = 100
 	lampara.abrir(j)
 	await t.esperar(5)
-	t.iguales(lampara.precio("constitucion"), 10, "subir una estadística en 1 cuesta 10")
+	t.iguales(lampara.precio("constitucion"), 8, "subir una estadística en 1 cuesta 8")
 	lampara._subir("constitucion")
 	t.iguales(j.constitucion, 2, "la lámpara sube la estadística")
 	t.iguales(j.hp_maximo, 110, "y recalcula la vida máxima")
-	t.iguales(j.esquirlas_alma, 90, "cobrando las esquirlas")
+	t.iguales(j.esquirlas_alma, 92, "cobrando las esquirlas")
 	j.esquirlas_alma = 100000
 	j.fuerza = 10
 	lampara._subir("fuerza")

@@ -5,7 +5,7 @@ Final de la materia Desarrollo de Videojuegos.
 
 ## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-16, entrega 2026-12-18)
 
-- Rama de trabajo: `union-tomas`. Se sube con `git push mio union-tomas:main` (`mio` = Tomszip/Re-Hero, Tomás es
+- Rama de trabajo: `union-v12` (unión con la v12 de Tomás, 2026-12-17; sale de `union-tomas`). Se sube con `git push mio union-tomas:main` (`mio` = Tomszip/Re-Hero, Tomás es
   colaborador). `origin` (CalIBack/Re-Hero) quedó viejo y no se toca. Subido hasta `c355ecc` (decoración);
   las zonas de telaraña (`2ce6907`) están commiteadas **sin subir**.
 - Ramas en pausa (no están en el juego): `zona2-cienaga`, `sonidos-enemigos`, `rompibles-catacumbas`.
@@ -85,6 +85,26 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 (3) escena heredada de `enemigo.tscn` cambiando `Sprite2D.sprite_frames` y `frames_combate` (ver `arquero.tscn`).
 
 ## Registro de cambios
+
+### 2026-12-17 — Unión con la v12 de Tomás (rama `union-v12`)
+- La v12 (`Versiones/Actual/Re-Hero-v12.zip`) es la línea de Tomás desde la v9 (con trabajo de Thomas) más cosas
+  nuestras que él copió y adaptó (herrero, Slix, objetos, pausa y guardado). Su detalle está en su STATUS (v11 a v15).
+- **Entra de Tomás**: sala de Malakor (Pantalla10, desde la 8) con fondo y música propios y Malakor más grande;
+  escalera infinita y abismo (Pantallas 11–13, ajustes en el nodo Main); cadáveres que quedan y se guardan
+  (`Cadaver/cadaver.gd`, cartel BannerPoseer; reposeer todavía no hace nada); registro de posesiones
+  (`EstadoJuego.cuerpos_poseidos`, `corrupcion()`); stats nuevas (Percepción → Sabiduría, todas con efecto;
+  herrero y lámpara 8 × 1,35^nivel); lámpara nueva; enfriamiento de pociones y pergaminos; cartel de posesión único;
+  modo dios (F9); puertas P4→S3, P7↔S4, P8→P10; música de combate DungeonBG y **mapa sin música** hasta la ambiental;
+  Slix movido a la **S2**; diseño del jefe final en `DISENO_TINIEBLAS.md` + tiras en `Herramientas/fuentes/tinieblas/`.
+- **Se conserva lo nuestro**: introducción, pruebas, exportación, íconos de estados, cartel de turno chico, retratos,
+  pinchos, telarañas, decoración y menú principal (el suyo traía el panel viejo de volumen sin usar).
+- **Decisiones**: Agilidad hace las dos cosas (+3% al caminar y +2% de Inspiración por punto); el pergamino de
+  protección usa nuestro estado **Protegido**; quemadura 4% (valor de Tomás). Se perdió el hallazgo de pociones al
+  romper cosas (dependía de Percepción).
+- Arreglos sobre lo suyo: el cuerpo abandonado se dibuja delante de la pared del fondo (`_crear_cuerpo_tirado`);
+  `EstadoJuego` sigue andando en pausa; el `Cadaver` de un enemigo vencido se agrega diferido (daba errores de física).
+- No se trajeron los archivos que habíamos limpiado (FilaStat, capturas viejas, etc.) ni `Cambios de esta rama.md`.
+- Pruebas actualizadas a los valores nuevos (quemadura, precios, stats, Slix en la S2): 122 OK, consola sin errores.
 
 ### 2026-12-16 — Arreglos: sarcófagos fuera, retratos del combate y cuerpo abandonado
 - Se sacaron los 7 sarcófagos de la decoración (quedaban mal y en lugares imprecisos). El tipo sigue existiendo en
@@ -167,23 +187,15 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 ## Pendientes del juego (actualizado el 2026-12-16)
 
 Para entregar (nosotros):
-- [ ] **Jefe final: el Caballero Corrupto** (en curso). Es el caballero consumido por la oscuridad y puede poseer a
-      los enemigos que poseyó el jugador, en versión oscura.
-      - Tiras hechas con Gemini en `Herramientas/fuentes/jefe final y posesiones/` (sin commitear todavía):
-        `Caballero_corrupto/` (las 10 animaciones del héroe, fondo blanco) y `Arana_corrupta/`, `Esqueleto_corrupto/`,
-        `Guerrero_corrupto/`, `Zombie_corrupto/` (las mismas tiras que el original, fondo magenta).
-      - Faltan las 4 tiras de **transformación** (caballero → enemigo, 8 cuadros, se guardan como
-        `transformacion.jpeg` en cada carpeta); las están haciendo Fabri y Sofía. Al revés se reproduce por código.
-      - Después: armar las hojas con `armar_enemigos.py` (ojo: el guerrero corrupto trae un halo violeta que hay
-        que limpiar) y lo que falte del jefe (el usuario tiene que contar "el punto importante a futuro").
-      - Paleta del corrupto: #0D0C12, #181621, #262433, #383644, #575566, #8A889C y blanco #E8E8EE sólo en los ojos.
+- [x] ~~Jefe final: el Caballero Corrupto~~ → lo hace Tomás como **Señor de las Tinieblas** (`DISENO_TINIEBLAS.md`).
+      Las tiras corruptas y las transformaciones ya están en `Herramientas/fuentes/tinieblas/`.
 - [ ] **Final de la demo** y **créditos** (README y en el juego): al vencer a Malakor hoy se vuelve al mundo y no
       pasa nada.
 - [ ] Sacar los `print(...)` de depuración (`main.gd`, `cofre.gd`, `puerta.gd`, `llave.gd`, `trampa.gd`,
       `destruible_base.gd`).
 - [ ] **Partida completa de prueba** de punta a punta y **exportación final** del `.exe`, con lo de Tomás unido.
-- [ ] **Unir la v12 de Tomás** (`Versiones/Actual/Re-Hero-v12.zip`, 2026-12-17): diagnóstico hecho, falta decidir y unir.
-      Después llega una versión más de Tomás y hay que repetir la unión.
+- [ ] **Unir la próxima versión de Tomás** (la que está haciendo ahora), igual que la v12: base = lo que él tenía
+      de nuestro repo, unión de tres vías por archivo y decidir juntos los choques.
 - [ ] **Tutorial** para el jugador (controles, posesión, combate).
 - [ ] **Diapositiva corta** con la división de lo que hizo cada integrante.
 - [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
@@ -208,14 +220,16 @@ En pausa (en ramas aparte, no están en el juego):
   en el mensaje del commit. Para usarlos: `git merge rompibles-catacumbas` y ponerlos en las pantallas.
 
 Los hace Tomás:
-- [ ] Música de combate y del jefe.
-- [ ] Sala de Malakor en el mapa.
+- [x] Música de combate (DungeonBG) y de Malakor (MalakorBM) — v12. Falta la **música ambiental del mapa**.
+- [x] Sala de Malakor en el mapa (Pantalla10) — v12.
+- [ ] Jefe final, Señor de las Tinieblas (`DISENO_TINIEBLAS.md`), y los finales según la corrupción.
+- [ ] Reposeer cuerpos tirados (`Cadaver.interactuar()` está vacío).
 - [ ] Mensaje de Malakor "el cuerpo muerto que poseés" sin chequear `EstadoJuego.poseido` (`jefe_malakor.gd:61`).
 - [ ] Equilibrio del combate (vida, daño y enfriamientos en `kits_combate.gd`; ritmo del bot en `combate.gd`).
 - [ ] Contarle que el cartel de turno quedó más chico (2026-12-15 (5)) para que se vea la telaraña.
 
 Notas:
-- Pantallas 3, 7 y 8 sin enemigos **a propósito**: son salas de trampas (dardos con placas) y en la 3 está Slix.
+- Pantallas 3, 7 y 8 sin enemigos **a propósito**: son salas de trampas (dardos con placas) y Slix estaba en la 3 y ahora está en la S2.
   Ya eran así en el diseño original del equipo; los duendes se agregaron el 17/10 y se sacaron el 20/11.
 - Guardado: si un TileMap tiene dos escenas iguales (ej. dos llaves), sus nombres automáticos pueden variar y una
   llave juntada podría volver al cargar.

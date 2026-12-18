@@ -11,8 +11,7 @@ const ICONOS_ESTADOS := preload("res://Escenas/Combate/iconos_estados.gd")
 #   mensaje(texto)                      cartel(texto)  /  ocultar_cartel()
 #   turno(es_jugador)                   ventana(duracion)   (barra de tiempo)
 #   habilidades(enfriamientos, maximos, habilitadas)
-#   await preguntar_posesion(nombre, kit) -> bool   (muestra las habilidades del kit antes de decidir)
-#   await presentar_habilidades(kit)
+#   await preguntar_posesion(kit) -> bool   (pregunta + habilidades del cuerpo en un solo cartel)
 #   ventana_fraccion(f)                 estados(es_jugador, texto)
 #   iconos_estados(es_jugador, activos) (íconos de veneno, sangrado, quemadura, aturdido, protegido)
 #   mostrar_evento(texto, opciones) / tiempo_evento(f) / resaltar_opcion(dir) / ocultar_evento()
@@ -281,6 +280,18 @@ func _armar_consumibles(fila: HBoxContainer) -> void:
 			cantidad.size = Vector2(26, 12)
 			cantidad.position = Vector2(0, 16)
 			b.add_child(cantidad)
+			var velo := ColorRect.new()           # enfriamiento, como en las habilidades
+			velo.color = Color(0.05, 0.03, 0.06, 0.72)
+			velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			velo.size = Vector2(28, 0)
+			b.add_child(velo)
+			var numero := _label("", f_negrita, 11, CREMA)
+			numero.add_theme_color_override("font_outline_color", Color.BLACK)
+			numero.add_theme_constant_override("outline_size", 3)
+			numero.size = Vector2(28, 28)
+			numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			numero.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			b.add_child(numero)
 			var marca := ColorRect.new()          # tira de color: rojo = poción, azul = pergamino
 			marca.color = COLOR_CONSUMIBLE[tipo]
 			marca.size = Vector2(28, 3)
@@ -288,7 +299,7 @@ func _armar_consumibles(fila: HBoxContainer) -> void:
 			b.add_child(marca)
 			b.pressed.connect(func(): consumible_usado.emit(tipo, i))
 			grilla.add_child(b)
-			_consumibles[tipo].append({"boton": b, "cantidad": cantidad})
+			_consumibles[tipo].append({"boton": b, "cantidad": cantidad, "velo": velo, "numero": numero})
 			consumible(tipo, i, null, 0)
 
 # Muestra lo que hay en una ranura de consumible (icono null o cantidad 0 = vacía).
@@ -301,6 +312,14 @@ func consumible(tipo: String, i: int, icono: Texture2D, cantidad: int, nombre :=
 	r["cantidad"].text = "" if vacia or cantidad == 1 else str(cantidad)
 	var que := "Poción" if tipo == "pocion" else "Pergamino"
 	b.tooltip_text = "%s: vacío" % que if vacia else "%s x%d" % [nombre, cantidad]
+
+# Enfriamiento de un tipo de consumible (todas sus ranuras): velo y segundos.
+func enfriamiento_consumible(tipo: String, resto: float, maximo: float) -> void:
+	var frac := clampf(resto / maxf(maximo, 0.01), 0.0, 1.0)
+	for r in _consumibles[tipo]:
+		r["velo"].size = Vector2(28, 28 * frac)
+		r["numero"].text = str(ceili(resto)) if resto > 0.0 else ""
+		r["boton"].disabled = resto > 0.0
 
 # ------------------------------------------------------------------ actualizar
 func vida(es_jugador: bool, hp: int, maximo: int) -> void:
@@ -504,44 +523,38 @@ func boton(i: int) -> TextureButton:
 	return _ranuras[i]["boton"]
 
 # ------------------------------------------------------------------ posesión
-# Con "kit" muestra las habilidades del cuerpo antes de decidir.
-func preguntar_posesion(nombre_enemigo: String, kit: Dictionary = {}) -> bool:
+# Un solo cartel: la pregunta y, debajo, las habilidades que ganás si lo poseés.
+func preguntar_posesion(kit: Dictionary) -> bool:
 	var v := _libro("¿Poseer el cuerpo?")
-	var t := _label("El cuerpo de %s quedó sin alma. Podés tomarlo y pelear con sus habilidades; tu cuerpo actual quedará tirado." % nombre_enemigo, f_semi, 10, TINTA)
+	var t := _label("El cuerpo de %s quedó sin alma. Podés tomarlo y pelear con sus habilidades; tu cuerpo actual quedará tirado." % kit["nombre"], f_semi, 10, TINTA)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.custom_minimum_size = Vector2(280, 0)
+	t.custom_minimum_size = Vector2(270, 0)
 	v.add_child(t)
-	if not kit.is_empty():
-		var sub := _label("SUS HABILIDADES", f_negrita, 10, ROJO)
-		v.add_child(sub)
-		_filas_habilidades(v, kit)
+	var linea := ColorRect.new()
+	linea.color = Color(SELLO, 0.6)
+	linea.custom_minimum_size = Vector2(0, 2)
+	v.add_child(linea)
+	var sub := _label("SUS HABILIDADES", f_negrita, 10, SELLO)
+	v.add_child(sub)
+	_filas_habilidades(v, kit)
 	var botones := HBoxContainer.new()
 	botones.add_theme_constant_override("separation", 8)
+	v.add_child(botones)
 	var si := _boton_libro("POSEER")
 	var no := _boton_libro("DEJARLO")
 	for b in [si, no]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		botones.add_child(b)
-	v.add_child(botones)
 	si.pressed.connect(func(): _respuesta.emit(true))
 	no.pressed.connect(func(): _respuesta.emit(false))
+	si.focus_neighbor_right = si.get_path_to(no)
+	no.focus_neighbor_left = no.get_path_to(si)
 	si.grab_focus()
 	var eleccion: bool = await _respuesta
 	_cerrar_libro()
 	return eleccion
 
-func presentar_habilidades(kit: Dictionary) -> void:
-	var v := _libro("Nuevas habilidades")
-	var sub := _label("Ahora sos " + kit["nombre"] + ".", f_semi, 10, TINTA)
-	v.add_child(sub)
-	_filas_habilidades(v, kit)
-	var seguir := _boton_libro("CONTINUAR")
-	v.add_child(seguir)
-	seguir.pressed.connect(func(): _respuesta.emit(true))
-	seguir.grab_focus()
-	await _respuesta
-	_cerrar_libro()
-
+# Ícono, nombre y descripción de cada habilidad del kit (cartel de posesión).
 func _filas_habilidades(v: VBoxContainer, kit: Dictionary) -> void:
 	for i in kit["habilidades"].size():
 		var h: Dictionary = kit["habilidades"][i]
@@ -549,19 +562,19 @@ func _filas_habilidades(v: VBoxContainer, kit: Dictionary) -> void:
 		fila.add_theme_constant_override("separation", 8)
 		var icono := TextureRect.new()
 		icono.texture = KitsCombate.icono(h)
-		icono.custom_minimum_size = Vector2(30, 30)
+		icono.custom_minimum_size = Vector2(26, 26)
 		icono.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icono.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		fila.add_child(icono)
 		var textos := VBoxContainer.new()
 		textos.add_theme_constant_override("separation", 0)
-		var n := _label(h["nombre"].to_upper(), f_negrita, 10, ROJO)      # ya no hay teclas 1-2-3: se usan con clic
+		var n := _label(h["nombre"].to_upper(), f_negrita, 10, ROJO)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		textos.add_child(n)
-		var d := _label(h["desc"], f_semi, 10, TINTA)
+		var d := _label(h.get("desc", ""), f_semi, 9, TINTA)
 		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.custom_minimum_size = Vector2(240, 0)
+		d.custom_minimum_size = Vector2(236, 0)
 		textos.add_child(d)
 		fila.add_child(textos)
 		v.add_child(fila)

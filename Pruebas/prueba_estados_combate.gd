@@ -22,7 +22,7 @@ func correr(t) -> void:
 	t.afirmar(c._tiene(true, "quemadura"), "se puede quemar al jugador")
 	var antes: int = c.jugador_hp
 	await c._danio_por_turno(true)
-	t.iguales(c.jugador_hp, antes - maxi(1, int(c.jugador_hp_max * 0.06)), "la quemadura quita 6% de la vida máxima al empezar el turno")
+	t.iguales(c.jugador_hp, antes - maxi(1, int(c.jugador_hp_max * 0.04)), "la quemadura quita 4% de la vida máxima al empezar el turno")
 	c._bajar_estados(true)
 	t.iguales(c.estados[true].get("quemadura"), 2, "y le queda un turno menos")
 	c.estados[true].clear()
@@ -45,18 +45,23 @@ func correr(t) -> void:
 	# Objetos desde las ranuras de combate
 	ej.inventario = {"pocion_vida": 2, "antidoto": 1, "pergamino_fuego": 1, "pergamino_proteccion": 1}
 	c._actualizar_consumibles()
+	c.enfriamiento_consumible = {"pocion": 0.0, "pergamino": 0.0}   # sin esperar el enfriamiento de los objetos
 	c._usar_consumible("pocion", 0)
 	t.iguales(c.jugador_hp, 110 if c.jugador_hp_max >= 110 else mini(110, c.jugador_hp_max), "la poción de vida cura 30")
 	t.iguales(ej.cantidad_objeto("pocion_vida"), 1, "y se gasta una del inventario")
 	c._poner_estado(true, "veneno", 3)
+	c.enfriamiento_consumible = {"pocion": 0.0, "pergamino": 0.0}   # sin esperar el enfriamiento de los objetos
 	c._usar_consumible("pocion", 2)
 	t.afirmar(not c._tiene(true, "veneno"), "el antídoto saca el veneno")
 	var vida_enemigo: int = c.enemigo_hp
+	c.enfriamiento_consumible = {"pocion": 0.0, "pergamino": 0.0}   # sin esperar el enfriamiento de los objetos
 	c._usar_consumible("pergamino", 0)
 	t.afirmar(c.enemigo_hp < vida_enemigo, "el pergamino de fuego le saca vida al enemigo")
 	t.afirmar(c._tiene(false, "quemadura"), "y lo deja quemado")
+	c.enfriamiento_consumible = {"pocion": 0.0, "pergamino": 0.0}   # sin esperar el enfriamiento de los objetos
 	c._usar_consumible("pergamino", 2)
 	t.afirmar(c._tiene(true, "protegido"), "el pergamino de protección te deja protegido")
+	c.enfriamiento_consumible = {"pocion": 0.0, "pergamino": 0.0}   # sin esperar el enfriamiento de los objetos
 	c._usar_consumible("pergamino", 0)
 	t.iguales(ej.cantidad_objeto("pergamino_fuego"), 0, "sin pergaminos no se gasta nada")
 

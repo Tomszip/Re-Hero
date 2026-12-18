@@ -1,34 +1,50 @@
 extends CanvasLayer
 
-# Menú de la lámpara: al descansar se suben las estadísticas con esquirlas.
-# Se arma al abrir (abrir(jugador), lo llama lampara.gd) y se borra al cerrar.
-# El precio sale del valor actual (así no se pierde al cargar partida).
+# Menú de la lámpara: subir de nivel las 8 estadísticas con esquirlas.
+# Mismo estilo que la fragua del herrero y el puesto de Slix (tomo de cuero y
+# pergamino, filas con puntos de nivel, chispas al comprar), con la llama de la
+# lámpara a los costados del título. Se arma al abrir (abrir(jugador), lo llama
+# lampara.gd) y se borra al cerrar. Pausa el juego y la música mientras está abierto.
+#
+# El precio sale del valor actual de la estadística (8 x 1,35 por cada punto
+# ya comprado, menos el descuento de la Sabiduría), así no se pierde al cargar la partida.
 
 const E := preload("res://Escenas/Menus/Comun/estilo_menu.gd")
 const C := preload("res://Escenas/Hud y Menus/mejora_comun.gd")
-const SONIDO := preload("res://Audio/Esencia.wav")
+const SONIDO_ALMA := preload("res://Audio/Esencia.wav")
+const H := "res://Sprites/Habilidades/"
 
 @export var control_hud: Control
 
 const VALOR_MAXIMO := 10
-const PRECIO_BASE := 10
-const STATS := ["constitucion", "resistencia", "fuerza", "agilidad", "percepcion", "inteligencia", "suerte", "carisma"]
+const PRECIO_INICIAL := 8
+const SUBA_PRECIO := 1.35          # cada punto cuesta esto más que el anterior
+const STATS := ["constitucion", "resistencia", "fuerza", "agilidad", "sabiduria", "inteligencia", "suerte", "carisma"]
+# stat -> [nombre, ícono, color de los puntos]
 const DATOS := {
-	"constitucion": {"nombre": "Constitución", "color": Color("b8322a")},
-	"resistencia":  {"nombre": "Resistencia",  "color": Color("8a7a5c")},
-	"fuerza":       {"nombre": "Fuerza",       "color": Color("c2621d")},
-	"agilidad":     {"nombre": "Agilidad",     "color": Color("5f9a3a")},
-	"percepcion":   {"nombre": "Percepción",   "color": Color("3b7f8f")},
-	"inteligencia": {"nombre": "Inteligencia", "color": Color("4b5fb0")},
-	"suerte":       {"nombre": "Suerte",       "color": Color("c9a227")},
-	"carisma":      {"nombre": "Carisma",      "color": Color("a3477f")},
+	"constitucion": ["Constitución", "HabilidadCuracion.png", Color("b8322b")],
+	"resistencia": ["Resistencia", "HabilidadMuroEscudo.png", Color("8a6a3a")],
+	"fuerza": ["Fuerza", "HabilidadFuerte.png", Color("d0702a")],
+	"agilidad": ["Agilidad", "HabilidadPasoAtras.png", Color("5f9a3a")],
+	"sabiduria": ["Sabiduría", "HabilidadFuegoVerde.png", Color("4aa3b5")],
+	"inteligencia": ["Inteligencia", "HabilidadOrbeMaldito.png", Color("7a5ab5")],
+	"suerte": ["Suerte", "HabilidadDanzaHuesos.png", Color("e0b34a")],
+	"carisma": ["Carisma", "HabilidadMaldicion.png", Color("c2558a")],
 }
+const FRASES := [
+	"La llama crece. Algo despierta en tu alma.",
+	"Las esquirlas se funden con tu espíritu.",
+	"Sentís el calor de la lámpara en los huesos.",
+	"Un poco más fuerte que ayer.",
+]
 
 var jugador_actual: CharacterBody2D = null
 var _filas := {}
-var _llamas: Array = []
 var _esquirlas: Label
+var _vida: Label
 var _desc: Label
+var _dicho: Label
+var _llamas: Array = []
 var _abierto := false
 
 func _ready() -> void:
@@ -42,6 +58,7 @@ func abrir(jugador: CharacterBody2D) -> void:
 	_abierto = true
 	jugador_actual = jugador
 	get_tree().paused = true
+	EstadoJuego.pausar_musica(true)
 	if control_hud:
 		control_hud.visible = false
 	_construir()
@@ -57,39 +74,53 @@ func cerrar() -> void:
 		_filas.clear()
 		_llamas.clear()
 		get_tree().paused = false
+		EstadoJuego.pausar_musica(false)
 		jugador_actual = null
 		if control_hud:
 			control_hud.visible = true)
 
 func _construir() -> void:
-	var v := E.tomo(self, 380)
-	v.add_theme_constant_override("separation", 3)
+	var v := E.tomo(self, 540)
 	var cabeza := HBoxContainer.new()
-	cabeza.alignment = BoxContainer.ALIGNMENT_CENTER
 	cabeza.add_theme_constant_override("separation", 10)
+	cabeza.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(cabeza)
 	for i in 3:
 		if i == 1:
-			cabeza.add_child(E.titulo("LA LÁMPARA"))
+			cabeza.add_child(E.titulo("SUBIR DE NIVEL"))
 		else:
 			var llama := C.Llama.new()
+			llama.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			cabeza.add_child(llama)
 			_llamas.append(llama)
-	var dicho := E.etiqueta("Descansás junto a la llama. Tu espíritu se fortalece.", 8, E.TINTA_SUAVE)
-	dicho.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(dicho)
+	_dicho = E.etiqueta("Descansás junto a la lámpara. Tu alma pide esquirlas.", 8, E.TINTA_SUAVE)
+	_dicho.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_dicho)
+
+	var datos := HBoxContainer.new()
+	datos.alignment = BoxContainer.ALIGNMENT_CENTER
+	datos.add_theme_constant_override("separation", 24)
+	v.add_child(datos)
 	_esquirlas = E.etiqueta("", 9, E.TINTA, E.FUENTE_NEGRITA)
-	_esquirlas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(_esquirlas)
+	_vida = E.etiqueta("", 9, E.TINTA, E.FUENTE_NEGRITA)
+	datos.add_child(_esquirlas)
+	datos.add_child(_vida)
 	v.add_child(E.separador())
 
+	# Dos columnas de 4 estadísticas.
+	var grilla := GridContainer.new()
+	grilla.columns = 2
+	grilla.add_theme_constant_override("h_separation", 8)
+	grilla.add_theme_constant_override("v_separation", 4)
+	v.add_child(grilla)
 	for stat in STATS:
-		var b := C.fila_mejora(null, DATOS[stat].nombre, VALOR_MAXIMO, DATOS[stat].color)
-		b.custom_minimum_size.y = 21
+		var d: Array = DATOS[stat]
+		var b := C.fila_mejora(load(H + d[1]), d[0], VALOR_MAXIMO, d[2])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_entered.connect(_mostrar_desc.bind(stat))
 		b.mouse_entered.connect(_mostrar_desc.bind(stat))
 		b.pressed.connect(_subir.bind(stat))
-		v.add_child(b)
+		grilla.add_child(b)
 		_filas[stat] = b
 
 	var caja_desc := PanelContainer.new()
@@ -99,92 +130,89 @@ func _construir() -> void:
 	_desc = E.etiqueta("", 8)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caja_desc.add_child(_desc)
-	var volver := E.boton("LEVANTARSE")
+	var volver := E.boton("CERRAR")
 	volver.pressed.connect(cerrar)
 	v.add_child(volver)
-	var ayuda := E.etiqueta("W / S: ELEGIR    ENTER: SUBIR    ESC: SALIR", 8, E.TINTA_SUAVE)
+	var ayuda := E.etiqueta("WASD: ELEGIR    ENTER: SUBIR    ESC: SALIR", 8, E.TINTA_SUAVE)
 	ayuda.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(ayuda)
 
 	_refrescar()
 	_filas[STATS[0]].grab_focus.call_deferred()
 
+func valor(stat: String) -> int:
+	return int(jugador_actual.get(stat))
+
 func precio(stat: String) -> int:
-	return roundi(PRECIO_BASE * pow(1.5, int(jugador_actual.get(stat)) - 1))
+	return maxi(1, roundi(PRECIO_INICIAL * pow(SUBA_PRECIO, valor(stat) - 1) * EstadoJuego.descuento_sabiduria()))
 
 func _refrescar() -> void:
 	if jugador_actual == null:
 		return
 	_esquirlas.text = "Tus esquirlas: %d" % jugador_actual.esquirlas_alma
+	_vida.text = "Vida: %d / %d" % [jugador_actual.hp_actual, jugador_actual.hp_maximo]
 	for stat in _filas:
-		var valor: int = jugador_actual.get(stat)
-		C.actualizar_fila(_filas[stat], valor, precio(stat),
-			jugador_actual.esquirlas_alma >= precio(stat), valor >= VALOR_MAXIMO)
-
-static func _pct(x: float) -> String:
-	return ("%.1f" % x).trim_suffix(".0").replace(".", ",") + "%"
-
-# Qué hace la estadística con el valor "v" (para mostrar "ahora → después").
-func _efecto(stat: String, v: int) -> String:
-	match stat:
-		"constitucion": return str(90 + v * 10)
-		"resistencia": return _pct(jugador_actual.bonus_armadura * (1.0 + v * 0.10))
-		"fuerza": return "+" + _pct(v * 10.0)
-		"agilidad": return "+" + _pct((v - 1) * 3.0)
-		"percepcion": return _pct((v - 1) * 3.0)
-		"inteligencia": return "+" + _pct((v - 1) * 5.0)
-		"suerte": return "+" + _pct(v * 2.5)
-		"carisma": return "-" + _pct((v - 1) * 2.0)
-	return ""
-
-const QUE_HACE := {
-	"constitucion": "Vida máxima",
-	"resistencia": "Daño que frena tu armadura",
-	"fuerza": "Daño de tus golpes en combate",
-	"agilidad": "Velocidad al caminar",
-	"percepcion": "Chance de hallar una poción al romper urnas, cajas y paredes",
-	"inteligencia": "Daño de los pergaminos",
-	"suerte": "Esquirlas extra al recogerlas",
-	"carisma": "Precios de Slix y del herrero",
-}
+		var n := valor(stat)
+		C.actualizar_fila(_filas[stat], n, precio(stat),
+			jugador_actual.esquirlas_alma >= precio(stat), n >= VALOR_MAXIMO)
 
 func _mostrar_desc(stat: String) -> void:
 	if jugador_actual == null:
 		return
-	var v: int = jugador_actual.get(stat)
-	var texto: String = "%s: %s" % [QUE_HACE[stat], _efecto(stat, v)]
-	if v < VALOR_MAXIMO:
-		texto += "  →  %s" % _efecto(stat, v + 1)
-	else:
-		texto += ".  Al máximo."
-	if stat == "resistencia" and jugador_actual.bonus_armadura == 0:
-		texto += "  (Necesitás armadura del herrero.)"
+	var n := valor(stat)
+	var texto := ""
+	match stat:
+		"constitucion":
+			texto = "Vida máxima +10 por punto (en el mapa y en combate)."
+		"resistencia":
+			texto = "Potencia tu armadura: recibís menos daño."
+		"fuerza":
+			texto = "Tus golpes en combate pegan +10% por punto."
+		"suerte":
+			texto = "Las esquirlas que juntás valen un poco más (+2,5% por punto)."
+		"agilidad":
+			texto = "Más chance de Inspiración en combate (+2% por punto)."
+		"sabiduria":
+			texto = "Subir de nivel en la lámpara cuesta menos (-4% por punto)."
+		"inteligencia":
+			texto = "Pociones y pergaminos rinden +8% por punto y pueden no gastarse (+5% por punto)."
+		"carisma":
+			texto = "El herrero y Slix te cobran menos (-4% por punto)."
+		_:
+			texto = ""
+	texto = "%s %d/%d — %s" % [DATOS[stat][0], n, VALOR_MAXIMO, texto]
+	if n >= VALOR_MAXIMO:
+		texto += "  Ya está al máximo."
 	_desc.text = texto
 
 func _subir(stat: String) -> void:
 	if jugador_actual == null:
 		return
 	var b: Button = _filas[stat]
-	var valor: int = jugador_actual.get(stat)
+	if valor(stat) >= VALOR_MAXIMO:
+		_dicho.text = "Esa parte de tu alma ya no puede crecer más."
+		return
 	var costo := precio(stat)
-	if valor >= VALOR_MAXIMO or jugador_actual.esquirlas_alma < costo:
+	if jugador_actual.esquirlas_alma < costo:
+		_dicho.text = "La llama titila... te faltan esquirlas."
 		_sacudir(b)
 		return
 	jugador_actual.esquirlas_alma -= costo
-	jugador_actual.set(stat, valor + 1)
+	jugador_actual.set(stat, valor(stat) + 1)
 	jugador_actual.recalcular_stats()
 	jugador_actual.notificar_inventario_hud()
+	_dicho.text = FRASES.pick_random()
 	_refrescar()
 	_mostrar_desc(stat)
-	# La llama se aviva, la fila brilla y el punto nuevo salta.
-	for llama in _llamas:
-		llama.avivar = 1.0
+	# Chispas de fuego desde la fila, la llama se aviva y el punto nuevo salta.
 	var raiz: Control = get_child(0)
 	var origen := b.global_position - raiz.global_position + Vector2(b.size.x * 0.55, b.size.y * 0.5)
-	C.chispas(raiz, origen, [Color("ffe9a8"), Color("f2c14e"), DATOS[stat].color.lightened(0.3)], 10)
-	C.destello(b, Color(1, 0.93, 0.7, 0.6))
-	C.rebote_punto(b, valor + 1)
-	C.sonar(self, SONIDO, 0.9 + valor * 0.04)
+	C.chispas(raiz, origen, [Color("ffe9a8"), Color("f28a2e"), Color("8fe3ff")], 18)
+	C.destello(b, Color(1, 0.9, 0.55, 0.55))
+	C.rebote_punto(b, valor(stat))
+	for llama in _llamas:
+		llama.avivar = 1.0
+	C.sonar(self, SONIDO_ALMA, randf_range(0.95, 1.1))
 
 func _sacudir(b: Control) -> void:
 	var x := b.position.x

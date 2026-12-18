@@ -16,6 +16,9 @@ extends RefCounted
 #   "reduccion_danio": float, "turnos": int   el jugador recibe menos daño
 
 const USOS_POR_COMBATE := 3
+# Enfriamiento en combate (segundos), compartido por tipo: después de usar una
+# poción, todas las pociones esperan; lo mismo con los pergaminos.
+const ENFRIAMIENTO := {"pocion": 10.0, "pergamino": 14.0}
 const MAXIMO_POR_OBJETO := 9
 
 const POCIONES := ["pocion_vida", "pocion_vida_mayor", "antidoto"]

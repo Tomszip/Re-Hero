@@ -1,7 +1,23 @@
 # ReHero — Contexto para trabajar en el proyecto
 
 > Resumen armado el 2026-11-30 a partir del repo `Tomszip/Re-Hero` (zip `Re-Hero-main`).
-> Última versión entregada: **Re-Hero-v9.zip** (2026-12-10).
+> Última versión entregada: **Re-Hero-v15.zip** (2026-12-17) sobre `Re-Hero 5.zip`: Percepción→Sabiduría y las stats
+> con efecto (ver STATUS), precios 8×1,35^n, gravedad x5 en escaleras, abismo transparente, DungeonBG = música de
+> combate (mapa sin música), Malakor con fondo `MalakorBG.png` y música a −6 dB, `EstadoJuego.cuerpos_poseidos`.
+> Jefe final Señor de las Tinieblas: propuesta en `DISENO_TINIEBLAS.md` (esperando a Thomas). Resumen general:
+> `Cambios de esta rama.md`.
+> Antes: **Re-Hero-v14.zip** (2026-12-17) = los cambios de v13 aplicados sobre `Re-Hero 3.zip` de
+> Thomas (**trabajar siempre sobre el último zip que suba él**: tiene el Esquema y las salas buenas; no tocarlas).
+> v14 suma: salas 11-13 (cámara que sigue, gravedad x2, escalera infinita con 3 vueltas, abismo que oscurece en la 13;
+> todo en `main.gd`, exports del nodo Main), música `MalakorBM.mp3` en su combate (`"musica"` del kit), cartel
+> `BannerPoseer.png` en los cadáveres.
+> v13 (hecha sobre `Re-Hero 2.zip` que subió Thomas, v12 +
+> Malakor agrandado en el mapa): ataque en modo dios, Malakor x1.6 en combate (`"escala_combate"` en el kit),
+> posesión y habilidades en un solo cartel, cadáveres con cartel vacío que se guardan (`Interactivos/Cadaver/cadaver.gd`,
+> `EstadoJuego.cuerpos_abandonados` y `posiciones_cadaveres`), música pausada en Slix/herrería/lámpara
+> (`EstadoJuego.pausar_musica`) y lámpara nueva con el estilo de la fragua. Escalera infinita: propuesta en STATUS.md.
+> v12: menú de pausa con opciones, guardado en 3 ranuras, cooldown de objetos, Slix como escena, Malakor con hoja de combate.
+> Ver entradas 2026-12-16 y 2026-12-17 de `STATUS.md`. Ojo: `pantalla_10.tscn` no está en `Esquema.tscn`.
 > Leer esto antes de tocar código evita re-analizar todo. El historial completo de cambios está en `STATUS.md`
 > (muy detallado, mantenerlo al día) y la guía de jugador en `README.md`.
 
@@ -58,7 +74,8 @@ Escena inicial: `Escenas/Menus/MenuPrincipal.tscn`. Único autoload: `EstadoJueg
 - Filtro de texturas: default del proyecto = Nearest; además `texture_filter = Nearest` explícito en el sprite de
   `enemigo.tscn` y en `Escenario` de `Combate.tscn`. Nada usa filtro lineal salvo partes del menú principal.
 - Muro de Malakor: esqueletos delante de él (`z_index` +1) y adelantados hacia el jugador
-  (`MURO_ADELANTO_X/SEPARACION_X/ADELANTO_Y` en `jefe_malakor.gd`).
+  (`MURO_ADELANTO_X/SEPARACION_X/ADELANTO_Y` en `jefe_malakor.gd`; desde v13 ADELANTO_X = 2).
+- Tamaño de un enemigo en combate: `"escala_combate"` en su kit (Malakor 1.6). En el mapa Thomas puso Malakor a escala 1.535.
 - Ojo al descomprimir en Linux con `unzip`: los nombres con ñ (`daño_shader*.tres`, `araña/`) salen mal; usar
   Python `zipfile` o 7-Zip.
 
@@ -149,6 +166,13 @@ El GDD está desactualizado en combate/enemigos/jefes/habilidades: 3 habilidades
 Autoload `Trucos` (F10, sólo en el editor): invencible, sin enfriamientos, turno sin límite, vida, esquirlas,
 ganar/50%/forzar evento/Inspiración y aparecer o pelear contra cualquier enemigo (Malakor incluido).
 Los scripts leen `Trucos.invencible`, `Trucos.sin_enfriamientos`, `Trucos.turno_sin_limite`.
+Desde v11: `Trucos.modo_dios` (también F9: volar con WASD, x3, sin daño, enemigos y Malakor no arrancan combate,
+`atravesar_paredes` con cambio de pantalla automático) y sección Mercaderes (+100/+1000 esquirlas, +3 objetos, vaciar).
+
+## Repo del compañero (Tomszip/Re-Hero, rama main)
+Es otra línea: unió la v9 y siguió (pausa, guardado, Slix, inventario, intro, herrero nuevo, lámpara nueva,
+pruebas automáticas). En v11 se trajo herrero y Slix/inventario/consumibles; en v12 pausa, opciones y guardado. Faltan intro y lámpara nueva. Su "cartel de turno más chico" no aplica (la HUD de combate de Thomas es otra).
+Godot 4.7 headless para probar se baja de github.com/godotengine/godot-builds (release 4.7-stable).
 
 ## Diseño en curso
 
@@ -156,3 +180,5 @@ Los scripts leen `Trucos.invencible`, `Trucos.sin_enfriamientos`, `Trucos.turno_
 Inspiración y críticos (Espacio/Shift), eventos en mitad del combate guiados por datos (`eventos_combate.gd`) y jefe
 Malakor (Necrópolis). El usuario quiere los cambios entregados como **zip completo** del proyecto, sin git por ahora.
 Godot 4.7 headless sirve para probar: `godot --headless --path . -s prueba.gd`.
+Capturas reales: `xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --audio-driver Dummy --path . -s script.gd`
+(guardar `get_viewport().get_texture().get_image()` después de `RenderingServer.frame_post_draw`).

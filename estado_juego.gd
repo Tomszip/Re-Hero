@@ -4,6 +4,9 @@ var reproductor_musica: AudioStreamPlayer
 
 # --- Enemigos ya derrotados (por id): si se recarga el mundo, reaparecen muertos ---
 var enemigos_derrotados: Array[String] = []
+# --- Cadáveres: se quedan donde cayeron (también al cargar la partida) ---
+var posiciones_cadaveres := {}          # id_enemigo -> [x, y] (posición global del enemigo vencido)
+var cuerpos_abandonados: Array = []     # cuerpos que el jugador dejó al poseer otro (ver _dejar_cuerpo_tirado)
 var id_enemigo_en_combate: String = ""
 
 # --- Tipo de enemigo con el que se pelea (lo carga el enemigo al tocar al jugador) ---
@@ -22,6 +25,10 @@ var frames_poseido: SpriteFrames = null           # sprites del plataformero del
 var frames_combate_poseido: SpriteFrames = null   # sprites de combate del cuerpo poseído
 var poseido_a_distancia := false                  # el cuerpo poseído ataca con flechas
 var kit_poseido := "caballero"                    # habilidades del cuerpo poseído en combate
+# Tipos de cuerpo que el jugador poseyó alguna vez (sin repetir, en orden). Cuantos
+# más, más se corrompe el alma del caballero: el Señor de las Tinieblas toma esas
+# formas y el final depende de esto. Se guarda en la partida.
+var cuerpos_poseidos: Array[String] = []
 
 const ESCENA_COMBATE := "res://Escenas/Combate/Combate.tscn"
 const ESCENA_JUEGO := "res://Escenas/Main.tscn"
@@ -56,7 +63,7 @@ var _teclas_por_defecto := {}  # acción -> physical_keycode de project.godot
 
 # --- Partidas guardadas (3 ranuras en user://, JSON + miniatura PNG) ---
 const RANURAS := 3
-const NOMBRE_REGION := "Necrópolis"
+const NOMBRE_REGION := "Necrópolis"   # se muestra en la pausa y en las ranuras
 const MENU_PAUSA := preload("res://Escenas/Menus/menu_pausa.gd")
 var tiempo_jugado := 0.0                 # segundos de la partida actual
 var _partida_a_restaurar: Dictionary = {}
@@ -64,10 +71,6 @@ var _nodos_iniciales: Array[NodePath] = []   # lo que había en Region al cargar
 var _menu_pausa: CanvasLayer = null
 
 # --- Inventario del espíritu (consumibles) y el vendedor Slix ---
-const OBJETOS := preload("res://Escenas/Objetos/objetos.gd")
-const MENU_INVENTARIO := preload("res://Escenas/Menus/menu_inventario.gd")
-var inventario := {}          # id del objeto -> cantidad (ver Escenas/Objetos/objetos.gd)
-var confianza_slix := 0       # compras hechas a Slix: con más confianza, mejores precios
 
 const DURACION_FUNDIDO := 0.35
 
@@ -82,6 +85,12 @@ var _jugador: Node2D = null
 var _enemigo: Node2D = null
 var _capas_ocultas: Array[CanvasLayer] = []
 var _fin_gracia_ms := 0            # hasta cuándo (Time.get_ticks_msec) no se puede arrancar otro combate
+
+# --- Inventario del espíritu y Slix (traído del repo del compañero, 2026-12-16) ---
+const OBJETOS := preload("res://Escenas/Objetos/objetos.gd")
+const MENU_INVENTARIO := preload("res://Escenas/Menus/menu_inventario.gd")
+var inventario := {}          # id del objeto -> cantidad (ver Escenas/Objetos/objetos.gd)
+var confianza_slix := 0       # compras hechas a Slix: con más confianza, mejores precios
 
 func _ready() -> void:
 	# Sigue andando con el juego en pausa: abre/cierra la pausa y lleva el fundido.
@@ -136,6 +145,7 @@ func iniciar_combate(id_enemigo: String, jugador: Node2D, enemigo: Node2D = null
 	var camara := _mundo.get_node_or_null("Camera2D") as Camera2D
 	if camara:
 		camara.enabled = false        # si no, la cámara del mundo correría el dibujo del combate
+	_poner_musica_de_combate(KitsCombate.kit(kit_enemigo))
 	_combate = load(ESCENA_COMBATE).instantiate()
 	get_tree().root.add_child(_combate)
 	get_tree().current_scene = _combate
@@ -179,6 +189,7 @@ func terminar_combate(resultado: String, vida_restante: int = -1) -> void:
 	_cambiando_escena = true
 	await _fundido(1.0)
 	var frames_combate_del_enemigo := frames_combate_enemigo
+	_volver_a_musica_del_mapa()
 	_combate.queue_free()
 	_combate = null
 	get_tree().current_scene = _mundo
@@ -205,6 +216,7 @@ func terminar_combate(resultado: String, vida_restante: int = -1) -> void:
 			frames_combate_poseido = frames_combate_del_enemigo
 			poseido_a_distancia = enemigo_ataca_a_distancia
 			kit_poseido = kit_enemigo
+			registrar_posesion(kit_enemigo)
 			_jugador.global_position.x = _enemigo.global_position.x   # el jugador "entra" al cuerpo del enemigo
 			_enemigo.queue_free()
 			_jugador.aplicar_cuerpo()
@@ -271,29 +283,64 @@ func _pantalla_de(nodo: Node) -> String:
 	return nodo.name
 
 # Deja en el piso el cuerpo que el jugador abandona (el caballero, o el último
-# enemigo poseído), con su última imagen de "Muerte".
+# enemigo poseído), con su última imagen de "Muerte". Se anota en
+# cuerpos_abandonados para que siga ahí al guardar y cargar la partida, y lleva
+# un Cadaver (cartel de interacción) con lo necesario para reposeerlo más adelante.
 func _dejar_cuerpo_tirado(jugador: Node2D, enemigo: Node2D) -> void:
 	var anim_jugador: AnimatedSprite2D = jugador.anim
-	var cuerpo := AnimatedSprite2D.new()
+	var mundo := get_tree().current_scene
+	var padre := enemigo.get_parent()     # la misma pantalla que el enemigo: se oculta con ella
+	var x := anim_jugador.global_transform
+	var datos := {
+		"padre": String(mundo.get_path_to(padre)) if mundo else "",
+		"pies": [jugador.global_position.x, jugador.global_position.y + 12.0],
+		"xform": [x.x.x, x.x.y, x.y.x, x.y.y, x.origin.x, x.origin.y],
+		"offset": [anim_jugador.offset.x, anim_jugador.offset.y],
+		"flip_h": anim_jugador.flip_h,
+		"frames": anim_jugador.sprite_frames.resource_path,
+		"kit": kit_poseido if poseido else "caballero",
+		"frames_combate": frames_combate_poseido.resource_path if (poseido and frames_combate_poseido) else "",
+		"a_distancia": poseido_a_distancia if poseido else false,
+	}
+	cuerpos_abandonados.append(datos)
+	_crear_cuerpo_tirado(padre, datos, anim_jugador.sprite_frames)
+
+func _crear_cuerpo_tirado(padre: Node, datos: Dictionary, frames: SpriteFrames = null) -> void:
+	if frames == null:
+		frames = _cargar_frames(str(datos.get("frames", "")))
+	if padre == null or frames == null or not frames.has_animation("Muerte"):
+		return
+	var cuerpo := Node2D.new()
 	cuerpo.name = "CuerpoAbandonado"
-	cuerpo.sprite_frames = anim_jugador.sprite_frames
-	cuerpo.animation = &"Muerte"
-	cuerpo.frame = anim_jugador.sprite_frames.get_frame_count("Muerte") - 1
-	cuerpo.offset = anim_jugador.offset
-	cuerpo.flip_h = anim_jugador.flip_h
-	# Lo colgamos de la misma pantalla que el enemigo, así se oculta con ella. Va justo después de las capas de
-	# baldosas (delante de la pared del fondo, detrás de enemigos y objetos). Antes tenía z_index -1 y la pared
-	# del fondo lo tapaba: se veía cortado a la mitad.
-	var pantalla := enemigo.get_parent()
-	if pantalla.name == "Enemigos":
-		pantalla = pantalla.get_parent()
+	# Justo después de las capas de baldosas de la pantalla: delante de la pared del fondo y detrás de enemigos y
+	# objetos (con z_index -1 la pared del fondo lo tapaba y se veía cortado a la mitad).
+	var pantalla := padre.get_parent() if padre.name == "Enemigos" else padre
 	var indice := 0
 	for hijo in pantalla.get_children():
 		if hijo is TileMapLayer or hijo.name == "Decoracion":
 			indice = hijo.get_index() + 1
 	pantalla.add_child(cuerpo)
 	pantalla.move_child(cuerpo, indice)
-	cuerpo.global_transform = anim_jugador.global_transform   # misma posición, tamaño y lado al que mira
+	cuerpo.global_position = _a_vector(datos.get("pies", [0, 0]))
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = frames
+	sprite.animation = &"Muerte"
+	sprite.frame = frames.get_frame_count("Muerte") - 1
+	sprite.offset = _a_vector(datos.get("offset", [0, 0]))
+	sprite.flip_h = bool(datos.get("flip_h", false))
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	cuerpo.add_child(sprite)
+	var f: Array = datos.get("xform", [])
+	if f.size() == 6:
+		# misma posición, tamaño y lado al que mira que el jugador al dejarlo
+		sprite.global_transform = Transform2D(Vector2(f[0], f[1]), Vector2(f[2], f[3]), Vector2(f[4], f[5]))
+	var cad := Cadaver.new()
+	cad.name = "Cadaver"
+	cad.kit = str(datos.get("kit", ""))
+	cad.frames_mundo = frames
+	cad.frames_combate = _cargar_frames(str(datos.get("frames_combate", "")))
+	cad.a_distancia = bool(datos.get("a_distancia", false))
+	cuerpo.add_child(cad)
 
 func _fundido(alfa: float) -> void:
 	var tween := create_tween()
@@ -318,6 +365,51 @@ func reproducir_musica(pista: AudioStream) -> void:
 	reproductor_musica.stream = pista
 	reproductor_musica.play()
 
+# Música de combate: DungeonBG para todos, salvo los kits con "musica" propia
+# (Malakor). "volumen_musica_db" en el kit la sube o la baja. Al terminar vuelve
+# la del mapa donde había quedado (o silencio si el mapa no tiene).
+const MUSICA_COMBATE := "res://Audio/DungeonBG.mp3"
+var _musica_del_mapa: AudioStream = null
+var _posicion_musica_mapa := 0.0
+var _en_musica_de_combate := false
+
+func _poner_musica_de_combate(kit: Dictionary) -> void:
+	var ruta: String = kit.get("musica", MUSICA_COMBATE)
+	if ruta == "" or not ResourceLoader.exists(ruta):
+		return
+	if not _en_musica_de_combate:
+		_musica_del_mapa = reproductor_musica.stream if reproductor_musica.playing else null
+		_posicion_musica_mapa = reproductor_musica.get_playback_position()
+	_en_musica_de_combate = true
+	reproductor_musica.stream = load(ruta)
+	reproductor_musica.volume_db = float(kit.get("volumen_musica_db", 0.0))
+	reproductor_musica.play()
+
+func _volver_a_musica_del_mapa() -> void:
+	if not _en_musica_de_combate:
+		return
+	_en_musica_de_combate = false
+	reproductor_musica.volume_db = 0.0
+	reproductor_musica.stop()
+	reproductor_musica.stream = _musica_del_mapa
+	if _musica_del_mapa:
+		reproductor_musica.play(_posicion_musica_mapa)
+	_musica_del_mapa = null
+
+# Música del mapa (Main.musica_fondo). Sin pista, silencio (la de antes se corta).
+func musica_del_mapa(pista: AudioStream) -> void:
+	if pista == null:
+		reproductor_musica.stop()
+		reproductor_musica.stream = null
+	else:
+		reproducir_musica(pista)
+
+# Los menús de Slix, la herrería y la lámpara pausan la música mientras están
+# abiertos (pausar el árbol solo no la frena: el reproductor vive en el Autoload).
+func pausar_musica(pausar: bool) -> void:
+	if reproductor_musica:
+		reproductor_musica.stream_paused = pausar
+
 # --- Partida nueva: todo vuelve al estado inicial ---
 func nueva_partida() -> void:
 	poseido = false
@@ -327,6 +419,9 @@ func nueva_partida() -> void:
 	kit_poseido = "caballero"
 	kit_enemigo = "zombi"
 	enemigos_derrotados.clear()
+	posiciones_cadaveres.clear()
+	cuerpos_abandonados.clear()
+	cuerpos_poseidos.clear()
 	flags.clear()
 	eventos_vistos.clear()
 	id_enemigo_en_combate = ""
@@ -339,11 +434,11 @@ func nueva_partida() -> void:
 	_enemigo = null
 	reaparicion_pantalla = ""
 	reaparicion_posicion = Vector2.ZERO
-	tiempo_jugado = 0.0
-	_partida_a_restaurar = {}
+	_fin_gracia_ms = 0
 	inventario = {}
 	confianza_slix = 0
-	_fin_gracia_ms = 0
+	tiempo_jugado = 0.0
+	_partida_a_restaurar = {}
 
 # ------------------------------------------------------------------ opciones
 func aplicar_opciones() -> void:
@@ -452,16 +547,6 @@ func _en_partida() -> bool:
 	var escena := get_tree().current_scene
 	return escena != null and (escena == _combate or escena.scene_file_path == ESCENA_JUEGO)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_echo():
-		return
-	if event.is_action_pressed("pausa") and puede_pausar():
-		get_viewport().set_input_as_handled()
-		abrir_pausa()
-	elif event.is_action_pressed("inventario") and puede_pausar() and not en_combate():
-		get_viewport().set_input_as_handled()
-		abrir_inventario()
-
 # Se puede pausar jugando (plataformero o combate), salvo en medio de un fundido,
 # con otro menú abierto (herrero, lámpara: ya pausan el juego) o con el héroe caído.
 func puede_pausar() -> bool:
@@ -505,6 +590,7 @@ func salir_al_menu_desde_pausa() -> void:
 
 # Si se sale en pleno combate, el mundo pausado sigue colgado de root: se libera.
 func _descartar_mundo_oculto() -> void:
+	_volver_a_musica_del_mapa()
 	if _mundo and is_instance_valid(_mundo) and _mundo != get_tree().current_scene:
 		_mundo.queue_free()
 	_mundo = null
@@ -523,7 +609,7 @@ func _capturar_miniatura() -> Image:
 	return img
 
 # ------------------------------------------------------------------ partidas guardadas
-const STATS_GUARDADOS := ["constitucion", "resistencia", "fuerza", "agilidad", "percepcion",
+const STATS_GUARDADOS := ["constitucion", "resistencia", "fuerza", "agilidad", "sabiduria",
 	"inteligencia", "suerte", "carisma", "esquirlas_alma", "llaves", "bonus_arma",
 	"bonus_armadura", "usos_escudo"]
 
@@ -587,7 +673,10 @@ func guardar_partida(ranura: int, miniatura: Image = null) -> bool:
 		"frames_combate_poseido": frames_combate_poseido.resource_path if frames_combate_poseido else "",
 		"poseido_a_distancia": poseido_a_distancia,
 		"kit_poseido": kit_poseido,
+		"cuerpos_poseidos": cuerpos_poseidos.duplicate(),
 		"enemigos_derrotados": enemigos_derrotados.duplicate(),
+		"posiciones_cadaveres": _posiciones_de_cadaveres(mundo),
+		"cuerpos_abandonados": cuerpos_abandonados.duplicate(true),
 		"inventario": inventario.duplicate(),
 		"confianza_slix": confianza_slix,
 		"flags": flags.duplicate(),
@@ -606,6 +695,15 @@ func guardar_partida(ranura: int, miniatura: Image = null) -> bool:
 	elif FileAccess.file_exists(ruta_miniatura(ranura)):
 		DirAccess.remove_absolute(ruta_miniatura(ranura))
 	return true
+
+# Dónde quedó cada enemigo vencido (cae hasta el piso después del combate).
+func _posiciones_de_cadaveres(mundo: Node) -> Dictionary:
+	var region := mundo.get_node_or_null("Region")
+	if region:
+		for n in region.find_children("*", "CharacterBody2D", true, false):
+			if n is Enemigo and n.estado == Enemigo.Estado.DERROTADO and n.id_enemigo != "":
+				posiciones_cadaveres[n.id_enemigo] = [n.global_position.x, n.global_position.y]
+	return posiciones_cadaveres.duplicate(true)
 
 # Qué cambió en el mundo desde que se cargó: objetos que ya no están (llaves
 # juntadas, cajas y paredes rotas...) y puertas, cofres y palancas abiertos.
@@ -648,8 +746,18 @@ func cargar_partida(ranura: int) -> void:
 	frames_combate_poseido = _cargar_frames(d.get("frames_combate_poseido", ""))
 	poseido_a_distancia = bool(d.get("poseido_a_distancia", false))
 	kit_poseido = str(d.get("kit_poseido", "caballero"))
+	for k in d.get("cuerpos_poseidos", []):
+		registrar_posesion(str(k))
+	if poseido:
+		registrar_posesion(kit_poseido)            # partidas de antes del registro
 	for id in d.get("enemigos_derrotados", []):
 		enemigos_derrotados.append(str(id))
+	var pos: Dictionary = d.get("posiciones_cadaveres", {})
+	for id in pos:
+		posiciones_cadaveres[str(id)] = pos[id]
+	for c in d.get("cuerpos_abandonados", []):
+		if c is Dictionary:
+			cuerpos_abandonados.append(c)
 	var inv: Dictionary = d.get("inventario", {})
 	for id in inv:
 		inventario[str(id)] = int(inv[id])
@@ -693,6 +801,15 @@ func mundo_listo(mundo: Node) -> void:
 			_nodos_iniciales.append(mundo.get_path_to(n))
 	if not d.is_empty():
 		_restaurar_objetos(mundo, d.get("mundo", {}))
+	# Los cuerpos que el jugador fue dejando tirados vuelven a su lugar.
+	for c in cuerpos_abandonados:
+		_crear_cuerpo_tirado(mundo.get_node_or_null(NodePath(str(c.get("padre", "")))), c)
+
+# Posición guardada del cadáver de un enemigo vencido (Vector2.INF si no hay).
+func posicion_cadaver(id_enemigo: String) -> Vector2:
+	if posiciones_cadaveres.has(id_enemigo):
+		return _a_vector(posiciones_cadaveres[id_enemigo])
+	return Vector2.INF
 
 func _restaurar_objetos(mundo: Node, m: Dictionary) -> void:
 	for ruta in m.get("quitados", []):
@@ -718,6 +835,8 @@ func _restaurar_jugador(mundo: Node, d: Dictionary) -> void:
 	var jugador := mundo.get_node_or_null("Jugador")
 	if jugador:
 		var stats: Dictionary = d.get("jugador", {})
+		if stats.has("percepcion") and not stats.has("sabiduria"):
+			stats["sabiduria"] = stats["percepcion"]      # partidas de antes: Percepción pasó a ser Sabiduría
 		for stat in stats:
 			if stat in jugador:
 				jugador.set(stat, int(stats[stat]))
@@ -730,6 +849,18 @@ func _restaurar_jugador(mundo: Node, d: Dictionary) -> void:
 	if pantalla != "" and mundo.has_method("mostrar_pantalla"):
 		mundo.mostrar_pantalla(pantalla)
 
+# ------------------------------------------------------------------ corrupción del alma
+func registrar_posesion(kit: String) -> void:
+	if kit != "" and kit != "caballero" and not cuerpos_poseidos.has(kit):
+		cuerpos_poseidos.append(kit)
+
+func poseyo(kit: String) -> bool:
+	return cuerpos_poseidos.has(kit)
+
+# Cuántos tipos de cuerpo distintos poseyó (0 = alma pura).
+func corrupcion() -> int:
+	return cuerpos_poseidos.size()
+
 func marcar_enemigo_derrotado(id_enemigo: String) -> void:
 	if id_enemigo != "" and not enemigos_derrotados.has(id_enemigo):
 		enemigos_derrotados.append(id_enemigo)
@@ -737,7 +868,10 @@ func marcar_enemigo_derrotado(id_enemigo: String) -> void:
 func enemigo_esta_derrotado(id_enemigo: String) -> bool:
 	return enemigos_derrotados.has(id_enemigo)
 
-# ------------------------------------------------------------------ inventario
+func sumar_flag(nombre: String, delta: int) -> void:
+	flags[nombre] = int(flags.get(nombre, 0)) + delta
+
+# ------------------------------------------------------------------ inventario y Slix
 func cantidad_objeto(id: String) -> int:
 	return inventario.get(id, 0)
 
@@ -749,17 +883,13 @@ func agregar_objeto(id: String, cantidad := 1) -> int:
 	return despues - antes
 
 # Gasta uno del objeto y devuelve su efecto (ver objetos.gd), o {} si no hay.
-# Es lo que tiene que llamar el combate al usar una poción o un pergamino.
 func usar_objeto(id: String) -> Dictionary:
 	if cantidad_objeto(id) <= 0:
 		return {}
 	inventario[id] -= 1
-	var efecto: Dictionary = OBJETOS.dato(id).get("efecto", {}).duplicate()
-	if efecto.has("danio"):
-		efecto.danio = roundi(efecto.danio * multiplicador_inteligencia())
-	return efecto
+	return OBJETOS.dato(id).get("efecto", {}).duplicate()
 
-# Precio de Slix según cuánto confía en el jugador (y su carisma).
+# Precio de Slix según cuánto confía en el jugador.
 func precio_slix(id: String) -> int:
 	return roundi(OBJETOS.dato(id).get("precio", 0) * descuento_slix() * descuento_carisma())
 
@@ -770,60 +900,68 @@ func descuento_slix() -> float:
 		return 0.8
 	return 1.0
 
+# ------------------------------------------------------------------ efectos de las stats
+# Todas suben de 1 a 10; los números para ajustar están acá.
+const DESCUENTO_POR_CARISMA := 0.04     # -4% por punto sobre 1: herrero y Slix (hasta -36%)
+const DESCUENTO_POR_SABIDURIA := 0.04   # -4% por punto sobre 1: subir de nivel en la lámpara
+const INSPIRACION_POR_AGILIDAD := 0.02  # +2% de chance de Inspiración por punto sobre 1
+const POTENCIA_POR_INTELIGENCIA := 0.08 # +8% al efecto de pociones y pergaminos por punto sobre 1
+const AHORRO_POR_INTELIGENCIA := 0.05   # +5% de chance de no gastar el objeto por punto sobre 1
+
+# Valor de una stat del jugador (1 si no hay jugador, p. ej. un combate de prueba).
+func stat_jugador(nombre: String) -> int:
+	var j: Node = jugador_en_combate()
+	if j == null:
+		var escena := get_tree().current_scene
+		j = escena.get_node_or_null("Jugador") if escena else null
+	return int(j.get(nombre)) if j and nombre in j else 1
+
+func _puntos(nombre: String) -> int:
+	return clampi(stat_jugador(nombre), 1, 10) - 1
+
+# Carisma: el herrero y Slix te cobran menos.
+func descuento_carisma() -> float:
+	return 1.0 - DESCUENTO_POR_CARISMA * _puntos("carisma")
+
+# Sabiduría: subir de nivel en la lámpara cuesta menos.
+func descuento_sabiduria() -> float:
+	return 1.0 - DESCUENTO_POR_SABIDURIA * _puntos("sabiduria")
+
+# Agilidad: más chance de que salga la Inspiración en combate.
+func bonus_inspiracion() -> float:
+	return INSPIRACION_POR_AGILIDAD * _puntos("agilidad")
+
+# Inteligencia: pociones y pergaminos rinden más y a veces no se gastan.
+func potencia_consumibles() -> float:
+	return 1.0 + POTENCIA_POR_INTELIGENCIA * _puntos("inteligencia")
+
+func chance_no_gastar() -> float:
+	return AHORRO_POR_INTELIGENCIA * _puntos("inteligencia")
+
+# TAB en el plataformero abre el inventario (pausa el juego).
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_echo():
+		return
+	if event.is_action_pressed("pausa") and puede_pausar():
+		get_viewport().set_input_as_handled()
+		abrir_pausa()
+	elif event.is_action_pressed("inventario") and puede_abrir_inventario():
+		get_viewport().set_input_as_handled()
+		abrir_inventario()
+
+func puede_abrir_inventario() -> bool:
+	if _cambiando_escena or get_tree().paused or _combate != null:
+		return false
+	var escena := get_tree().current_scene
+	if escena == null or escena.scene_file_path != ESCENA_JUEGO:
+		return false
+	if get_tree().root.has_node("PantallaDerrota"):
+		return false
+	var jugador := escena.get_node_or_null("Jugador")
+	return not (jugador and jugador.estado_muerto)
+
 func abrir_inventario() -> void:
 	get_tree().paused = true
 	var menu: CanvasLayer = MENU_INVENTARIO.new()
 	menu.cerrado.connect(func(): get_tree().paused = false)
 	get_tree().root.add_child(menu)
-
-# ------------------------------------------------------------------ estadísticas fuera del combate
-# El jugador del mundo (también durante un combate, cuando el mundo está oculto).
-func jugador_actual() -> Node:
-	if is_instance_valid(_jugador):
-		return _jugador
-	var mundo := _mundo_actual()
-	return mundo.get_node_or_null("Jugador") if mundo else null
-
-func _stat(nombre: String) -> int:
-	var j := jugador_actual()
-	return int(j.get(nombre)) if j and nombre in j else 1
-
-# Carisma: cada punto sobre 1 baja 2% los precios de Slix y del herrero (máximo -18%).
-func descuento_carisma() -> float:
-	return 1.0 - 0.02 * (_stat("carisma") - 1)
-
-# Inteligencia: cada punto sobre 1 suma 5% al daño de los pergaminos (máximo +45%).
-func multiplicador_inteligencia() -> float:
-	return 1.0 + 0.05 * (_stat("inteligencia") - 1)
-
-# Percepción: probabilidad de hallar una poción al romper urnas, cajas o paredes
-# (3% por punto sobre 1, máximo 27%).
-func probabilidad_hallazgo() -> float:
-	return 0.03 * (_stat("percepcion") - 1)
-
-func intentar_hallazgo(posicion: Vector2) -> void:
-	if randf() >= probabilidad_hallazgo():
-		return
-	var id := "pocion_vida"
-	if agregar_objeto(id) <= 0:
-		return
-	var mundo := _mundo_actual()
-	if mundo == null:
-		return
-	var aviso := Label.new()
-	aviso.text = "+ " + OBJETOS.dato(id).nombre
-	aviso.add_theme_font_override("font", preload("res://Tipografias/PixelifySans_Bold.tres"))
-	aviso.add_theme_font_size_override("font_size", 8)
-	aviso.add_theme_color_override("font_color", Color("f2c14e"))
-	aviso.add_theme_color_override("font_outline_color", Color("1b0e08"))
-	aviso.add_theme_constant_override("outline_size", 3)
-	aviso.z_index = 50
-	aviso.position = posicion + Vector2(-30, -26)
-	mundo.add_child(aviso)
-	var t := aviso.create_tween()
-	t.tween_property(aviso, "position:y", aviso.position.y - 14, 1.2)
-	t.parallel().tween_property(aviso, "modulate:a", 0.0, 1.2).set_delay(0.5)
-	t.tween_callback(aviso.queue_free)
-
-func sumar_flag(nombre: String, delta: int) -> void:
-	flags[nombre] = int(flags.get(nombre, 0)) + delta
