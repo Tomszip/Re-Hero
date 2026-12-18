@@ -182,6 +182,10 @@ Para entregar (nosotros):
 - [ ] Sacar los `print(...)` de depuración (`main.gd`, `cofre.gd`, `puerta.gd`, `llave.gd`, `trampa.gd`,
       `destruible_base.gd`).
 - [ ] **Partida completa de prueba** de punta a punta y **exportación final** del `.exe`, con lo de Tomás unido.
+- [ ] **Unir la v12 de Tomás** (`Versiones/Actual/Re-Hero-v12.zip`, 2026-12-17): diagnóstico hecho, falta decidir y unir.
+      Después llega una versión más de Tomás y hay que repetir la unión.
+- [ ] **Tutorial** para el jugador (controles, posesión, combate).
+- [ ] **Diapositiva corta** con la división de lo que hizo cada integrante.
 - [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
 - [ ] **Pociones y pergaminos en el combate se ven feos** (revisado el 2026-12-17, sin arreglar):
       - Al pasar el mouse por una ranura sale el cartelito gris por defecto de Godot ("Pergamino de fuego x2"):
