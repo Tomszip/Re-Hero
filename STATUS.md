@@ -86,6 +86,20 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-17 — Tutorial del plataformero (Pantalla 1)
+- Al terminar la introducción (sólo partida nueva) un cartel ofrece **HACER EL TUTORIAL** o **SALTEARLO**.
+- Pasos guiados: moverse → atacar (romper la urna) → saltar (a la cornisa de la placa) → cubrirse del dardo.
+  En cada paso el juego se congela con un cartel estilo fragua/Slix arriba del caballero; sólo responde la tecla
+  del paso (las demás se sacan del InputMap y se devuelven al terminar); hay que hacer la acción para seguir.
+  Si el dardo te pega, te lo vuelve a explicar.
+- Después, carteles sueltos **la primera vez** que te acercás o pasa algo: lámpara, esquirlas, llave (no delata
+  la que está detrás de las cajas), puerta, cofre, palanca, escalera, cajas, pinchos, telaraña, curarse (primer
+  daño) e inventario (primer objeto). 2 s de juego entre uno y otro. Lo visto se guarda en `EstadoJuego.flags`.
+- El cartel busca lugar arriba, abajo o a los costados del caballero sin taparlo a él ni a lo que explica.
+- Archivos: `Escenas/Menus/Tutorial/tutorial.gd` y `cartel_tutorial.gd`; enganche en `main.gd`,
+  `introduccion.gd` (`EstadoJuego.tutorial_pendiente`). Prueba: `Pruebas/prueba_tutorial.gd` (132 casos OK).
+- Falta: tutorial del combate (primer zombi de la Pantalla 1).
+
 ### 2026-12-17 — Unión con la v12 de Tomás (en `union-tomas`)
 - La v12 (`Versiones/Actual/Re-Hero-v12.zip`) es la línea de Tomás desde la v9 (con trabajo de Thomas) más cosas
   nuestras que él copió y adaptó (herrero, Slix, objetos, pausa y guardado). Su detalle está en su STATUS (v11 a v15).
@@ -196,7 +210,7 @@ Para entregar (nosotros):
 - [ ] **Partida completa de prueba** de punta a punta y **exportación final** del `.exe`, con lo de Tomás unido.
 - [ ] **Unir la próxima versión de Tomás** (la que está haciendo ahora), igual que la v12: base = lo que él tenía
       de nuestro repo, unión de tres vías por archivo y decidir juntos los choques.
-- [ ] **Tutorial** para el jugador (controles, posesión, combate).
+- [x] **Tutorial del plataformero** (2026-12-17). Falta el **tutorial del combate** (primer zombi, posesión).
 - [ ] **Diapositiva corta** con la división de lo que hizo cada integrante.
 - [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
 - [ ] **Pociones y pergaminos en el combate se ven feos** (revisado el 2026-12-17, sin arreglar):

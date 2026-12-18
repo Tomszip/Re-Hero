@@ -71,6 +71,7 @@ func _ready() -> void:
 
 	# Si se está cargando una partida guardada, acá se acomodan el jugador y el mundo.
 	EstadoJuego.mundo_listo(self)
+	Tutorial.arrancar(self)      # sólo en partida nueva (o si se eligió hacerlo): Escenas/Menus/Tutorial/tutorial.gd
 
 # Nombre de la pantalla en la que está el jugador (para guardar la partida).
 func pantalla_actual() -> String:

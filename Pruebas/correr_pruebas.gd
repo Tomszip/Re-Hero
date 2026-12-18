@@ -18,6 +18,7 @@ const SUITES := [
 	"prueba_pausa_y_controles",
 	"prueba_enemigos",
 	"prueba_guardado",
+	"prueba_tutorial",
 ]
 const ESCENA_JUEGO := "res://Escenas/Main.tscn"
 

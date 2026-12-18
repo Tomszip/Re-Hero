@@ -29,6 +29,7 @@ var kit_poseido := "caballero"                    # habilidades del cuerpo pose�
 # más, más se corrompe el alma del caballero: el Señor de las Tinieblas toma esas
 # formas y el final depende de esto. Se guarda en la partida.
 var cuerpos_poseidos: Array[String] = []
+var tutorial_pendiente := false   # lo prende la introducción: el mundo ofrece el tutorial (Escenas/Menus/Tutorial/tutorial.gd)
 
 const ESCENA_COMBATE := "res://Escenas/Combate/Combate.tscn"
 const ESCENA_JUEGO := "res://Escenas/Main.tscn"

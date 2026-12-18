@@ -142,4 +142,5 @@ func _terminar() -> void:
 		return
 	_terminando = true
 	create_tween().tween_property(_audio, "volume_db", -40.0, EstadoJuego.DURACION_FUNDIDO)
+	EstadoJuego.tutorial_pendiente = true      # partida nueva: el mundo ofrece el tutorial
 	EstadoJuego.cambiar_escena_con_fundido(EstadoJuego.ESCENA_JUEGO)
