@@ -107,8 +107,8 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 - Falta: tutorial del combate (primer zombi de la Pantalla 1).
 
 ### 2026-12-17 — Tooltips del combate con estilo de pergamino
-- `estilo_menu.gd` → `tema_tooltips()` (sólo `TooltipPanel` y `TooltipLabel`); `EstadoJuego._ready` lo pone en la
-  ventana raíz. Cambia todos los tooltips (pociones, pergaminos, estados del héroe y del enemigo) sin tocar
+- `estilo_menu.gd` → `tema_tooltips()` (sólo `TooltipPanel` y `TooltipLabel`); `EstadoJuego._ready` lo mezcla con
+  el tema por defecto de Godot (puesto en la ventana raíz no le llegaba al tooltip real). Cambia todos los tooltips (pociones, pergaminos, estados del héroe y del enemigo) sin tocar
   `hud_combate.gd`.
 
 ### 2026-12-17 — Unión con la v12 de Tomás (en `union-tomas`)
@@ -146,7 +146,8 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
   se cruza libre. Origen = esquina de arriba a la izquierda.
 - `jugador.gd` (3 líneas): variable `lentitud` (1 = normal) que multiplica `velocidad_movimiento()` y acorta el salto.
 - Puestas 3×3 en: pantalla 8 (piso de abajo a la izquierda), S2 (pasillo de arriba) y S3 (sala del sarcófago).
-  Descartado el pasillo de la pantalla 2: queda pegado a los pinchos.
+  Descartado el pasillo de la pantalla 2: queda pegado a los pinchos. **2026-12-17: sacada la de la S2** (sin techo
+  arriba parecía colgada en el aire); quedan la de la pantalla 8 y la de la S3.
 
 ### 2026-12-16 — Decoración de las catacumbas (GDD): antorchas azules, sarcófagos y telarañas
 - `Escenas/Plataformero/Decoracion/decoracion.tscn` + `decoracion.gd` (@tool, no choca con nada). Campo `tipo`:

@@ -20,8 +20,8 @@ const FUENTE_NEGRITA := preload("res://Tipografias/PixelifySans_Bold.tres")
 const FUENTE_SEMI := preload("res://Tipografias/PixelifySans_SemiBold.tres")
 
 # Tema con sólo los tooltips (cartelitos al pasar el mouse: pociones, pergaminos y estados
-# del combate). EstadoJuego lo pone en la ventana raíz, así que vale en todo el juego sin
-# tocar nada más: lo que no está acá sigue saliendo del tema por defecto.
+# del combate). EstadoJuego lo mezcla con el tema por defecto de Godot, así que vale en todo
+# el juego sin tocar nada más.
 static func tema_tooltips() -> Theme:
 	var t := Theme.new()
 	var panel := caja(PERGAMINO, CUERO, 2, 7, 4, 1)
