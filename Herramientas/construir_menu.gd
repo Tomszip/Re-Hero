@@ -137,7 +137,7 @@ func _textura(padre: Node, nombre: String, tex: Texture2D, unico := false) -> Te
 	var r: TextureRect = _agregar(padre, TextureRect.new(), nombre, unico)
 	r.texture = tex
 	if tex is GradientTexture2D:
-		r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # sin "escalones" en los degradados
+		r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_SCALE
 	return r

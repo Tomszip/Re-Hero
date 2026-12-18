@@ -26,8 +26,11 @@ extends Node2D
 @export var jugador_hp_max: int = 100          # solo si el combate se abre suelto (sin jugador del mundo)
 
 @export_group("Audio")
-@export var sfx_ataque: AudioStream
-@export var sfx_danio: AudioStream
+@export var sfx_ataque: AudioStream       # cualquier golpe que sale
+@export var sfx_danio: AudioStream        # cualquier daño recibido
+@export var sfx_curacion: AudioStream     # curaciones y mejoras
+@export var sfx_bloqueado: AudioStream    # golpe bloqueado o esquivado
+@export var sfx_aturdido: AudioStream     # alguien queda aturdido
 
 @onready var fondo: Sprite2D = $Fondo
 @onready var anim_jugador: AnimatedSprite2D = $Escenario/Jugador
@@ -68,6 +71,7 @@ const FRAME_IMPACTO := 4                         # frame del ataque en que pega 
 const REDUCCION_GUARDIA := 0.4                   # con guardia, el golpe hace 40% del daño
 # Estados que hacen daño al empezar el turno del que los tiene (fracción de su vida máxima).
 # Efectos que un ataque del kit puede dejar en el que recibe (clave = turnos, ver kits_combate.gd).
+const ESTADOS_BUENOS := ["furia", "frenesi", "protegido", "muro", "sentido", "contraataque", "tonico"]
 const ESTADOS_DE_GOLPE := ["veneno", "sangrado", "quemadura", "debilidad", "vulnerable"]
 # Reducciones de daño: se MULTIPLICAN entre sí (armadura, coraza, guardia, protegido,
 # muro y la debilidad del que pega) y nunca bajan de 1 - TOPE_REDUCCION.
@@ -179,6 +183,9 @@ func _ready() -> void:
 		anim_jugador.position.y = anim_enemigo.position.y
 
 	_poner_fondo(kit_enemigo.get("fondo", ""))
+	var subir: float = kit_enemigo.get("subir_personajes", 0.0)   # fondos con el piso más arriba (Malakor)
+	anim_jugador.position.y -= subir
+	anim_enemigo.position.y -= subir
 	_centrar_segun_pantalla_real()
 	posicion_inicial = {true: anim_jugador.position, false: anim_enemigo.position}
 
@@ -254,7 +261,7 @@ func reproducir_sfx(pista: AudioStream) -> void:
 func _al_cambiar_frame(es_jugador: bool) -> void:
 	var anim := _sprite(es_jugador)
 	if anim.animation.begins_with("Ataque") and anim.frame == _frame_impacto(es_jugador):
-		reproducir_sfx(sfx_ataque if es_jugador else sfx_danio)
+		reproducir_sfx(sfx_ataque)
 
 func _frame_impacto(es_jugador: bool, h: Dictionary = {}) -> int:
 	return h.get("impacto", (kit_jugador if es_jugador else kit_enemigo).get("impacto", FRAME_IMPACTO))
@@ -478,6 +485,10 @@ func _poner_estado(es_jugador: bool, estado: String, turnos: int) -> void:
 		hud.mensaje("%s es inmune: %s." % ["Tu cuerpo" if es_jugador else kit_enemigo["nombre"], HudCombate.ICONOS_ESTADOS.nombre(estado)])
 		return
 	estados[es_jugador][estado] = maxi(estados[es_jugador].get(estado, 0), turnos)
+	if estado == "aturdido":
+		reproducir_sfx(sfx_aturdido)
+	elif estado in ESTADOS_BUENOS:
+		reproducir_sfx(sfx_curacion)
 	var nombre: String = "Quedás" if es_jugador else kit_enemigo["nombre"] + " queda"
 	hud.mensaje("%s: %s." % [nombre, HudCombate.ICONOS_ESTADOS.nombre(estado)])
 
@@ -533,6 +544,8 @@ func danio_directo(a_jugador: bool, cantidad: int, texto := "", color := Color(1
 		enemigo_hp = maxi(enemigo_hp - cantidad, 0)
 		if jefe:
 			jefe.despues_de_danio()
+	if cantidad > 0:
+		reproducir_sfx(sfx_danio)
 	_destello(_sprite(a_jugador), Color(1.6, 0.6, 0.6), 0.2)
 	_numero_flotante(_sprite(a_jugador), str(cantidad), color)
 	if texto != "":
@@ -838,12 +851,14 @@ func _ejecutar(es_jugador: bool, indice: int, forzar := false) -> void:
 		"guardia":
 			defensa[es_jugador] = "guardia"
 			icono_defensa[es_jugador] = KitsCombate.icono(h)
+			reproducir_sfx(sfx_curacion)
 			hud.mensaje(("%s: te cubrís con el escudo." if es_jugador else "%s: " + kit_enemigo["nombre"] + " se cubre con el escudo.") % h["nombre"])
 			actor.play("Bloqueo")
 			await actor.animation_finished
 		"evasion":
 			defensa[es_jugador] = "evasion"
 			icono_defensa[es_jugador] = KitsCombate.icono(h)
+			reproducir_sfx(sfx_curacion)
 			hud.mensaje(("%s: vas a esquivar el próximo golpe." if es_jugador else "%s: " + kit_enemigo["nombre"] + " esquivará el próximo golpe.") % h["nombre"])
 			await get_tree().create_timer(0.4).timeout
 		"mejora":
@@ -998,6 +1013,10 @@ func _impacto(atacante_es_jugador: bool, h: Dictionary) -> void:
 		jugador_hp = maxi(jugador_hp - danio, 0)
 	else:
 		enemigo_hp = maxi(enemigo_hp - danio, 0)
+	if danio > 0:
+		reproducir_sfx(sfx_danio)
+	if esquivo or defensa_recibe == "guardia":
+		reproducir_sfx(sfx_bloqueado)
 	if jefe:
 		jefe.al_impactar(atacante_es_jugador, h)
 		if not recibe and danio > 0:
@@ -1105,6 +1124,7 @@ func _curar(es_jugador: bool, cantidad: int, con_mensaje := true) -> void:
 		jugador_hp = mini(jugador_hp + cantidad, jugador_hp_max)
 	else:
 		enemigo_hp = mini(enemigo_hp + cantidad, enemigo_hp_max)
+	reproducir_sfx(sfx_curacion)
 	if con_mensaje:
 		hud.mensaje(("Te curás: +%d de vida" % cantidad) if es_jugador else ("%s se cura: +%d de vida" % [kit_enemigo["nombre"], cantidad]))
 	_numero_flotante(_sprite(es_jugador), "+%d" % cantidad, Color(0.5, 1.0, 0.5))

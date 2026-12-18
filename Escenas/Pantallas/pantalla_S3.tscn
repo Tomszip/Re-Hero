@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://ca2xcwbc3pjbe" path="res://Escenas/Plataformero/salida.tscn" id="4_fwx0k"]
 [ext_resource type="PackedScene" path="res://Escenas/Plataformero/Decoracion/decoracion.tscn" id="96_deco"]
 [ext_resource type="PackedScene" path="res://Escenas/Plataformero/Trampas/telarana_zona.tscn" id="97_tela"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Interactivos/Asaltatumbas/asaltatumbas.tscn" id="98_asalta"]
 
 [node name="PantallaS3" type="Node2D" unique_id=805901518]
 
@@ -25,7 +26,9 @@ tipo = 3
 
 [node name="Camara" type="Marker2D" parent="." unique_id=1709169705]
 
-[node name="Salida1" parent="." unique_id=62743793 instance=ExtResource("4_fwx0k")]
+[node name="Salidas" type="Node2D" parent="."]
+
+[node name="Salida1" parent="Salidas" unique_id=62743793 instance=ExtResource("4_fwx0k")]
 position = Vector2(140, 24)
 nombre_pantalla_destino = "Pantalla4"
 
@@ -33,3 +36,7 @@ nombre_pantalla_destino = "Pantalla4"
 position = Vector2(32, 0)
 ancho = 3
 alto = 3
+
+[node name="Asaltatumbas" parent="." instance=ExtResource("98_asalta")]
+position = Vector2(-96, 48)
+mira_a_la_derecha = true

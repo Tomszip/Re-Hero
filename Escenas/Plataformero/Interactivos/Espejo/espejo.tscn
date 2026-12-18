@@ -1,6 +1,38 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Escenas/Plataformero/Interactivos/Espejo/espejo.gd" id="1_espejo"]
+[ext_resource type="SpriteFrames" path="res://Escenas/Plataformero/Interactivos/Espejo/espejo_frames.tres" id="2_frames"]
 
-[node name="Espejo" type="Area2D"]
+[sub_resource type="RectangleShape2D" id="zona"]
+size = Vector2(40, 30)
+
+[sub_resource type="Gradient" id="brillo"]
+colors = PackedColorArray(0.55, 0.35, 0.85, 0.35, 0.55, 0.35, 0.85, 0)
+
+[sub_resource type="GradientTexture2D" id="halo"]
+gradient = SubResource("brillo")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="Espejo" type="Area2D" groups=["luz_propia"]]
+collision_layer = 0
+collision_mask = 32
 script = ExtResource("1_espejo")
+
+[node name="Zona" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+shape = SubResource("zona")
+
+[node name="Halo" type="Sprite2D" parent="."]
+position = Vector2(0, -24)
+texture = SubResource("halo")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -2)
+sprite_frames = ExtResource("2_frames")
+animation = &"Entero"
+autoplay = "Entero"
+offset = Vector2(0, -22)

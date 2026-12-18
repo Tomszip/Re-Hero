@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://dmr2jn8q2apd5" path="res://Escenas/Plataformero/Solidos, Bordes y Fondos/bordes.tscn" id="1_rpegh"]
 [ext_resource type="PackedScene" uid="uid://ca2xcwbc3pjbe" path="res://Escenas/Plataformero/salida.tscn" id="2_o8nvg"]
 [ext_resource type="PackedScene" path="res://Escenas/Plataformero/Decoracion/decoracion.tscn" id="96_deco"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Interactivos/Nodriza/nodriza.tscn" id="97_nodriza"]
 
 [node name="PantallaS4" type="Node2D" unique_id=805901518]
 
@@ -26,6 +27,11 @@ tile_map_data = PackedByteArray("AAAFAPv/AQAAAAAADgD5////AQAAAAAADgACAAQAAQAAAAA
 
 [node name="Camara" type="Marker2D" parent="." unique_id=1709169705]
 
-[node name="Salida1" parent="." unique_id=62743793 instance=ExtResource("2_o8nvg")]
+[node name="Salidas" type="Node2D" parent="."]
+
+[node name="Salida1" parent="Salidas" unique_id=62743793 instance=ExtResource("2_o8nvg")]
 position = Vector2(220, 8)
 nombre_pantalla_destino = "Pantalla7"
+
+[node name="Nodriza" parent="." instance=ExtResource("97_nodriza")]
+position = Vector2(-128, 164)

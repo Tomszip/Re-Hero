@@ -125,7 +125,7 @@ func _placa(es_jugador: bool, nombre: String, retrato: Texture2D) -> void:
 	fondo.stretch_mode = TextureRect.STRETCH_SCALE
 	fondo.size = TAM_PLACA
 	fondo.flip_h = not es_jugador
-	fondo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	fondo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	raiz.add_child(fondo)
 	# Cuadro chico (retrato) y grande (datos), en coordenadas del panel del jugador.
@@ -278,7 +278,7 @@ func _armar_habilidades(kit: Dictionary) -> void:
 		boton.ignore_texture_size = true
 		boton.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		boton.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		boton.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		boton.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		boton.tooltip_text = "%s\n%s" % [h["nombre"], h["desc"]]
 		col.add_child(boton)
 		# Enfriamiento: un velo oscuro que se va retirando de arriba hacia abajo.
@@ -314,7 +314,7 @@ func _armar_consumibles(marco: Control, tipo: String) -> void:
 		b.custom_minimum_size = Vector2(s, s)
 		b.ignore_texture_size = true
 		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		b.focus_mode = Control.FOCUS_NONE
 		var fondo := Panel.new()
 		fondo.add_theme_stylebox_override("panel", _caja(Color(0.08, 0.05, 0.04, 0.55), MARCO, 1))
@@ -653,30 +653,6 @@ func preguntar_posesion(kit: Dictionary) -> bool:
 	_cerrar_libro()
 	return eleccion
 
-# Pregunta de sí o no con el mismo cartel (la corona de Malakor en el mapa).
-func preguntar(titulo: String, texto: String, si_texto: String, no_texto: String) -> bool:
-	var v := _libro(titulo)
-	var t := _label(texto, f_semi, 10, TINTA)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.custom_minimum_size = Vector2(270, 0)
-	v.add_child(t)
-	var botones := HBoxContainer.new()
-	botones.add_theme_constant_override("separation", 8)
-	v.add_child(botones)
-	var si := _boton_libro(si_texto)
-	var no := _boton_libro(no_texto)
-	for b in [si, no]:
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		botones.add_child(b)
-	si.pressed.connect(func(): _respuesta.emit(true))
-	no.pressed.connect(func(): _respuesta.emit(false))
-	si.focus_neighbor_right = si.get_path_to(no)
-	no.focus_neighbor_left = no.get_path_to(si)
-	no.grab_focus()
-	var eleccion: bool = await _respuesta
-	_cerrar_libro()
-	return eleccion
-
 # Ícono, nombre y descripción de cada habilidad del kit (cartel de posesión).
 # El básico (habilidad 0) no se lista: todos los cuerpos tienen uno.
 func _filas_habilidades(v: VBoxContainer, kit: Dictionary) -> void:
@@ -791,7 +767,7 @@ class MarcoTextura extends Container:
 		_fondo.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
 		_fondo.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
 		_fondo.scale = Vector2(0.5, 0.5)
-		_fondo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_fondo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_fondo, false, Node.INTERNAL_MODE_FRONT)
 

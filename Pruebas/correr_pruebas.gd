@@ -21,6 +21,7 @@ const SUITES := [
 	"prueba_guardado",
 	"prueba_tutorial",
 	"prueba_tinieblas",
+	"prueba_tenderos",
 ]
 const ESCENA_JUEGO := "res://Escenas/Main.tscn"
 

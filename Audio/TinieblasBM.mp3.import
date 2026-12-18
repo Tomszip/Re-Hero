@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/TinieblasBM.mp3-b81ff0bad39bac1d15b8998b09f4d
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

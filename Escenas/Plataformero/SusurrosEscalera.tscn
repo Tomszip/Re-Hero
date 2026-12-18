@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Escenas/Plataformero/susurros_escalera.gd" id="1_susurros"]
+[ext_resource type="FontVariation" path="res://Tipografias/PixelifySans_SemiBold.tres" id="2_fuente"]
+
+[node name="SusurrosEscalera" type="Node2D"]
+z_index = 50
+script = ExtResource("1_susurros")
+
+[node name="Mensaje" type="Label" parent="."]
+visible = false
+offset_right = 40.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.82, 0.76, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.08, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("2_fuente")
+theme_override_font_sizes/font_size = 8

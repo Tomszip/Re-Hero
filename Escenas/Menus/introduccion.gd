@@ -57,7 +57,7 @@ func _ready() -> void:
 		cuadro.set_anchors_preset(Control.PRESET_FULL_RECT)
 		cuadro.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		cuadro.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		cuadro.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # son ilustraciones grandes: se achican suaves
+		cuadro.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		cuadro.modulate.a = 0.0
 		add_child(cuadro)
 		_cuadros.append(cuadro)

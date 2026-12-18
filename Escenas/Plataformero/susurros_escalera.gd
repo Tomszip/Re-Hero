@@ -1,9 +1,7 @@
 extends Node2D
 
-# Escalera infinita (salas 11 y 12): mientras el jugador baja, aparecen y se desvanecen
-# textos que le piden que se dé la vuelta. Cuantas más vueltas da, más seguido aparecen.
-# Después de las vueltas de la escalera (main.gd, vueltas_escalera) se callan y llega a la sala 13.
-# Lo crea main.gd.
+# Escalera infinita: mensajes que aparecen y se desvanecen pidiéndole al jugador que se dé
+# la vuelta, cada vez más seguidos. Va como hijo de Main; "Mensaje" es el molde de cada texto.
 
 const MENSAJES := [
 	"Date la vuelta.",
@@ -31,20 +29,16 @@ const MENSAJES := [
 	"Nadie te pidió esto.",
 	"Tu gente te necesita arriba.",
 ]
-const COLOR := Color(0.82, 0.76, 0.98)
-const INTERVALO := Vector2(2.4, 0.6)        # segundos entre mensajes: en la primera vuelta y en la última
+const INTERVALO := Vector2(2.4, 0.6)        # segundos entre mensajes, de la primera vuelta a la última
 const APARECER := 0.7
 const QUEDARSE := Vector2(1.4, 2.4)
 const DESVANECER := 1.0
-const MARGEN := 0.75                        # qué parte de la pantalla usan (alrededor de la cámara)
+const MARGEN := 0.75                        # parte de la pantalla que usan
 
 var _espera := 1.0
 var _ultimos: Array = []
-var _fuente: Font
 
-func _ready() -> void:
-	_fuente = load("res://Tipografias/PixelifySans_SemiBold.tres")
-	z_index = 50
+@onready var _molde: Label = $Mensaje
 
 func _process(delta: float) -> void:
 	var m := get_parent()
@@ -72,14 +66,10 @@ func _mostrar(m: Node) -> void:
 	_ultimos.append(texto)
 	if _ultimos.size() > 6:
 		_ultimos.pop_front()
-	var l := Label.new()
+	var l := _molde.duplicate() as Label
 	l.text = texto
-	l.add_theme_font_override("font", _fuente)
-	l.add_theme_font_size_override("font_size", 8)
-	l.add_theme_color_override("font_color", COLOR)
-	l.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.08))
-	l.add_theme_constant_override("outline_size", 3)
 	l.modulate.a = 0.0
+	l.show()
 	add_child(l)
 	var medio: Vector2 = get_viewport_rect().size / camara.zoom / 2.0 * MARGEN
 	var centro := camara.get_screen_center_position()

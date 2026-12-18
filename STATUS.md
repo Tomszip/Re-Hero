@@ -5,10 +5,9 @@ Final de la materia Desarrollo de Videojuegos.
 
 ## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-18, día de la entrega)
 
-**Dónde quedamos:** unida en `union-tomas` la versión final de Tomás ("señor de las tinieblas": jefe final,
-finales, espejo, corona, HUD de combate y menús en cartas), F3 limitado al editor y `print` de depuración
-sacados. **Sin subir todavía.**
-Lo siguiente, por orden: **textos de los finales + créditos** → **partida completa + exportación final**.
+**Dónde quedamos:** unida en `union-tomas` la **última versión de Tomás** (La Asaltatumbas, La Nodriza, finales
+con diapositivas, créditos, salida de las salas secretas 3 y 4, música ambiental). **Sin subir todavía.**
+Lo siguiente, por orden: **probar lo nuevo en el juego** → **exportación final** del `.exe` → push.
 Detalle en "Pendientes del juego".
 
 Quién es quién (equipo STTF):
@@ -18,14 +17,14 @@ Quién es quién (equipo STTF):
 - Arte y sonido: Sofía Acosta y Fabrizio Lasas.
 
 Repo y ramas:
-- Rama de trabajo: `union-tomas` (incluye la v12 y la versión final de Tomás). Se sube con `git push mio union-tomas:main`
+- Rama de trabajo: `union-tomas` (incluye la v12, la versión final y la última de Tomás). Se sube con `git push mio union-tomas:main`
   (`mio` = https://github.com/Tomszip/Re-Hero.git). `origin` (CalIBack/Re-Hero) quedó viejo y no se toca.
 - Ramas en pausa (no están en el juego): `zona2-cienaga`, `sonidos-enemigos`, `rompibles-catacumbas`.
 - **Nunca commitear** `Herramientas/fuentes/catacumbas/jefe/` (arte del jefe de Tomás, se copia a mano entre PCs).
 - `Versiones/` (zips de otros integrantes) y `Exportar/` (ejecutables) están ignoradas: no viajan con git.
 
 Probar:
-- Pruebas: `<Godot_console> --headless --path . -s res://Pruebas/correr_pruebas.gd` → **256 casos OK**
+- Pruebas: `<Godot_console> --headless --path . -s res://Pruebas/correr_pruebas.gd` → **275 casos OK**
   (una suite sola: agregar `-- prueba_tutorial`). Reimportar: `<Godot_console> --headless --path . --import`.
 - Capturas para revisar cambios: script SceneTree en una carpeta temporal (fuera del proyecto) que llama
   `EstadoJuego.nueva_partida()`, cambia a `res://Escenas/Main.tscn`, espera con `create_timer(s, true, false, true)`
@@ -110,6 +109,70 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
+### 2026-12-18 — Unión con la última versión de Tomás (`Versiones/Final/Re-Hero.zip`)
+- Base: su versión anterior (la que entró en `de746fe`). Él cambió 29 archivos y sumó 90; nosotros, desde entonces,
+  9. Se tocaron los dos sólo `main.gd`, `estado_juego.gd` y este STATUS:
+  - `estado_juego.gd`: unión de tres vías sin choques (queda la memoria del mundo por capa y celda).
+  - `main.gd`: único choque, el debug de salas. Él lo borró entero (F3 y `[SALAS]`) y se tomó su versión; quedan
+    nuestros `push_warning` y su arreglo de Salidas sueltas y de la escalera.
+  - STATUS: el suyo partía de antes de nuestra unión; se sumaron sus tres entradas (abajo) a este.
+- No se commitean los `.import` ni `project.godot` que salen modificados sólo por fin de línea.
+- Pruebas: 275 casos OK (sus 262 más las de memoria del mundo).
+
+### 2026-12-18 — Créditos, salida de las salas secretas 3 y 4, Malakor y música en bucle (pedido de Thomas)
+
+- Créditos (`Sprites/Creditos/`, de Thomas) después de las diapositivas de cualquier final, con el mismo fundido.
+  Una tecla saltea las diapositivas y otra los créditos (`PantallaFinal.tscn`, `creditos`).
+- Salas secretas 3 y 4: su `Salida1` estaba suelta en la raíz y `main.gd` solo mira las del nodo `Salidas`, así que no
+  se podía salir. Ahora está adentro de `Salidas` (hay una prueba que revisa todas las salas) y, por las dudas,
+  `main.gd` también acepta Salidas sueltas en la raíz de la sala.
+- Se sacó el debug de salas (F3 y los mensajes `[SALAS]` en la consola). Para probar queda el menú de trucos (F10).
+- La Asaltatumbas vende llaves sin límite.
+- Combate de Malakor: los personajes suben 16 px (`subir_personajes` en su kit) para pararse sobre el puente.
+- Toda la música vuelve a empezar al terminar (`EstadoJuego.reproductor_musica.finished`), aunque el archivo no tenga loop.
+
+### 2026-12-18 — La Asaltatumbas, la Nodriza, sonidos del combate, música y detalles (pedido de Thomas)
+
+- **La Asaltatumbas** (sala secreta 3, `Interactivos/Asaltatumbas/`): vende llaves (sin límite), dónde están las
+  otras tres salas secretas y lo que sabe de zombi, esqueleto, guerrero y araña (debilidades, cómo pelearlos y qué
+  cuerpos les ganan). Nada de Malakor ni del Señor; al comprar los cuatro deja una pista del Señor. Lo comprado queda en
+  `EstadoJuego.flags` (`asaltatumbas_*`) y se puede volver a leer. Usa el cartel de la llave (`BannerDesbloquear`).
+- **La Nodriza** (sala secreta 4, abajo a la izquierda, `Interactivos/Nodriza/`): araña gigante entre sus huevos.
+  Única oferta: **Metamorfosis** (60 esq., con el descuento del Carisma): todo lo subido en la lámpara
+  vuelve a 1 y se reparte de nuevo; se cobra al confirmar. `flags["metamorfosis"]` cuenta las veces: **más de una le
+  quita el camino bueno** al Señor (`jefe_tinieblas.gd`, pasa a neutral). Cartel `BannerNodriza.png` de Thomas.
+- Las dos usan `Interactivos/tendero.gd` (NPC con zona de interacción que abre su tienda) y sus tiendas son escenas
+  (`TiendaAsaltatumbas.tscn`, `TiendaNodriza.tscn`). Sprites en `Herramientas/fuentes/asaltatumbas|nodriza/`.
+- Sonidos del combate (`combate.gd`, cambio mínimo pedido por Thomas): ataque en cada golpe, daño en todo daño,
+  Esencia en curaciones y buffs, Bloqueado al esquivar o cubrirse con guardia, Escudo al aturdir.
+- Música: el Señor usa `TinieblasBM.mp3`; `DungeonBG` pasó a llamarse **`CombateBM`**; `Ambiente.mp3` suena de fondo
+  en el mapa (`Main.tscn`, `musica_fondo`). Las tres en loop.
+- Escaleras (salas 11 a 13): en vez de gravedad x5, el jugador se pega al piso (`floor_snap_length` 12,
+  `pegado_escalera` en `main.gd`) y baja en diagonal sin saltitos.
+- Trucos: sección Cinemáticas (introducción y los tres finales sin pelear).
+- Ícono de Curación recortado al tamaño de los demás.
+- Filtro de textura Nearest en todo: el proyecto ya lo tenía por defecto; se sacaron los Linear del menú principal,
+  la introducción, las cartas de mejoras y el HUD de combate.
+- Pruebas: 262 casos OK (nueva `prueba_tenderos`).
+
+### 2026-12-18 — Diapositivas de los finales y escenas en vez de nodos por código (pedido de Thomas)
+
+- Finales con diapositivas (`Sprites/Finales/`, de `Cine.zip` de Thomas): cada una aparece en 1 s, queda 3 s y se
+  desvanece en 1 s; después sale el cartel del final. Cualquier tecla las saltea. El orden está en el Inspector de
+  `PantallaFinal.tscn` (`diapositivas_bueno/_malo/_falso_heroe`):
+  - Bueno: necrópolis, avance, ¿insuficiente?, rey de la muerte, faro en la oscuridad, espíritu impoluto, paladín.
+  - Malo: necrópolis, avance, ¿insuficiente?, rey de la muerte, el nuevo rey, dominando el abismo, señor.
+  - Falso héroe: necrópolis, avance, rey de la muerte, héroe legendario, victoria, ¿victoria?
+- Lo que se armaba con `.new()` ahora son escenas con sus nodos: `PantallaFinal.tscn`, `Comun/Pregunta.tscn`
+  (cartel de sí/no del mapa; se sacó `preguntar` de `hud_combate.gd`, que vuelve a estar como antes),
+  `Espejo/espejo.tscn`, `Corona/corona.tscn` y `Plataformero/SusurrosEscalera.tscn` (va en `Main.tscn`).
+- El espejo ya no se cuelga de Main: `main.gd` oscurece cada hijo de la sala 13 salvo los del grupo `luz_propia`.
+- Menos comentarios en `jefe_tinieblas.gd` (el diseño está en `DISENO_TINIEBLAS.md`) y en los scripts nuevos.
+- Quedan armados por código (para revisar): HUD de combate (`hud_combate.gd`), cuerpo tirado, música y fundido
+  (`estado_juego.gd`), derrota, pausa, tienda de Slix, cartel del tutorial y estilos de `estilo_menu.gd`.
+  Las cartas de mejoras, filas de partidas, pinchos y telarañas sí dependen de datos y está bien que sean por código.
+- Pruebas: 244 casos OK.
+
 ### 2026-12-18 — Memoria del mundo: llaves, puertas, cofres y urnas no vuelven al descansar, cargar o morir
 - Problema: al descansar en la lámpara (que rearma el mundo, `revivir_enemigos`) o al cargar una partida volvían
   llaves juntadas, puertas y cofres cerrados y urnas o cajas rotas. Eran los objetos pintados como escenas en un
@@ -128,7 +191,7 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 - Los que avisan de una escena mal armada pasan a `push_warning` (salen en el depurador de Godot, con el nombre
   del nodo): pantallas y cámara en `main.gd`, recompensas del cofre y de `destruible_base.gd`, dardo de
   `trampa.gd`. En una partida normal no sale ninguno.
-- Quedan sólo los `[SALAS]` de `main.gd`, que salen con F3 en el editor. 244 casos OK, consola limpia.
+- Quedan sólo los `[SALAS]` de `main.gd`, que salen con F3 en el editor (después Tomás sacó F3 y `[SALAS]`). 244 casos OK, consola limpia.
 
 ### 2026-12-18 — F3 (debug de salas) sólo en el editor
 - `main.gd` → `_unhandled_input`: sale si `not OS.is_debug_build()`, igual que los trucos (F9, F10). En el `.exe`
@@ -410,12 +473,11 @@ Diseño de Thomas, revisado en el hilo. Todo en `kits_combate.gd`, `combate.gd`,
 Para entregar (nosotros):
 - [x] ~~Jefe final: el Caballero Corrupto~~ → lo hace Tomás como **Señor de las Tinieblas** (`DISENO_TINIEBLAS.md`).
       Las tiras corruptas y las transformaciones ya están en `Herramientas/fuentes/tinieblas/`.
-- [ ] **Textos de los finales** y **créditos** (README y en el juego): la pantalla ya existe
-      (`PantallaFinal.tscn`, de Tomás) con 3 finales (bueno, malo y Falso Héroe) y textos provisorios en
-      `pantalla_final.gd`. Faltan los textos definitivos y los créditos del equipo.
+- [x] **Finales y créditos** en el juego: diapositivas de cada final y créditos con imágenes (Tomás, 2026-12-18).
+      Juan Cruz Lucero (QA) no tiene imagen en los créditos: si se lo suma, falta la imagen (arte).
 - [x] Sacar los `print(...)` de depuración (2026-12-18).
 - [ ] **Partida completa de prueba** de punta a punta y **exportación final** del `.exe`, con lo de Tomás unido.
-- [x] **Unir la versión final de Tomás** (2026-12-18).
+- [x] **Unir la versión final de Tomás** y la última (2026-12-18).
 - [x] **Tutorial del plataformero y del combate** (2026-12-17).
 - [x] **Presentación** con la división del trabajo (2026-12-18): `Herramientas/presentacion/`.
 - [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
@@ -436,12 +498,14 @@ En pausa (en ramas aparte, no están en el juego):
   en el mensaje del commit. Para usarlos: `git merge rompibles-catacumbas` y ponerlos en las pantallas.
 
 Los hace Tomás:
-- [x] Música de combate (DungeonBG) y de Malakor (MalakorBM) — v12. Falta la **música ambiental del mapa**.
+- [x] Música de combate (CombateBM, antes DungeonBG), de Malakor (MalakorBM), del Señor (TinieblasBM) y ambiental del mapa (Ambiente).
 - [x] Sala de Malakor en el mapa (Pantalla10) — v12.
 - [x] Jefe final, Señor de las Tinieblas (`DISENO_TINIEBLAS.md`), y los finales según la corrupción (2026-12-18).
 - [x] Reposeer cuerpos tirados con I (`EstadoJuego.poseer_cadaver`).
-- [ ] Mensaje de Malakor ("Malakor siente tu cuerpo muerto.") sale también con el caballero, sin chequear
-      `EstadoJuego.poseido` (`jefe_malakor.gd:63`).
+- [x] La Asaltatumbas (S3, llaves sin límite) y La Nodriza (S4, Metamorfosis) — 2026-12-18.
+- [x] Salida de las salas secretas 3 y 4 — 2026-12-18.
+- [ ] Mensaje de Malakor ("el cuerpo muerto que poseés") sale también con el caballero, sin chequear
+      `EstadoJuego.poseido` (`jefe_malakor.gd:61`).
 - [ ] Equilibrio del combate (vida, daño y enfriamientos en `kits_combate.gd`; ritmo del bot en `combate.gd`).
 - [ ] Contarle que el cartel de turno quedó más chico (2026-12-15 (5)) para que se vea la telaraña.
 

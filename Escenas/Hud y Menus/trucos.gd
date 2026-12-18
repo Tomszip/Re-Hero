@@ -14,6 +14,7 @@ extends CanvasLayer
 #   En combate: ganar ya, enemigo al 50%, forzar evento, forzar Inspiración
 #   Enemigos: "Aparecer" lo pone al lado tuyo en el mapa; "Pelear" arranca el combate ya
 #   Señor de las Tinieblas: cuántos cuerpos poseíste (0, 2 o 4) para probar formas y finales
+#   Cinemáticas: la introducción y las diapositivas de cada final, sin jugar
 #
 # Los demás scripts sólo leen las banderas de abajo.
 
@@ -40,6 +41,7 @@ const TINIEBLAS := "tinieblas"
 const BASE_TINIEBLAS := "res://Escenas/Plataformero/Enemigos/guerrero.tscn"
 const FRAMES_TINIEBLAS := "res://Escenas/Combate/Tinieblas/caballero_corrupto_frames.tres"
 # Para probar sus formas y finales: qué cuerpos "poseíste" (0 = bueno, 1-3 = neutral, 4 = malo).
+const ESCENA_INTRODUCCION := "res://Escenas/Menus/Introduccion.tscn"
 const CORRUPCIONES := {"0": [], "2": ["zombi", "arana"], "4": ["zombi", "esqueleto", "guerrero", "arana"]}
 
 var _panel: PanelContainer
@@ -206,6 +208,17 @@ func _crear_enemigo(ruta: String) -> CharacterBody2D:
 		e.modulate = Color(0.45, 0.3, 0.65)
 	return e
 
+func _ver_cinematica(cual: String) -> void:
+	_cerrar()
+	var c := _combate()
+	if c:
+		c.queue_free()
+		EstadoJuego._combate = null
+	if cual == "introduccion":
+		EstadoJuego.cambiar_escena_con_fundido(ESCENA_INTRODUCCION)
+	else:
+		EstadoJuego.mostrar_final(cual)
+
 func _fijar_corrupcion(cual: String) -> void:
 	EstadoJuego.cuerpos_poseidos.assign(CORRUPCIONES[cual])
 	_aviso.text = "Cuerpos poseídos: %d (%s)" % [EstadoJuego.corrupcion(), ", ".join(EstadoJuego.cuerpos_poseidos)]
@@ -288,6 +301,14 @@ func _armar() -> void:
 	fila = _fila(v)
 	for cual in CORRUPCIONES:
 		_botones_mapa.append(_boton(fila, cual, _fijar_corrupcion.bind(cual)))
+
+	_titulo(v, "Cinemáticas")
+	fila = _fila(v)
+	_boton(fila, "Introducción", _ver_cinematica.bind("introduccion"))
+	fila = _fila(v)
+	_boton(fila, "Final bueno", _ver_cinematica.bind("bueno"))
+	_boton(fila, "Final malo", _ver_cinematica.bind("malo"))
+	_boton(fila, "Falso héroe", _ver_cinematica.bind("falso_heroe"))
 
 	var v2 := VBoxContainer.new()
 	v2.add_theme_constant_override("separation", 2)

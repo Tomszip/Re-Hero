@@ -1,0 +1,659 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Escenas/Plataformero/Interactivos/Asaltatumbas/tienda_asaltatumbas.gd" id="s_tienda"]
+[ext_resource type="Texture2D" path="res://Sprites/Asaltatumbas_retrato.png" id="t_retrato"]
+[ext_resource type="Texture2D" path="res://Sprites/Banners/BannerDesbloquear.png" id="t_llave"]
+[ext_resource type="FontFile" path="res://Tipografias/Jacquard24-Regular.ttf" id="f_titulo"]
+[ext_resource type="FontVariation" path="res://Tipografias/PixelifySans_Bold.tres" id="f_negrita"]
+[ext_resource type="FontVariation" path="res://Tipografias/PixelifySans_SemiBold.tres" id="f_semi"]
+[ext_resource type="AudioStream" path="res://Audio/Esencia.wav" id="a_sonido"]
+
+[sub_resource type="StyleBoxFlat" id="tapa"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.368627, 0.188235, 0.12549, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.105882, 0.054902, 0.0313726, 1)
+
+[sub_resource type="StyleBoxFlat" id="hoja"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.921569, 0.85098, 0.690196, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.717647, 0.603922, 0.415686, 1)
+
+[sub_resource type="StyleBoxFlat" id="boton"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.92549, 0.87451, 0.752941, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.164706, 0.113725, 0.0470588, 1)
+
+[sub_resource type="StyleBoxFlat" id="boton_sel"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.541176, 0.4, 0.12549, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.164706, 0.113725, 0.0470588, 1)
+
+[sub_resource type="StyleBoxFlat" id="marco"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.105882, 0.0784314, 0.141176, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.164706, 0.113725, 0.0470588, 1)
+
+[sub_resource type="StyleBoxFlat" id="globo"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.952941, 0.901961, 0.768627, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.164706, 0.113725, 0.0470588, 1)
+
+[sub_resource type="StyleBoxFlat" id="desc"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.890196, 0.811765, 0.623529, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.717647, 0.603922, 0.415686, 1)
+
+[node name="TiendaAsaltatumbas" type="CanvasLayer"]
+process_mode = 3
+layer = 60
+script = ExtResource("s_tienda")
+
+[node name="Velo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.05, 0.6)
+
+[node name="Centro" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Tapa" type="PanelContainer" parent="Centro"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("tapa")
+
+[node name="Hoja" type="PanelContainer" parent="Centro/Tapa"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("hoja")
+
+[node name="Contenido" type="VBoxContainer" parent="Centro/Tapa/Hoja"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Titulo" type="Label" parent="Centro/Tapa/Hoja/Contenido"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_shadow_color = Color(0.788235, 0.662745, 0.411765, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("f_titulo")
+theme_override_font_sizes/font_size = 30
+text = "LA ASALTATUMBAS"
+horizontal_alignment = 1
+
+[node name="Esquirlas" type="Label" parent="Centro/Tapa/Hoja/Contenido"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 12
+text = ""
+horizontal_alignment = 1
+
+[node name="Separador" type="ColorRect" parent="Centro/Tapa/Hoja/Contenido"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.541176, 0.4, 0.12549, 0.6)
+
+[node name="Cuerpo" type="HBoxContainer" parent="Centro/Tapa/Hoja/Contenido"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Izq" type="VBoxContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo"]
+custom_minimum_size = Vector2(124, 0)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Marco" type="PanelContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Izq"]
+custom_minimum_size = Vector2(124, 100)
+layout_mode = 2
+theme_override_styles/panel = SubResource("marco")
+
+[node name="Cara" type="TextureRect" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Izq/Marco"]
+texture_filter = 1
+layout_mode = 2
+texture = ExtResource("t_retrato")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Nombre" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Izq"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.556863, 0.121569, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = "LA ASALTATUMBAS"
+horizontal_alignment = 1
+
+[node name="Globo" type="PanelContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Izq"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("globo")
+
+[node name="Dialogo" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Izq/Globo"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(112, 0)
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_semi")
+theme_override_font_sizes/font_size = 11
+text = ""
+autowrap_mode = 3
+
+[node name="Der" type="VBoxContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+
+[node name="TituloLlaves" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.556863, 0.121569, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 9
+text = "LLAVES"
+
+
+[node name="Llave" type="Button" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_hover_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_sel")
+theme_override_styles/pressed = SubResource("boton_sel")
+theme_override_styles/focus = SubResource("boton_sel")
+
+[node name="Fila" type="HBoxContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Llave"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_right = -6.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Icono" type="TextureRect" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Llave/Fila"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("t_llave")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Nombre" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Llave/Fila"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = "Llave"
+vertical_alignment = 1
+
+[node name="Derecha" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Llave/Fila"]
+layout_mode = 2
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="TituloSalas" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.556863, 0.121569, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 9
+text = "SALAS SECRETAS"
+
+
+[node name="SalaDuende" type="Button" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_hover_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_sel")
+theme_override_styles/pressed = SubResource("boton_sel")
+theme_override_styles/focus = SubResource("boton_sel")
+
+[node name="Fila" type="HBoxContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/SalaDuende"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_right = -6.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Nombre" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/SalaDuende/Fila"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = "Sala secreta"
+vertical_alignment = 1
+
+[node name="Derecha" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/SalaDuende/Fila"]
+layout_mode = 2
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="SalaTesoro" type="Button" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_hover_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_sel")
+theme_override_styles/pressed = SubResource("boton_sel")
+theme_override_styles/focus = SubResource("boton_sel")
+
+[node name="Fila" type="HBoxContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/SalaTesoro"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_right = -6.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Nombre" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/SalaTesoro/Fila"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = "Sala secreta"
+vertical_alignment = 1
+
+[node name="Derecha" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/SalaTesoro/Fila"]
+layout_mode = 2
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="SalaCajas" type="Button" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_hover_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_sel")
+theme_override_styles/pressed = SubResource("boton_sel")
+theme_override_styles/focus = SubResource("boton_sel")
+
+[node name="Fila" type="HBoxContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/SalaCajas"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_right = -6.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Nombre" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/SalaCajas/Fila"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = "Sala secreta"
+vertical_alignment = 1
+
+[node name="Derecha" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/SalaCajas/Fila"]
+layout_mode = 2
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="TituloCripta" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.556863, 0.121569, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 9
+text = "SECRETOS DE LA CRIPTA"
+
+
+[node name="Zombi" type="Button" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_hover_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_sel")
+theme_override_styles/pressed = SubResource("boton_sel")
+theme_override_styles/focus = SubResource("boton_sel")
+
+[node name="Fila" type="HBoxContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Zombi"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_right = -6.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Nombre" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Zombi/Fila"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = "Zombi"
+vertical_alignment = 1
+
+[node name="Derecha" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Zombi/Fila"]
+layout_mode = 2
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="Esqueleto" type="Button" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_hover_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_sel")
+theme_override_styles/pressed = SubResource("boton_sel")
+theme_override_styles/focus = SubResource("boton_sel")
+
+[node name="Fila" type="HBoxContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Esqueleto"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_right = -6.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Nombre" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Esqueleto/Fila"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = "Esqueleto"
+vertical_alignment = 1
+
+[node name="Derecha" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Esqueleto/Fila"]
+layout_mode = 2
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="Guerrero" type="Button" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_hover_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_sel")
+theme_override_styles/pressed = SubResource("boton_sel")
+theme_override_styles/focus = SubResource("boton_sel")
+
+[node name="Fila" type="HBoxContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Guerrero"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_right = -6.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Nombre" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Guerrero/Fila"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = "Guerrero Esqueleto"
+vertical_alignment = 1
+
+[node name="Derecha" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Guerrero/Fila"]
+layout_mode = 2
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="Arana" type="Button" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_hover_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_sel")
+theme_override_styles/pressed = SubResource("boton_sel")
+theme_override_styles/focus = SubResource("boton_sel")
+
+[node name="Fila" type="HBoxContainer" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Arana"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_right = -6.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Nombre" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Arana/Fila"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = "Araña de la Cripta"
+vertical_alignment = 1
+
+[node name="Derecha" type="Label" parent="Centro/Tapa/Hoja/Contenido/Cuerpo/Der/Arana/Fila"]
+layout_mode = 2
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="CajaDesc" type="PanelContainer" parent="Centro/Tapa/Hoja/Contenido"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_override_styles/panel = SubResource("desc")
+
+[node name="Desc" type="Label" parent="Centro/Tapa/Hoja/Contenido/CajaDesc"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("f_semi")
+theme_override_font_sizes/font_size = 10
+text = ""
+autowrap_mode = 3
+
+[node name="Irse" type="Button" parent="Centro/Tapa/Hoja/Contenido"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_hover_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_fonts/font = ExtResource("f_negrita")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_sel")
+theme_override_styles/pressed = SubResource("boton_sel")
+theme_override_styles/focus = SubResource("boton_sel")
+text = "IRSE"
+
+[node name="Ayuda" type="Label" parent="Centro/Tapa/Hoja/Contenido"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.419608, 0.321569, 0.219608, 1)
+theme_override_fonts/font = ExtResource("f_semi")
+theme_override_font_sizes/font_size = 9
+text = "WASD: ELEGIR    ENTER: COMPRAR    ESC: IRSE"
+horizontal_alignment = 1
+
+[node name="Sonido" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("a_sonido")
+bus = &"Efectos"

@@ -26,7 +26,7 @@ static func fila_mejora(icono: Texture2D, nombre: String, maximo: int, color: Co
 		ico.custom_minimum_size = Vector2(18, 18)
 		ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ico.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		ico.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		ico.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fila.add_child(ico)
 	var l_nombre := E.etiqueta(nombre, 10, E.TINTA, E.FUENTE_NEGRITA)
@@ -91,7 +91,7 @@ static func carta_mejora(icono: Texture2D, nombre: String, maximo: int, color: C
 	ico.custom_minimum_size = Vector2(lado_icono, lado_icono)
 	ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ico.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	ico.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ico.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ico.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(ico)

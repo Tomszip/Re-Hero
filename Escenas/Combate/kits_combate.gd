@@ -211,6 +211,7 @@ const KITS := {
 		"volumen_musica_db": -6.0,          # más baja que las demás (0 = normal)
 		# Fondo propio del combate (por defecto FondoCombate.png).
 		"fondo": "res://Sprites/Combate/MalakorBG.png",
+		"subir_personajes": 16.0,           # px: en su fondo el puente queda más arriba
 		"habilidades": [
 			{"nombre": "Tajo Real", "tipo": "ataque", "mult": 1.0, "cooldown": 1.0, "embestida": 50.0,
 			 "icono": "HabilidadTajo.png", "desc": "Un tajo horizontal con la espada del rey."},
@@ -227,6 +228,7 @@ const KITS := {
 	# arriba. Las habilidades de acá son solo las del arranque (forma de caballero).
 	"tinieblas": {
 		"nombre": "Señor de las Tinieblas",
+		"musica": "res://Audio/TinieblasBM.mp3",
 		"vida": 900,
 		"danio_base": 15,
 		"a_distancia": false,

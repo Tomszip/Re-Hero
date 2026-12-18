@@ -1,7 +1,7 @@
 extends Node2D
 
 @export_group("Audio")
-@export var musica_fondo: AudioStream # Arrastra tu música aquí
+@export var musica_fondo: AudioStream
 
 @export_group("Configuración de Inicio")
 @export var pantalla_inicial: String = "Pantalla1"
@@ -9,11 +9,11 @@ extends Node2D
 @export_group("Escalera y abismo (Pantallas 11, 12 y 13)")
 # En estas salas la cámara sigue al jugador en vez de quedar fija en el Marker "Camara".
 @export var salas_camara_sigue: PackedStringArray = ["Pantalla11", "Pantalla12", "Pantalla13"]
-# En estas salas la gravedad del jugador se multiplica (se pega a los escalones).
+# En la escalera el jugador se pega a la pendiente y baja en diagonal, sin saltitos.
 @export var salas_gravedad_doble: PackedStringArray = ["Pantalla11", "Pantalla12"]
-@export var mult_gravedad := 5.0
-# Con tanta gravedad se cae muy rápido: este tope evita que atraviese los escalones.
-@export var caida_maxima := 260.0
+@export var pegado_escalera := 12.0        # floor_snap_length del jugador en esas salas
+@export var mult_gravedad := 1.0
+@export var caida_maxima := 0.0            # 0 = sin tope
 # Escalera infinita: al pasar el Marker "Mitad" de la segunda sala, jugador y cámara
 # vuelven al mismo punto de la primera (las dos salas tienen la misma escalera).
 @export var sala_bucle_a := "Pantalla11"
@@ -35,6 +35,7 @@ const FLAG_ESCALERA := "escalera_infinita_vueltas"
 
 var _pantalla_actual_nodo: Node2D = null
 var _gravedad_base := 0.5
+var _pegado_base := 1.0
 var _tween_camara: Tween = null
 # Cambio de sala por "paso completo": la sala cambia recién cuando el jugador termina
 # de atravesar una Salida de la sala actual (sale de ella del lado contrario al que
@@ -49,14 +50,9 @@ var _sala_precargada: Node2D = null     # destino de esa Salida, con física per
 
 func _ready() -> void:
 	_gravedad_base = jugador.mod_gravedad
+	_pegado_base = jugador.floor_snap_length
 	# --- REPRODUCTOR BGM GLOBAL (vive en el Autoload, no se corta al cambiar de escena) ---
-	EstadoJuego.musica_del_mapa(musica_fondo)     # vacía por ahora: falta la música ambiental
-	# Textos de la escalera infinita que le piden al jugador que se dé la vuelta.
-	var susurros := Node2D.new()
-	susurros.name = "SusurrosEscalera"
-	susurros.set_script(load("res://Escenas/Plataformero/susurros_escalera.gd"))
-	add_child(susurros)
-
+	EstadoJuego.musica_del_mapa(musica_fondo)
 
 	# 1. CONEXIÓN DE LA HUD Y EL JUGADOR
 	jugador.vida_cambiada.connect(hud.actualizar_vida)
@@ -126,7 +122,6 @@ func cambiar_camara_a_pantalla(nombre_destino: String, _salida: Area2D = null) -
 	if centro == null:
 		push_warning("[MAIN] La pantalla %s no tiene un Marker2D llamado 'Camara'." % nombre_destino)
 		return
-	_debug("CAMBIA %s -> %s" % [_pantalla_actual_nodo.name if _pantalla_actual_nodo else "-", nombre_destino])
 	_transicion_suave_camara(_pantalla_actual_nodo, nivel_nuevo, centro)
 
 # La sala nueva aparece y la vieja desaparece al instante (física incluida); la
@@ -197,13 +192,15 @@ func _toca(salida: Area2D) -> bool:
 	var medio_salida: Vector2 = (forma.shape as RectangleShape2D).size / 2.0 * t.get_scale().abs()
 	return absf(local.x) <= medio_salida.x + medio_local.x and absf(local.y) <= medio_salida.y + medio_local.y
 
+# Las Salidas van en el nodo "Salidas" de la sala, pero también valen las sueltas en la raíz.
 func _salidas_de(sala: Node2D) -> Array:
 	var lista: Array = []
-	var nodo := sala.get_node_or_null("Salidas") if sala else null
-	if nodo:
-		for s in nodo.get_children():
-			if s is Area2D and "nombre_pantalla_destino" in s:
-				lista.append(s)
+	if sala == null:
+		return lista
+	var nodo := sala.get_node_or_null("Salidas")
+	for s in (nodo.get_children() if nodo else []) + sala.get_children():
+		if s is Area2D and "nombre_pantalla_destino" in s:
+			lista.append(s)
 	return lista
 
 # Salidas que valen desde la sala actual (en la escalera, las de todo el grupo que
@@ -229,10 +226,8 @@ func _revisar_salidas() -> void:
 		var cruzo := is_instance_valid(s) and _lado(s) != _lado_entrada
 		_salida_pisada = null
 		if cruzo:
-			_debug("atravesó %s (entró del lado %d)" % [s.name, int(_lado_entrada)])
 			cambiar_camara_a_pantalla(s.nombre_pantalla_destino)
 		else:
-			_debug("salió de %s por donde entró: se queda" % (s.name if is_instance_valid(s) else "?"))
 			if _sala_precargada:
 				_activar(_sala_precargada, false)
 				_sala_precargada = null
@@ -246,60 +241,7 @@ func _revisar_salidas() -> void:
 			if destino and destino != _pantalla_actual_nodo and not destino.visible:
 				destino.process_mode = Node.PROCESS_MODE_INHERIT     # física lista, todavía oculta
 				_sala_precargada = destino
-			_debug("pisa %s -> %s (entró del lado %d)" % [s.name, s.nombre_pantalla_destino, int(_lado_entrada)])
 			return
-
-# ------------------------------------------------------------------ debug de salas
-# F3 prende/apaga un cartel con el estado del cambio de sala, y cada evento (pisa
-# una Salida, la atraviesa, sale por donde entró, cambia de sala) va a la consola.
-# Sólo en el editor, como los trucos (F9, F10): en el .exe exportado F3 no hace nada.
-var debug_salas := false
-var _cartel_debug: Label
-
-func _debug(texto: String) -> void:
-	if debug_salas:
-		print("[SALAS %.2f] %s | jugador %s vel %s" % [Time.get_ticks_msec() / 1000.0, texto, jugador.global_position.round(), jugador.velocity.round()])
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not OS.is_debug_build():
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
-		debug_salas = not debug_salas
-		print("[SALAS] debug ", "prendido" if debug_salas else "apagado")
-		if _cartel_debug == null:
-			var capa := CanvasLayer.new()
-			capa.layer = 90
-			add_child(capa)
-			_cartel_debug = Label.new()
-			_cartel_debug.position = Vector2(6, 60)
-			_cartel_debug.add_theme_font_size_override("font_size", 9)
-			_cartel_debug.add_theme_color_override("font_outline_color", Color.BLACK)
-			_cartel_debug.add_theme_constant_override("outline_size", 3)
-			capa.add_child(_cartel_debug)
-		_cartel_debug.visible = debug_salas
-
-func _process(_delta: float) -> void:
-	if not debug_salas or _cartel_debug == null:
-		return
-	var tocando := []
-	for sala in region.get_children():
-		for s in _salidas_de(sala):
-			if _toca(s):
-				tocando.append("%s/%s->%s" % [sala.name, s.name, s.nombre_pantalla_destino])
-	var visibles := []
-	var con_fisica := []
-	for sala in region.get_children():
-		if sala is Node2D and sala.visible:
-			visibles.append(String(sala.name))
-		if sala is Node2D and sala.process_mode != Node.PROCESS_MODE_DISABLED:
-			con_fisica.append(String(sala.name))
-	_cartel_debug.text = "\n".join([
-		"SALA ACTUAL: %s   visibles: %s   con física: %s" % [_pantalla_actual_nodo.name if _pantalla_actual_nodo else "-", ", ".join(visibles), ", ".join(con_fisica)],
-		"tocando salidas: %s" % (", ".join(tocando) if tocando else "-"),
-		"atravesando: %s (entró del lado %d)" % [_salida_pisada.name if _salida_pisada else "-", int(_lado_entrada)],
-		"cámara en movimiento: %s   cámara %s" % ["sí" if jugador.estado_transicionando else "no", camara.global_position.round()],
-		"jugador %s   vel %s" % [jugador.global_position.round(), jugador.velocity.round()],
-	])
 
 # ------------------------------------------------------------------ escalera y abismo
 func _sigue_camara(nombre: String) -> bool:
@@ -324,6 +266,7 @@ func _al_cambiar_sala() -> void:
 	var doble := salas_gravedad_doble.has(nombre)
 	jugador.mod_gravedad = _gravedad_base * (mult_gravedad if doble else 1.0)
 	jugador.velocidad_caida_max = caida_maxima if doble else 0.0
+	jugador.floor_snap_length = pegado_escalera if doble else _pegado_base
 	if nombre != sala_abismo:
 		_fijar_oscuridad(0.0)
 	if _sigue_camara(nombre):
@@ -401,6 +344,8 @@ func _actualizar_abismo() -> void:
 func _fijar_oscuridad(t: float) -> void:
 	if region.has_node(sala_abismo):
 		var v := 1.0 - t
-		region.get_node(sala_abismo).modulate = Color(v, v, v, v)   # se oscurece y se vuelve transparente
+		for hijo in region.get_node(sala_abismo).get_children():
+			if hijo is CanvasItem and not hijo.is_in_group("luz_propia"):
+				hijo.modulate = Color(v, v, v, v)   # se oscurece y se vuelve transparente
 	var vj := lerpf(1.0, oscuridad_min_jugador, t)
 	jugador.rotador.modulate = Color(vj, vj, vj)

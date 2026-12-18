@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Escenas/Menus/Comun/pregunta.gd" id="1_pregunta"]
+[ext_resource type="FontFile" path="res://Tipografias/Jacquard24-Regular.ttf" id="2_titulo"]
+[ext_resource type="FontVariation" path="res://Tipografias/PixelifySans_Bold.tres" id="3_negrita"]
+[ext_resource type="FontVariation" path="res://Tipografias/PixelifySans_SemiBold.tres" id="4_semi"]
+
+[sub_resource type="StyleBoxFlat" id="tapa"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.368627, 0.188235, 0.12549, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.105882, 0.054902, 0.0313726, 1)
+
+[sub_resource type="StyleBoxFlat" id="hoja"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.921569, 0.85098, 0.690196, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.717647, 0.603922, 0.415686, 1)
+
+[sub_resource type="StyleBoxFlat" id="boton"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.92549, 0.87451, 0.752941, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.164706, 0.113725, 0.0470588, 1)
+
+[sub_resource type="StyleBoxFlat" id="boton_sel"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.541176, 0.4, 0.12549, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.164706, 0.113725, 0.0470588, 1)
+
+
+[node name="Pregunta" type="CanvasLayer"]
+process_mode = 3
+layer = 60
+script = ExtResource("1_pregunta")
+
+[node name="Velo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.05, 0.55)
+
+[node name="Tapa" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("tapa")
+
+[node name="Hoja" type="PanelContainer" parent="Tapa"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("hoja")
+
+[node name="Contenido" type="VBoxContainer" parent="Tapa/Hoja"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Titulo" type="Label" parent="Tapa/Hoja/Contenido"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_shadow_color = Color(0.788235, 0.662745, 0.411765, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("2_titulo")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+
+[node name="Texto" type="Label" parent="Tapa/Hoja/Contenido"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_fonts/font = ExtResource("4_semi")
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Botones" type="HBoxContainer" parent="Tapa/Hoja/Contenido"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Si" type="Button" parent="Tapa/Hoja/Contenido/Botones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+focus_neighbor_right = NodePath("../No")
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_hover_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_fonts/font = ExtResource("3_negrita")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_sel")
+theme_override_styles/pressed = SubResource("boton_sel")
+theme_override_styles/focus = SubResource("boton_sel")
+
+[node name="No" type="Button" parent="Tapa/Hoja/Contenido/Botones"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+focus_neighbor_left = NodePath("../Si")
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.231373, 0.164706, 0.109804, 1)
+theme_override_colors/font_hover_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_pressed_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_colors/font_focus_color = Color(0.968627, 0.92549, 0.823529, 1)
+theme_override_fonts/font = ExtResource("3_negrita")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("boton")
+theme_override_styles/hover = SubResource("boton_sel")
+theme_override_styles/pressed = SubResource("boton_sel")
+theme_override_styles/focus = SubResource("boton_sel")

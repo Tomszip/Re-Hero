@@ -104,7 +104,7 @@ func mostrar_derrotado() -> void:
 	anim.pause()
 	_soltar_corona.call_deferred()
 
-# Al morir deja su corona en el piso, delante de él (Corona/corona.gd: con I, el final "Falso Héroe").
+# Al morir deja su corona delante de él.
 const ESCENA_CORONA := preload("res://Escenas/Plataformero/Interactivos/Corona/corona.tscn")
 const CORONA_ADELANTE := 26.0
 func _soltar_corona() -> void:

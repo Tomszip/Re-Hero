@@ -548,7 +548,7 @@ grow_vertical = 2
 script = ExtResource("1_jtf3r")
 
 [node name="Fondo" type="TextureRect" parent="." unique_id=587361853]
-texture_filter = 2
+texture_filter = 1
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -568,7 +568,7 @@ stretch_mode = 1
 
 [node name="HaloIzq" type="TextureRect" parent="." unique_id=760597652]
 unique_name_in_owner = true
-texture_filter = 2
+texture_filter = 1
 layout_mode = 0
 anchor_left = 0.055
 anchor_top = 0.14
@@ -583,7 +583,7 @@ expand_mode = 1
 
 [node name="LlamaIzq" type="TextureRect" parent="." unique_id=1303122790]
 unique_name_in_owner = true
-texture_filter = 2
+texture_filter = 1
 layout_mode = 0
 anchor_left = 0.055
 anchor_top = 0.16
@@ -611,7 +611,7 @@ color = Color(0.23137255, 0.16470589, 0.10980392, 1)
 
 [node name="HaloDer" type="TextureRect" parent="." unique_id=2095172760]
 unique_name_in_owner = true
-texture_filter = 2
+texture_filter = 1
 layout_mode = 0
 anchor_left = 0.945
 anchor_top = 0.14
@@ -626,7 +626,7 @@ expand_mode = 1
 
 [node name="LlamaDer" type="TextureRect" parent="." unique_id=1696679635]
 unique_name_in_owner = true
-texture_filter = 2
+texture_filter = 1
 layout_mode = 0
 anchor_left = 0.945
 anchor_top = 0.16
@@ -902,7 +902,7 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="Sombra" type="TextureRect" parent="Libro/Hojas/PaginaIzquierda/Contenido/Marco/Recorte" unique_id=573767960]
-texture_filter = 2
+texture_filter = 1
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -912,7 +912,7 @@ expand_mode = 1
 
 [node name="Aura1" type="TextureRect" parent="Libro/Hojas/PaginaIzquierda/Contenido/Marco/Recorte" unique_id=1426673224]
 unique_name_in_owner = true
-texture_filter = 2
+texture_filter = 1
 material = SubResource("CanvasItemMaterial_t5f67")
 layout_mode = 0
 anchor_left = 0.44
@@ -924,7 +924,7 @@ expand_mode = 1
 
 [node name="Aura2" type="TextureRect" parent="Libro/Hojas/PaginaIzquierda/Contenido/Marco/Recorte" unique_id=1669092793]
 unique_name_in_owner = true
-texture_filter = 2
+texture_filter = 1
 material = SubResource("CanvasItemMaterial_t5f67")
 layout_mode = 0
 anchor_left = 0.32
@@ -1314,7 +1314,7 @@ text = "ENTER O CLIC: ABRIR EL TOMO"
 horizontal_alignment = 1
 
 [node name="Vineta" type="TextureRect" parent="." unique_id=1978614286]
-texture_filter = 2
+texture_filter = 1
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0

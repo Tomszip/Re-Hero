@@ -5,9 +5,12 @@
 [ext_resource type="PackedScene" uid="uid://jmrouxttxlpm" path="res://Escenas/Hud y Menus/Hud.tscn" id="5_3yqt6"]
 [ext_resource type="PackedScene" uid="uid://cmk10ire38f3x" path="res://Escenas/Plataformero/camera_2d.tscn" id="7_bgy44"]
 [ext_resource type="PackedScene" uid="uid://tw7dcfkr266s" path="res://Escenas/Pantallas/Esquema.tscn" id="9_a5a2i"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/SusurrosEscalera.tscn" id="10_susurros"]
+[ext_resource type="AudioStream" path="res://Audio/Ambiente.mp3" id="11_ambiente"]
 
 [node name="Main" type="Node2D" unique_id=2133648367]
 script = ExtResource("1_j5xpj")
+musica_fondo = ExtResource("11_ambiente")
 
 [node name="Camera2D" parent="." unique_id=1049851854 instance=ExtResource("7_bgy44")]
 unique_name_in_owner = true
@@ -20,3 +23,5 @@ unique_name_in_owner = true
 position = Vector2(-172, 131)
 
 [node name="Hud" parent="." unique_id=1422294051 instance=ExtResource("5_3yqt6")]
+
+[node name="SusurrosEscalera" parent="." instance=ExtResource("10_susurros")]

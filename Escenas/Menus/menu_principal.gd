@@ -7,7 +7,7 @@ extends Control
 # Las animaciones van "a saltos" (como el diseño, que usa steps()): parpadeos y
 # vaivenes con pocos cuadros, nada de movimientos suaves salvo el aura.
 
-const MUSICA := preload("res://Audio/DungeonBG.mp3")
+const MUSICA := preload("res://Audio/CombateBM.mp3")
 const ESCENA_INTRODUCCION := "res://Escenas/Menus/Introduccion.tscn"
 const VENTANA := preload("res://Escenas/Menus/menu_pausa.gd")   # opciones y carga de partidas
 

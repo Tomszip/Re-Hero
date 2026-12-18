@@ -6,11 +6,17 @@
 [ext_resource type="SpriteFrames" path="res://Escenas/Combate/Duende/duende_combate_frames.tres" id="4_enemigo_frames"]
 [ext_resource type="AudioStream" path="res://Audio/Ataque.wav" id="10_sfx_ataque"]
 [ext_resource type="AudioStream" path="res://Audio/Danio.wav" id="11_sfx_danio"]
+[ext_resource type="AudioStream" path="res://Audio/Esencia.wav" id="12_sfx_curacion"]
+[ext_resource type="AudioStream" path="res://Audio/Bloqueado.wav" id="13_sfx_bloqueado"]
+[ext_resource type="AudioStream" path="res://Audio/Escudo.wav" id="14_sfx_aturdido"]
 
 [node name="Combate" type="Node2D" unique_id=83304278]
 script = ExtResource("1_combate")
 sfx_ataque = ExtResource("10_sfx_ataque")
 sfx_danio = ExtResource("11_sfx_danio")
+sfx_curacion = ExtResource("12_sfx_curacion")
+sfx_bloqueado = ExtResource("13_sfx_bloqueado")
+sfx_aturdido = ExtResource("14_sfx_aturdido")
 
 [node name="Fondo" type="Sprite2D" parent="." unique_id=1255468364]
 texture_filter = 1

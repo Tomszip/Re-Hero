@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Escenas/Plataformero/Interactivos/tendero.gd" id="1_tendero"]
+[ext_resource type="SpriteFrames" path="res://Escenas/Plataformero/Interactivos/Nodriza/nodriza_frames.tres" id="2_frames"]
+[ext_resource type="PackedScene" path="res://Escenas/Plataformero/Interactivos/Nodriza/TiendaNodriza.tscn" id="3_tienda"]
+[ext_resource type="Texture2D" path="res://Sprites/Banners/BannerNodriza.png" id="4_banner"]
+
+[sub_resource type="RectangleShape2D" id="zona"]
+size = Vector2(110, 56)
+
+[node name="Nodriza" type="Node2D"]
+script = ExtResource("1_tendero")
+tienda = ExtResource("3_tienda")
+icono_banner = ExtResource("4_banner")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("2_frames")
+animation = &"Idle"
+autoplay = "Idle"
+offset = Vector2(0, -27)
+
+[node name="ZonaInteraccion" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 32
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaInteraccion"]
+position = Vector2(0, -28)
+shape = SubResource("zona")
+debug_color = Color(0.2, 0.8, 0.3, 0.2)

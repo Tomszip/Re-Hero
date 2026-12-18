@@ -1,32 +1,7 @@
 extends JefeCombate
 
-# El Señor de las Tinieblas, jefe final. Diseño cerrado con Thomas (ver DISENO_TINIEBLAS.md):
-#
-# - Toma las FORMAS de los cuerpos que poseíste (EstadoJuego.cuerpos_poseidos), más el
-#   Caballero corrupto siempre. Cada forma usa el kit de ese cuerpo (kits_combate.gd) y su
-#   pasiva SOLO mientras está en esa forma: una pasiva a la vez, también en frenesí.
-# - N = tipos de cuerpo distintos que poseíste. Daño base 15 + N, vida 900 + 150·N.
-# - PUNTOS POR TURNO: 4 en la primera fase y 6 en frenesí. Encadena acciones hasta
-#   gastarlos (los que sobran no se guardan):
-#     3 = aturdimientos y eventos de rombo
-#     2 = habilidades con efecto (Estocada, Zarpazo, Mordisco, Telaraña, Espadas Cruzadas...)
-#     1 = las que solo pegan (básico, Golpe Ráfaga, Doble Tajo, Colmillos)
-# - Sus enfriamientos son los del kit +10 s (normales), +12 s (defensivas) y +16 s (aturden).
-#   Después de aturdirte tiene que pasar un turno suyo completo antes de otro aturdimiento.
-# - FORMA: en la primera fase elige forma solo al EMPEZAR su turno (puede quedarse con la
-#   misma) y la mantiene todo el turno. En frenesí también puede cambiar en medio del turno
-#   si le quedan puntos: cambiar no gasta puntos, pero necesita tener al menos 1.
-# - ROMBO de cada forma (3 puntos, como mucho uno cada 2 turnos suyos). Si no elegís a
-#   tiempo, sale lo malo ("falla" en EVENTOS).
-# - A la mitad de su vida termina la primera fase con el RECLAMO DEL ALMA (una sola vez):
-#     0 cuerpos     → "Imponerte": frenesí y, si lo vencés, el final bueno.
-#     4 o más       → "Devorarlo": frenesí y, si lo vencés, el final malo.
-#     1 a 3         → el combate termina: "El señor no te considera digno de retarlo".
-#                     Volver y poseer más (el combate empieza de cero la próxima vez)
-#                     o tomar la corona de Malakor (final "Falso Héroe").
-
-# SpriteFrames de combate de cada forma: las hojas corruptas (Herramientas/armar_enemigos.py,
-# "tinieblas_*"). Duende y arquero no tienen hoja corrupta: usan la común oscurecida.
+# Señor de las Tinieblas, jefe final. Reglas y números: DISENO_TINIEBLAS.md.
+# Duende y arquero no tienen hoja corrupta: usan la común oscurecida.
 const FORMAS := {
 	"caballero": "res://Escenas/Combate/Tinieblas/caballero_corrupto_frames.tres",
 	"zombi": "res://Escenas/Combate/Tinieblas/zombi_corrupto_frames.tres",
@@ -37,9 +12,9 @@ const FORMAS := {
 	"arquero": "res://Escenas/Combate/Arquero/arquero_combate_frames.tres",
 }
 const SIN_HOJA_CORRUPTA := ["duende", "arquero"]
-const ESCALA_FORMA := 1.15                        # un poco más grande que el cuerpo común
+const ESCALA_FORMA := 1.15
 const TINTE_SIN_HOJA := Color(0.45, 0.35, 0.6)   # duende y arquero (self_modulate: no lo pisan los destellos)
-const TINTE_FRENESI := Color(1.0, 0.55, 0.6)     # frenesí: rojizo
+const TINTE_FRENESI := Color(1.0, 0.55, 0.6)
 
 const DANIO_BASE := 15
 const DANIO_POR_CUERPO := 1
@@ -56,22 +31,20 @@ const COSTO_EFECTO := 2
 const COSTO_GOLPE := 1
 const TURNOS_ENTRE_ATURDIMIENTOS := 2   # 2 = tiene que pasar un turno suyo entero en el medio
 const TURNOS_ENTRE_EVENTOS := 2
-const PROB_EVENTO := 0.4                # chance de usar su rombo cuando puede
+const PROB_EVENTO := 0.4
 const PROB_QUEDARSE := 0.45             # primera fase: chance de seguir con la forma que tenía
 const PROB_CAMBIO_FRENESI := 0.45       # frenesí: chance de cambiar de forma entre acciones
-# Frenesí: se transforma y actúa más rápido (así cambia varias veces por turno).
-const VELOCIDAD_TRANSFORMACION := 1.0   # la animación "Transformacion" (forma → sombra → forma nueva)
+const VELOCIDAD_TRANSFORMACION := 1.0
 const VELOCIDAD_TRANSFORMACION_FRENESI := 2.5
-const PAUSA_ACCIONES := 0.35            # respiro entre una acción y la siguiente
+const PAUSA_ACCIONES := 0.35
 const PAUSA_ACCIONES_FRENESI := 0.15
-const VELOCIDAD_FRENESI := 1.3          # sus animaciones van 30% más rápido
+const VELOCIDAD_FRENESI := 1.3
 const UMBRAL_RECLAMO := 0.5
-const CORTE_MALO := 4                   # 4 o más cuerpos distintos: final malo
+const CORTE_MALO := 4
 const DURACION_EVENTO := 3.0
 const DURACION_RECLAMO := 8.0
-const CURA_REZO := 0.2                  # caballero: si fallás el rombo se cura 20%
-# Las curas por porcentaje de los kits (Mordisco: 15%) se pensaron para cuerpos de ~100 de
-# vida: con 900-1500 el jefe se curaría 200 de un mordisco. Al jefe le rinden la cuarta parte.
+const CURA_REZO := 0.2
+# Las curas por porcentaje de los kits se pensaron para ~100 de vida.
 const MULT_CURA_PCT := 0.25
 const CURA_PCT_MORDISCO_FALLA := 0.15 * MULT_CURA_PCT * 2.0   # zombi: si fallás, el Mordisco cura el doble
 const DEFENSIVAS := ["guardia", "evasion", "curacion"]
@@ -124,27 +97,29 @@ const EVENTOS := {
 	},
 }
 
-var n := 0                         # tipos de cuerpo distintos que poseíste
+var n := 0                         # corrupción
 var camino := "neutral"            # "bueno" (0), "neutral" (1 a 3) o "malo" (4+)
 var formas: Array = []
 var forma := ""
-var fase := 1                      # 1 = primera fase, 2 = frenesí
-var puntos := 0                    # los que le quedan en este turno (se ven bajo su vida)
-var _kits := {}                    # forma -> kit armado para el jefe
-var _enfriamientos := {}           # forma -> enfriamientos (siguen corriendo aunque no esté en esa forma)
+var fase := 1                      # 2 = frenesí
+var puntos := 0
+var _kits := {}
+var _enfriamientos := {}
 var _turno := 0
 var _ultimo_aturdimiento := -99
 var _ultimo_evento := -99
 var _reclamo_pendiente := false
 var _reclamo_hecho := false
-var _rodeado := false              # tu próximo golpe ignora el Muro de Hierro
+var _rodeado := false
 var _muro_guardado := 0
-var _contra_critico := false       # sus contraataques son críticos (fallaste "Cruza las espadas")
+var _contra_critico := false
 var _en_su_turno := false
 
 func _ready() -> void:
 	n = EstadoJuego.corrupcion()
 	camino = "bueno" if n == 0 else ("malo" if n >= CORTE_MALO else "neutral")
+	if camino == "bueno" and int(EstadoJuego.flags.get("metamorfosis", 0)) > 1:
+		camino = "neutral"     # cambiar de piel más de una vez con la Nodriza mancha el alma
 	formas = ["caballero"]
 	for k in EstadoJuego.cuerpos_poseidos:
 		if FORMAS.has(k) and not formas.has(k):
@@ -157,7 +132,7 @@ func _ready() -> void:
 	_poner_forma("caballero")
 
 func _process(delta: float) -> void:
-	# Los enfriamientos de las formas que no usa también corren (los de la forma actual los baja combate.gd).
+	# La forma actual la baja combate.gd.
 	for f in _enfriamientos:
 		if f == forma:
 			continue
@@ -199,7 +174,7 @@ static func costo(h: Dictionary) -> int:
 	if h.has("aturde"):
 		return COSTO_ATURDE
 	if h["tipo"] != "ataque":
-		return COSTO_EFECTO                  # mejoras, guardias, curaciones
+		return COSTO_EFECTO
 	for e in EFECTOS:
 		if h.has(e):
 			return COSTO_EFECTO
@@ -220,8 +195,7 @@ func _poner_forma(f: String) -> void:
 	s.speed_scale = velocidad_anim()
 	s.play(anim_idle())
 
-# Se deshace en sombra (la animación "Transformacion" al revés) y toma la forma nueva
-# (la de la forma nueva hacia adelante). En frenesí va mucho más rápido.
+# "Transformacion" al revés en la forma vieja y hacia adelante en la nueva.
 func _transformarse(f: String) -> void:
 	if f == forma or c.combate_terminado:
 		return
@@ -282,11 +256,9 @@ func turno_enemigo() -> void:
 	if c.combate_terminado:
 		_en_su_turno = false
 		return
-	# Al empezar el turno elige forma (puede quedarse con la que tenía).
 	await _transformarse(elegir_forma(true))
 	puntos = PUNTOS_FRENESI if fase == 2 else PUNTOS_FASE_1
 	while puntos > 0 and not c.combate_terminado and not _reclamo_pendiente:
-		# Frenesí: puede cambiar de forma entre acciones si le quedan puntos (no los gasta).
 		if fase == 2 and puntos >= 1:
 			await _transformarse(elegir_forma(false))
 			if c.combate_terminado:
@@ -419,8 +391,6 @@ func al_morir() -> void:
 		EstadoJuego.final_pendiente = "bueno" if camino == "bueno" else "malo"
 
 # ------------------------------------------------------------------ IA
-# Qué forma tomar. Al empezar el turno (primera fase) puede quedarse con la misma; en
-# frenesí cambia entre acciones si la forma actual ya no tiene nada listo, o a veces de puro gusto.
 func elegir_forma(al_empezar: bool) -> String:
 	if formas.size() <= 1:
 		return forma
@@ -442,7 +412,6 @@ func elegir_forma(al_empezar: bool) -> String:
 			mejor = f
 	return mejor
 
-# Suma de lo que puede hacer en esa forma con los puntos que tiene (o tendrá).
 func _puntaje_forma(f: String) -> float:
 	var disponibles: int = puntos if puntos > 0 else (PUNTOS_FRENESI if fase == 2 else PUNTOS_FASE_1)
 	var k: Dictionary = _kits[f]
@@ -487,7 +456,6 @@ func elegir_accion() -> int:
 			return o[0]
 	return opciones[-1][0]
 
-# Ganas de usar una habilidad (la misma idea que el bot común de combate.gd).
 func _peso(h: Dictionary, _k: Dictionary) -> float:
 	var herido: bool = c.enemigo_hp < c.enemigo_hp_max * 0.6
 	var muy_herido: bool = c.enemigo_hp < c.enemigo_hp_max * 0.45

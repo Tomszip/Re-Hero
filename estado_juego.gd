@@ -106,6 +106,7 @@ func _ready() -> void:
 	ThemeDB.get_default_theme().merge_with(preload("res://Escenas/Menus/Comun/estilo_menu.gd").tema_tooltips())
 	reproductor_musica = AudioStreamPlayer.new()
 	reproductor_musica.bus = &"Musica"
+	reproductor_musica.finished.connect(reproductor_musica.play)   # toda música vuelve a empezar, aunque su archivo no tenga loop
 	add_child(reproductor_musica)
 	# Todos los sonidos que no son música van al bus "Efectos" (volumen de efectos).
 	get_tree().node_added.connect(_al_agregar_nodo)
@@ -446,21 +447,18 @@ func poseer_cadaver(cad: Cadaver, jugador: Node2D) -> void:
 	await _fundido(0.0)
 	_cambiando_escena = false
 
-# Pregunta de sí o no en el mapa (el juego queda en pausa mientras tanto).
+# Pregunta de sí o no en el mapa, con el juego en pausa.
+const ESCENA_PREGUNTA := preload("res://Escenas/Menus/Comun/Pregunta.tscn")
 var _preguntando := false
 func preguntar_en_mapa(titulo: String, texto: String, si_texto: String, no_texto: String) -> bool:
 	if _preguntando or _cambiando_escena or _combate != null:
 		return false
 	_preguntando = true
 	get_tree().paused = true
-	var capa := CanvasLayer.new()
-	capa.layer = 60
-	capa.process_mode = Node.PROCESS_MODE_ALWAYS
-	get_tree().root.add_child(capa)
-	var hud := HudCombate.new()
-	capa.add_child(hud)
-	var si: bool = await hud.preguntar(titulo, texto, si_texto, no_texto)
-	capa.queue_free()
+	var cartel := ESCENA_PREGUNTA.instantiate()
+	get_tree().root.add_child(cartel)
+	var si: bool = await cartel.preguntar(titulo, texto, si_texto, no_texto)
+	cartel.queue_free()
 	get_tree().paused = false
 	_preguntando = false
 	return si
@@ -545,10 +543,10 @@ func reproducir_musica(pista: AudioStream) -> void:
 	reproductor_musica.stream = pista
 	reproductor_musica.play()
 
-# Música de combate: DungeonBG para todos, salvo los kits con "musica" propia
+# Música de combate: CombateBM para todos, salvo los kits con "musica" propia
 # (Malakor). "volumen_musica_db" en el kit la sube o la baja. Al terminar vuelve
 # la del mapa donde había quedado (o silencio si el mapa no tiene).
-const MUSICA_COMBATE := "res://Audio/DungeonBG.mp3"
+const MUSICA_COMBATE := "res://Audio/CombateBM.mp3"
 var _musica_del_mapa: AudioStream = null
 var _posicion_musica_mapa := 0.0
 var _en_musica_de_combate := false
