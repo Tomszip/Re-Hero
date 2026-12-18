@@ -32,6 +32,12 @@ Probar:
   `--headless` (con ventana) para que dibuje.
 - Godot en la PC de siempre: `C:/Users/Usuario/Downloads/Godot_v4.7.1-stable_win64.exe/Godot_v4.7.1-stable_win64_console.exe`.
   En otra PC: bajar **Godot 4.7.1 estándar** (no .NET) y usar el `_console.exe`.
+- Godot en la segunda PC (usuario `iglucero`, repo en `Escritorio/unv/ReHero`): hay **4.7.2**, no 4.7.1:
+  `C:/Users/iglucero/OneDrive - FARMAPLUS/Escritorio/unv/VideojDesa/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe`.
+  Reimporta sin cambiar contenido (los `.import` salen "modificados" sólo por fin de línea, `core.autocrlf=true`:
+  no commitearlos). Ahí no está `Herramientas/fuentes/catacumbas/jefe/` ni las ramas en pausa (eran locales).
+- Prueba inestable: "Tutorial › primero explica el turno" falla a veces (2 de 5 corridas el 2026-12-18) porque una
+  Inspiración natural al empezar el combate tiene más prioridad que "TU TURNO" (`PRIORIDAD` en `tutorial_combate.gd`).
 
 Forma de trabajo acordada:
 - Hablar en español; los prompts para IAs de imágenes, en inglés.
