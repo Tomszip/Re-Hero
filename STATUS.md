@@ -86,18 +86,23 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
-### 2026-12-17 — Tutorial del plataformero (Pantalla 1)
-- Al terminar la introducción (sólo partida nueva) un cartel ofrece **HACER EL TUTORIAL** o **SALTEARLO**.
-- Pasos guiados: moverse → atacar (romper la urna) → saltar (a la cornisa de la placa) → cubrirse del dardo.
-  En cada paso el juego se congela con un cartel estilo fragua/Slix arriba del caballero; sólo responde la tecla
-  del paso (las demás se sacan del InputMap y se devuelven al terminar); hay que hacer la acción para seguir.
-  Si el dardo te pega, te lo vuelve a explicar.
-- Después, carteles sueltos **la primera vez** que te acercás o pasa algo: lámpara, esquirlas, llave (no delata
-  la que está detrás de las cajas), puerta, cofre, palanca, escalera, cajas, pinchos, telaraña, curarse (primer
-  daño) e inventario (primer objeto). 2 s de juego entre uno y otro. Lo visto se guarda en `EstadoJuego.flags`.
-- El cartel busca lugar arriba, abajo o a los costados del caballero sin taparlo a él ni a lo que explica.
+### 2026-12-17 — Tutorial del plataformero (Pantalla 1), rehecho con Tomás: carteles que siguen al jugador
+- Al terminar la introducción (sólo partida nueva) un cartel ofrece **HACER EL TUTORIAL** o **SALTEARLO**
+  (es lo único que pausa).
+- Después **el juego no se pausa**: un cartel chico (estilo fragua/Slix) va arriba de la cabeza del caballero y
+  lo sigue; **cada cartel queda hasta que se cumple su paso**. El primero sale a los 2 s (después del fundido).
+- Guiados en orden: moverse (A/D, hasta caminar) → atacar (J, flecha a la urna, hasta romper una urna o caja) →
+  esquirlas (1 s después de que aparezcan; flechas a la esquirla y al contador; hasta juntar una y 5 s) →
+  saltar (Espacio, hasta saltar).
+- Por eventos: llave (1,5 s después de juntar la primera y con los pies en el piso, flecha al contador, 5 s),
+  puerta (I, hasta abrirla), placa con flecha (aviso antes de pisarla y a su altura, L, hasta cubrirse o recibir
+  el flechazo), curarse (K, primer daño, hasta recuperar vida), primer enemigo (te ve / si te toca hay combate,
+  hasta que empiece el combate), herrero y Slix (presentación, hasta hablarles).
+- Extras, recién después de los guiados: lámpara, cofre, palanca (hasta usarlos), escalera, cajas, pinchos,
+  telaraña (unos segundos) e inventario. Si hay varios, va el más urgente; los de lugar se guardan si te alejás.
+- Se esconde en pausa, en menús, en combate y al morir. Lo cumplido va en `EstadoJuego.flags` ("tuto_<id>").
 - Archivos: `Escenas/Menus/Tutorial/tutorial.gd` y `cartel_tutorial.gd`; enganche en `main.gd`,
-  `introduccion.gd` (`EstadoJuego.tutorial_pendiente`). Prueba: `Pruebas/prueba_tutorial.gd` (132 casos OK).
+  `introduccion.gd` (`EstadoJuego.tutorial_pendiente`). Prueba: `Pruebas/prueba_tutorial.gd`.
 - Falta: tutorial del combate (primer zombi de la Pantalla 1).
 
 ### 2026-12-17 — Unión con la v12 de Tomás (en `union-tomas`)
