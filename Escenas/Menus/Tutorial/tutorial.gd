@@ -228,7 +228,7 @@ func _revisar_pasos(delta: float) -> void:
 		_vio_esquirla = _t
 	if _pendiente("esquirla") and _vio_esquirla >= 0.0 and _t - _vio_esquirla >= 1.0 and _cumplido("atacar"):
 		_activar("esquirla")
-	if _activo("esquirla") and j.esquirlas_alma > 0 and _activos["esquirla"]["t"] >= 5.0:
+	if _activo("esquirla") and j.esquirlas_alma > 0 and _activos["esquirla"]["t"] >= 5.0 + _extra("esquirla"):
 		_cumplir("esquirla")
 
 	# --- saltar: después de las esquirlas (o si la urna no soltó ninguna)
@@ -243,7 +243,7 @@ func _revisar_pasos(delta: float) -> void:
 		_t_llave = _t
 	if _pendiente("llave") and _t_llave >= 0.0 and _t - _t_llave >= 1.5 and j.is_on_floor():
 		_activar("llave")
-	if _activo("llave") and _activos["llave"]["t"] >= 5.0:
+	if _activo("llave") and _activos["llave"]["t"] >= 5.0 + _extra("llave"):
 		_cumplir("llave")
 
 	# --- primer daño -> curarse
@@ -287,8 +287,11 @@ func _revisar_pasos(delta: float) -> void:
 			continue
 		if id == "puerta" and not n.get("esta_bloqueada"):
 			continue
+		if id == "cofre" and not n.get("esta_bloqueado"):
+			continue      # ya abierto: no hay nada que explicar
 		var dist := n.global_position.distance_to(j.global_position)
-		var cerca := dist < CERCA
+		# en el mismo piso (no desde una escalera o un piso de arriba o de abajo)
+		var cerca := dist < CERCA and (id == "escalera" or absf(n.global_position.y - j.global_position.y) < 32.0)
 		if id == "placa":     # antes de pisarla y a su misma altura (no desde el piso de abajo)
 			cerca = absf(n.global_position.x - j.global_position.x) < 80.0 and absf(n.global_position.y - j.global_position.y) < 24.0
 		if cerca:
@@ -301,18 +304,17 @@ func _revisar_pasos(delta: float) -> void:
 	# --- los que se cumplen solos al verlos un rato, y los que se guardan al alejarse
 	for id in _activos.keys():
 		var a: Dictionary = _activos[id]
-		if SE_CUMPLEN_AL_VERLOS.has(id) and a["t"] >= SE_CUMPLEN_AL_VERLOS[id]:
+		if SE_CUMPLEN_AL_VERLOS.has(id) and a["t"] >= SE_CUMPLEN_AL_VERLOS[id] + _extra(id):
 			_cumplir(id)
 			continue
 		var n = a.get("nodo")
 		if n != null:
 			var lejos := LEJOS * 2.0 if id == "enemigo" else LEJOS
 			if not is_instance_valid(n) or (n as Node2D).global_position.distance_to(j.global_position) > lejos:
-				if id == "escalera" or id == "caja" or id == "pinchos" or id == "telarana":
-					if a["t"] >= 1.5:
-						_cumplir(id)        # ya lo vio un poco: alcanza
-						continue
-				_activos.erase(id)          # se fue sin hacerlo: vuelve a salir la próxima vez
+				if a["t"] >= 1.0:
+					_cumplir(id)        # ya lo vio: aunque no lo haya usado, no vuelve a salir
+					continue
+				_activos.erase(id)      # ni llegó a leerlo (lo tapaba otro): sale la próxima vez
 
 	# subir la escalera también cumple su cartel
 	if _activo("escalera") and j.estado_escalando:
@@ -364,6 +366,11 @@ func _flecha_contador(numero: Control) -> Array:
 		return [Vector2(-50, -50), Vector2.RIGHT]
 	var r := (numero.get_parent() as Control).get_global_rect()
 	return [Vector2(r.position.x - 2, r.get_center().y), Vector2.RIGHT]
+
+# Segundos de más para leer los carteles con mucho texto.
+func _extra(id: String) -> float:
+	var largo: int = (PASOS[id][2] as String).length()
+	return 2.0 if largo > 90 else (1.0 if largo > 60 else 0.0)
 
 # ------------------------------------------------------------------ estado de los pasos
 func _activar(id: String, extra := {}) -> void:
