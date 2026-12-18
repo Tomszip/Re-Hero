@@ -5,9 +5,9 @@ Final de la materia Desarrollo de Videojuegos.
 
 ## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-16, entrega 2026-12-18)
 
-- Rama de trabajo: `union-v12` (unión con la v12 de Tomás, 2026-12-17; sale de `union-tomas`). Se sube con `git push mio union-tomas:main` (`mio` = Tomszip/Re-Hero, Tomás es
-  colaborador). `origin` (CalIBack/Re-Hero) quedó viejo y no se toca. Subido hasta `c355ecc` (decoración);
-  las zonas de telaraña (`2ce6907`) están commiteadas **sin subir**.
+- Rama de trabajo: `union-tomas` (ya incluye la v12 de Tomás, 2026-12-17). Se sube con `git push mio union-tomas:main` (`mio` = Tomszip/Re-Hero, Tomás es
+  colaborador). `origin` (CalIBack/Re-Hero) quedó viejo y no se toca. Subido hasta `e03b9cc` (unión con la v12).
+
 - Ramas en pausa (no están en el juego): `zona2-cienaga`, `sonidos-enemigos`, `rompibles-catacumbas`.
 - No commitear `Herramientas/fuentes/catacumbas/jefe/` (arte del jefe de Tomás). `Versiones/` y `Exportar/` están ignoradas.
 - Pruebas: `Godot_console --headless --path . -s res://Pruebas/correr_pruebas.gd` → 122 casos OK.
@@ -86,7 +86,7 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 
 ## Registro de cambios
 
-### 2026-12-17 — Unión con la v12 de Tomás (rama `union-v12`)
+### 2026-12-17 — Unión con la v12 de Tomás (en `union-tomas`)
 - La v12 (`Versiones/Actual/Re-Hero-v12.zip`) es la línea de Tomás desde la v9 (con trabajo de Thomas) más cosas
   nuestras que él copió y adaptó (herrero, Slix, objetos, pausa y guardado). Su detalle está en su STATUS (v11 a v15).
 - **Entra de Tomás**: sala de Malakor (Pantalla10, desde la 8) con fondo y música propios y Malakor más grande;
