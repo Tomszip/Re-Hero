@@ -104,7 +104,19 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 - Archivos: `Escenas/Menus/Tutorial/tutorial.gd` y `cartel_tutorial.gd`; enganche en `main.gd`,
   `introduccion.gd` (`EstadoJuego.tutorial_pendiente`). Prueba: `Pruebas/prueba_tutorial.gd`.
 - Un cartel ya leído no vuelve a salir al pasar de nuevo; los de mucho texto duran 1–2 s más.
-- Falta: tutorial del combate (primer zombi de la Pantalla 1).
+
+### 2026-12-17 — Tutorial del combate
+- `Escenas/Menus/Tutorial/tutorial_combate.gd`: `tutorial.gd` lo cuelga de la escena de combate cuando empieza una
+  pelea y quedan pasos (sólo si se eligió hacer el tutorial). Mismo cartel arriba del caballero, sin pausar.
+- Pasos: tu turno (clic en las habilidades, flechas a los botones) → golpe básico (cierra el turno) → turno del
+  enemigo (cuando el HUD dice "Turno enemigo") → Inspiración (forzada una vez; texto distinto en tu turno y en el
+  del rival) → evento (si sale) → pociones y pergaminos (si tenés) → estados (primer ícono).
+  La posesión no lleva cartel: el "¿Poseer el cuerpo?" del HUD ya lo explica.
+- **No toca `combate.gd`**: lee su estado y, mientras explica, estira `duracion_ventana` (10 s) y
+  `duracion_inspiracion` (6 s) y usa `_forzar_inspiracion` (el del menú de trucos); después los deja como estaban.
+  Para Tomás: si renombra esas variables, `puede_actuar`, `_inspiracion_restante`, `_evento_activo`, `estados`,
+  `hud._turno_texto`, `hud._ranuras` o `hud._consumibles`, hay que ajustar este archivo.
+- Si el combate termina antes, lo que falta sale en el próximo. Pruebas en `prueba_tutorial.gd` (147 casos OK).
 
 ### 2026-12-17 — Tooltips del combate con estilo de pergamino
 - `estilo_menu.gd` → `tema_tooltips()` (sólo `TooltipPanel` y `TooltipLabel`); `EstadoJuego._ready` lo mezcla con
@@ -222,7 +234,7 @@ Para entregar (nosotros):
 - [ ] **Partida completa de prueba** de punta a punta y **exportación final** del `.exe`, con lo de Tomás unido.
 - [ ] **Unir la próxima versión de Tomás** (la que está haciendo ahora), igual que la v12: base = lo que él tenía
       de nuestro repo, unión de tres vías por archivo y decidir juntos los choques.
-- [x] **Tutorial del plataformero** (2026-12-17). Falta el **tutorial del combate** (primer zombi, posesión).
+- [x] **Tutorial del plataformero y del combate** (2026-12-17).
 - [ ] **Diapositiva corta** con la división de lo que hizo cada integrante.
 - [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
 - [ ] **Pociones y pergaminos en el combate** (tooltips ya con estilo el 2026-12-17; falta lo demás):

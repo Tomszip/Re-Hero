@@ -58,5 +58,37 @@ func correr(t) -> void:
 	await t.esperar(3)
 	t.afirmar(ej.flags.get("tuto_placa", false), "cubrirse cumple el aviso de la placa")
 	t.afirmar(ej.flags.get("tuto_mover", false) and not ej.flags.has("tuto_saltar"), "lo cumplido queda anotado en la partida")
+
+	# Tutorial de combate: se cuelga del combate y explica el turno con la barra estirada.
+	for k in tuto.PASOS:
+		ej.flags["tuto_" + k] = true
+	var zombi = null
+	for x in t.current_scene.region.find_children("*", "CharacterBody2D", true, false):
+		if x is Enemigo:
+			zombi = x
+			break
+	j.global_position = Vector2(-172, 132)
+	ej.iniciar_combate("zombi", j, zombi)
+	await t.esperar_segundos(1.6)
+	var c = t.current_scene
+	var tc = c.get_node_or_null("TutorialCombate")
+	t.afirmar(tc != null, "al empezar el combate se engancha el tutorial de combate")
+	t.iguales(c.duracion_ventana, tc.VENTANA_TUTORIAL, "mientras explica el turno, la barra dura más")
+	var espera := 0.0
+	while tc._mostrado != "c_turno" and espera < 6.0:
+		await t.esperar_segundos(0.1)
+		espera += 0.1
+	t.iguales(tc._mostrado, "c_turno", "primero explica el turno")
+	t.afirmar(not t.paused, "el combate no se pausa")
+	c.hud.boton(1).pressed.emit()
+	await t.esperar_segundos(0.3)
+	t.afirmar(ej.flags.get("tuto_c_turno", false), "usar una habilidad cumple el paso")
+	c.hud.boton(0).pressed.emit()
+	espera = 0.0
+	while not ej.flags.get("tuto_c_basico", false) and espera < 6.0:
+		await t.esperar_segundos(0.1)
+		espera += 0.1
+	t.afirmar(ej.flags.get("tuto_c_basico", false), "cerrar el turno cumple el del básico")
+	t.iguales(c.duracion_ventana, tc._ventana_original, "y la barra vuelve a su duración")
 	tuto.queue_free()
 	await t.esperar(2)

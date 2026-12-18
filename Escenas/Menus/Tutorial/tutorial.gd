@@ -166,7 +166,10 @@ func _ofrecer() -> void:
 func _process(delta: float) -> void:
 	if _eligiendo or not EstadoJuego.flags.get(FLAG_ACTIVO, false) or not is_instance_valid(jugador):
 		return
-	if get_tree().paused or EstadoJuego.en_combate() or not main.visible:
+	if EstadoJuego.en_combate():
+		_enganchar_combate()
+		return
+	if get_tree().paused or not main.visible:
 		return
 	_t += delta
 	_t_busqueda -= delta
@@ -397,7 +400,18 @@ func _todo_cumplido() -> bool:
 	for id in PASOS:
 		if not _cumplido(id):
 			return false
-	return true
+	return not TutorialCombate.pendiente()
+
+# Al empezar un combate, le cuelga el tutorial de combate si quedan pasos sin ver.
+func _enganchar_combate() -> void:
+	var c := get_tree().current_scene
+	if c == null or c == main or c.has_node("TutorialCombate") or not TutorialCombate.pendiente():
+		return
+	if not ("puede_actuar" in c):
+		return
+	var t := TutorialCombate.new()
+	t.name = "TutorialCombate"
+	c.add_child(t)
 
 # ------------------------------------------------------------------ ayudantes
 func _tecla(accion: String) -> String:

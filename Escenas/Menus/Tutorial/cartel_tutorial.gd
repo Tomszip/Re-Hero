@@ -16,6 +16,7 @@ var _caja: PanelContainer
 var _flechas: Control
 var _puntos_flechas: Array = []     # [punta en pantalla, dirección a la que apunta]
 var _tiempo := 0.0
+var en_combate := false      # el del tutorial de combate se ve en el combate (el del mapa no)
 
 func _ready() -> void:
 	layer = 50        # debajo de los menús (60) y de la pausa
@@ -28,7 +29,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_tiempo += delta
-	visible = not get_tree().paused and not EstadoJuego.en_combate()
+	visible = not get_tree().paused and (en_combate or not EstadoJuego.en_combate())
 	if not _puntos_flechas.is_empty():
 		_flechas.queue_redraw()
 
