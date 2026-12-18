@@ -252,6 +252,7 @@ func _revisar_salidas() -> void:
 # ------------------------------------------------------------------ debug de salas
 # F3 prende/apaga un cartel con el estado del cambio de sala, y cada evento (pisa
 # una Salida, la atraviesa, sale por donde entró, cambia de sala) va a la consola.
+# Sólo en el editor, como los trucos (F9, F10): en el .exe exportado F3 no hace nada.
 var debug_salas := false
 var _cartel_debug: Label
 
@@ -260,6 +261,8 @@ func _debug(texto: String) -> void:
 		print("[SALAS %.2f] %s | jugador %s vel %s" % [Time.get_ticks_msec() / 1000.0, texto, jugador.global_position.round(), jugador.velocity.round()])
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
 		debug_salas = not debug_salas
 		print("[SALAS] debug ", "prendido" if debug_salas else "apagado")

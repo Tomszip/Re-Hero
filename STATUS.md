@@ -6,7 +6,7 @@ Final de la materia Desarrollo de Videojuegos.
 ## ▶ Próxima sesión: empezar por acá (actualizado 2026-12-18, día de la entrega)
 
 **Dónde quedamos:** unida en `union-tomas` la versión final de Tomás ("señor de las tinieblas": jefe final,
-finales, espejo, corona, HUD de combate y menús en cartas). **Sin subir todavía.**
+finales, espejo, corona, HUD de combate y menús en cartas) y F3 limitado al editor. **Sin subir todavía.**
 Lo siguiente, por orden: **textos de los finales + créditos** → **sacar `print` de depuración** → **partida
 completa + exportación final**. Detalle en "Pendientes del juego".
 
@@ -108,6 +108,10 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 (3) escena heredada de `enemigo.tscn` cambiando `Sprite2D.sprite_frames` y `frames_combate` (ver `arquero.tscn`).
 
 ## Registro de cambios
+
+### 2026-12-18 — F3 (debug de salas) sólo en el editor
+- `main.gd` → `_unhandled_input`: sale si `not OS.is_debug_build()`, igual que los trucos (F9, F10). En el `.exe`
+  exportado F3 no muestra el cartel ni escribe `[SALAS]` en la consola. 244 casos OK.
 
 ### 2026-12-18 — Unión con la versión final de Tomás ("señor de las tinieblas")
 - Zip `Versiones/Re-Hero-senor-de-las-tinieblas.zip`. Su base era exactamente nuestro `main` (`910205c`), así que
