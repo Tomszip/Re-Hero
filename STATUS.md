@@ -103,7 +103,13 @@ Regenerar: `python Herramientas/armar_enemigos.py` (todos) o `python Herramienta
 - Se esconde en pausa, en menús, en combate y al morir. Lo cumplido va en `EstadoJuego.flags` ("tuto_<id>").
 - Archivos: `Escenas/Menus/Tutorial/tutorial.gd` y `cartel_tutorial.gd`; enganche en `main.gd`,
   `introduccion.gd` (`EstadoJuego.tutorial_pendiente`). Prueba: `Pruebas/prueba_tutorial.gd`.
+- Un cartel ya leído no vuelve a salir al pasar de nuevo; los de mucho texto duran 1–2 s más.
 - Falta: tutorial del combate (primer zombi de la Pantalla 1).
+
+### 2026-12-17 — Tooltips del combate con estilo de pergamino
+- `estilo_menu.gd` → `tema_tooltips()` (sólo `TooltipPanel` y `TooltipLabel`); `EstadoJuego._ready` lo pone en la
+  ventana raíz. Cambia todos los tooltips (pociones, pergaminos, estados del héroe y del enemigo) sin tocar
+  `hud_combate.gd`.
 
 ### 2026-12-17 — Unión con la v12 de Tomás (en `union-tomas`)
 - La v12 (`Versiones/Actual/Re-Hero-v12.zip`) es la línea de Tomás desde la v9 (con trabajo de Thomas) más cosas
@@ -218,11 +224,9 @@ Para entregar (nosotros):
 - [x] **Tutorial del plataformero** (2026-12-17). Falta el **tutorial del combate** (primer zombi, posesión).
 - [ ] **Diapositiva corta** con la división de lo que hizo cada integrante.
 - [ ] **Pasaje angosto para la araña** (GDD, catacumbas): sin empezar.
-- [ ] **Pociones y pergaminos en el combate se ven feos** (revisado el 2026-12-17, sin arreglar):
-      - Al pasar el mouse por una ranura sale el cartelito gris por defecto de Godot ("Pergamino de fuego x2"):
-        `hud_combate.gd` → `consumible()` usa `tooltip_text`. Lo mismo pasa con las habilidades (`_armar_habilidades`)
-        y los íconos de estados de las placas. Hacer un cartel propio con el estilo del HUD (cuero y pergamino, letra
-        Pixelify) que muestre nombre, efecto y cantidad, y usarlo en los tres lados.
+- [ ] **Pociones y pergaminos en el combate** (tooltips ya con estilo el 2026-12-17; falta lo demás):
+      - ~~Tooltips grises de Godot~~: arreglado con `tema_tooltips()`. Queda opcional sumarles el efecto del objeto
+        (hoy dicen sólo "Poción de vida x1" / "Quemadura (3)"; el texto sale de `hud_combate.gd`, de Tomás).
       - Al usar un pergamino sobre el enemigo sólo aparece el número suelto y un texto arriba; el mensaje
         "El pergamino estalla: N de daño." se pisa enseguida con el del estado y queda "Guerrero Esqueleto queda
         quemadura." (mal escrito: `_poner_estado` en `combate.gd`). Falta un efecto propio (fuego, rayo o escudo

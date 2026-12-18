@@ -19,6 +19,22 @@ const FUENTE_TITULO := preload("res://Tipografias/Jacquard24-Regular.ttf")
 const FUENTE_NEGRITA := preload("res://Tipografias/PixelifySans_Bold.tres")
 const FUENTE_SEMI := preload("res://Tipografias/PixelifySans_SemiBold.tres")
 
+# Tema con sólo los tooltips (cartelitos al pasar el mouse: pociones, pergaminos y estados
+# del combate). EstadoJuego lo pone en la ventana raíz, así que vale en todo el juego sin
+# tocar nada más: lo que no está acá sigue saliendo del tema por defecto.
+static func tema_tooltips() -> Theme:
+	var t := Theme.new()
+	var panel := caja(PERGAMINO, CUERO, 2, 7, 4, 1)
+	panel.shadow_color = Color(0, 0, 0, 0.35)
+	panel.shadow_size = 2
+	panel.shadow_offset = Vector2(1, 2)
+	t.set_stylebox("panel", "TooltipPanel", panel)
+	t.set_font("font", "TooltipLabel", FUENTE_SEMI)
+	t.set_font_size("font_size", "TooltipLabel", 10)
+	t.set_color("font_color", "TooltipLabel", TINTA)
+	t.set_color("font_shadow_color", "TooltipLabel", Color(0, 0, 0, 0))
+	return t
+
 static func caja(fondo: Color, borde: Color, ancho: int, mh := 0, mv := 0, abajo_extra := 0) -> StyleBoxFlat:
 	var c := StyleBoxFlat.new()
 	c.bg_color = fondo

@@ -96,6 +96,8 @@ var confianza_slix := 0       # compras hechas a Slix: con más confianza, mejor
 func _ready() -> void:
 	# Sigue andando con el juego en pausa: abre/cierra la pausa y lleva el fundido.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Tooltips con el estilo de pergamino de los menús (en vez del gris de Godot).
+	get_tree().root.theme = preload("res://Escenas/Menus/Comun/estilo_menu.gd").tema_tooltips()
 	reproductor_musica = AudioStreamPlayer.new()
 	reproductor_musica.bus = &"Musica"
 	add_child(reproductor_musica)
